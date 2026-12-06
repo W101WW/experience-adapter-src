@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>经验适配器 · 把别人的建议拆成可核查的适用条件</title>
+<meta name="description" content="别人的经验未必适用于你。经验适配器把回答里隐含的前提拆出来，对照你的处境筛出哪些真的可借鉴。">
+<style>
+  :root{
+    --ink:#1a1a1a; --sub:#646464; --line:#ebebeb; --bg:#f6f6f6;
+    --blue:#0066ff; --ok:#0f9960; --ok-bg:#eafaf1;
+    --bad:#d93025; --warn:#b06000;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:400 15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px}
+  header{background:#fff; border-bottom:1px solid var(--line); padding:56px 0 48px}
+  h1{margin:0 0 14px; font-size:30px; line-height:1.35; font-weight:600; letter-spacing:-.01em}
+  .lede{margin:0; color:var(--sub); font-size:16px; max-width:56ch}
+  .tag{
+    display:inline-block; margin-bottom:18px; padding:4px 11px; border-radius:20px;
+    background:var(--ok-bg); color:var(--ok); font-size:13px; font-weight:500;
+  }
+  section{padding:40px 0; border-bottom:1px solid var(--line); background:#fff}
+  section:last-of-type{border-bottom:0}
+  h2{margin:0 0 18px; font-size:19px; font-weight:600}
+  p{margin:0 0 14px}
+  .demos{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-top:4px}
+  .demo{
+    display:block; padding:22px; border:1px solid var(--line); border-radius:12px;
+    background:#fff; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s;
+  }
+  .demo:hover{border-color:var(--blue); transform:translateY(-2px)}
+  .demo b{display:block; margin-bottom:6px; font-size:16px; font-weight:600}
+  .demo span{display:block; color:var(--sub); font-size:14px; line-height:1.6}
+  .demo em{
+    display:inline-block; margin-top:14px; color:var(--blue);
+    font-style:normal; font-size:14px; font-weight:500;
+  }
+  .states{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+  .states li{padding:14px 16px; border-radius:10px; border-left:3px solid; background:#fafafa}
+  .s-ok{border-color:var(--ok)}
+  .s-bad{border-color:var(--bad)}
+  .s-un{border-color:var(--warn)}
+  .states b{display:block; margin-bottom:3px; font-size:15px}
+  .states span{color:var(--sub); font-size:14px}
+  ol{margin:0; padding-left:22px}
+  ol li{margin-bottom:10px}
+  code{
+    padding:2px 6px; border-radius:5px; background:#f0f0f0;
+    font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  .note{
+    margin-top:18px; padding:14px 16px; border-radius:10px;
+    background:#fff6e5; color:#7a4a00; font-size:14px; line-height:1.65;
+  }
+  footer{padding:32px 0 48px; color:var(--sub); font-size:13px; text-align:center}
+  @media (max-width:600px){
+    header{padding:40px 0 34px}
+    h1{font-size:25px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">知乎黑客松 S3 · AI × 知识与探索</span>
+    <h1>经验适配器</h1>
+    <p class="lede">
+      一个问题下几十条回答，每条都成立，但成立的前提各不相同。
+      经验适配器把这些隐含前提拆出来，对照你的处境，筛出哪些真的可以借鉴。
+    </p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>在线演示</h2>
+    <p>两个版本都是完整可点的交互原型，模拟在知乎问题页旁边唤起适配面板的效果。</p>
+    <div class="demos">
+      <a class="demo" href="desktop.html">
+        <b>桌面版</b>
+        <span>模拟知乎网页版。6 个问题，点进任意一个，右侧浮窗三态切换：小卡 → 面板 → 收起。</span>
+        <em>打开演示 →</em>
+      </a>
+      <a class="demo" href="mobile.html">
+        <b>手机版</b>
+        <span>模拟知乎 App。底部吸附条唤起半屏抽屉，适合在手机上直接体验。</span>
+        <em>打开演示 →</em>
+      </a>
+    </div>
+    <div class="note">
+      演示里的问题、回答和账号都是为展示交互而构造的样本，不是知乎真实数据。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>它怎么判断</h2>
+    <p>
+      每条回答背后都有一组它没说出口的前提，比如「有两年不工作也能活的积蓄」「现在的行业还在涨」。
+      适配器把这些前提抽成可核查的条件，再拿你的回答逐条比对，给出三种结论：
+    </p>
+    <ul class="states">
+      <li class="s-ok">
+        <b>部分可借鉴</b>
+        <span>你满足了它依赖的大部分前提，这条经验对你有参考价值。</span>
+      </li>
+      <li class="s-bad">
+        <b>关键前提冲突</b>
+        <span>它成立的条件你恰好不满足，照着做风险很高。</span>
+      </li>
+      <li class="s-un">
+        <b>证据不足</b>
+        <span>还有关键前提没核实，先别下结论。</span>
+      </li>
+    </ul>
+    <p style="margin-top:18px">
+      匹配度显示成「满足 3/4 个前提」而不是百分比。百分比会让人觉得「差一点就能冲」，
+      但前提不是凑数的，缺哪一条、缺得有多要紧，比一个分数更该被看见。
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>怎么用</h2>
+    <ol>
+      <li>点进任意一个问题，适配器会在旁边以小窗出现。</li>
+      <li>点「筛选适合我的」，回答一组关于你处境的问题，比如积蓄能撑多久、能不能承受一次失败。</li>
+      <li>符合你情况的回答会被置顶并标上绿边，其余按「前提冲突」和「证据不足」折叠在下面。</li>
+      <li>追问覆盖了全部被回答依赖的前提，答得越全，筛得越准。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>设计上的一个选择</h2>
+    <p>
+      判定全部由代码查表完成，<code>judge()</code> 里没有任何网络请求。
+      同样的输入一定得到同样的结论，刷新页面不会变，这样用户才有理由信它。
+      模型负责把结论讲成人话，不负责决定结论是什么。
+    </p>
+    <p>
+      演示里也故意混进了几条推广帖。它们会在筛选阶段被单独排除并标明，
+      因为筛选的价值恰恰在于它会说「这条跟你对不上」，而不是把所有回答都夸一遍。
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">经验适配器 · 交互原型 · 无需联网，打开即用</div>
+</footer>
+
+</body>
+</html>

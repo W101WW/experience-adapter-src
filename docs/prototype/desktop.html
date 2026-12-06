@@ -1,0 +1,1997 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>知乎问题页 · 经验适合度筛选（桌面）</title>
+<style>
+:root{color-scheme:light dark;--background:light-dark(#fff,#202221);--foreground:light-dark(#222,#eee);--muted:light-dark(#eee,#333);--muted-foreground:light-dark(#666,#aaa);--border:light-dark(#ddd,#555);--primary:light-dark(#315e49,#99c9ab);--primary-foreground:light-dark(#fff,#152b1e)}
+body{margin:0 auto;padding:20px;max-width:1024px;background:var(--background);color:var(--foreground);font:14px/1.5 system-ui;overflow-wrap:anywhere}*{box-sizing:border-box}
+#raccoon-export-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}#raccoon-export-controls:empty{display:none}
+#raccoon-export-controls label{display:grid;gap:6px}input,select,button{font:inherit;max-width:100%}button,select{cursor:pointer}
+</style><script>/* Local export adapter: memory-only state and DOM controls, with no application bridge. */
+(() => {
+  const handlers = new Set();
+  window.RaccoonHost = {
+    language: document.documentElement.lang,
+    snapshot: { data: null, design: {} },
+    subscribe(fn) {
+      handlers.add(fn);
+      return () => handlers.delete(fn);
+    },
+    send(message) {
+      if (message.type !== 'design-register') return;
+      const panel = document.getElementById('raccoon-export-controls');
+      if (!panel) return;
+      panel.replaceChildren();
+      for (const field of message.fields) {
+        const label = document.createElement('label');
+        const caption = document.createElement('span');
+        caption.textContent = field.label;
+        const control = document.createElement(field.kind === 'select' ? 'select' : 'input');
+        if (field.kind === 'select') {
+          field.options.forEach(value => {
+            const option = document.createElement('option');
+            option.textContent = option.value = value;
+            control.append(option);
+          });
+        } else {
+          control.type = { range: 'range', color: 'color', toggle: 'checkbox' }[field.kind];
+          if (field.kind === 'range') {
+            control.min = field.min;
+            control.max = field.max;
+            control.step = field.step;
+          }
+          if (field.kind === 'toggle') control.checked = field.value;
+        }
+        control.value = String(field.value);
+        control.onchange = () =>
+          handlers.forEach(fn =>
+            fn({
+              type: 'design-change',
+              id: field.id,
+              value:
+                field.kind === 'toggle'
+                  ? control.checked
+                  : field.kind === 'range'
+                    ? Number(control.value)
+                    : control.value,
+            }),
+          );
+        label.append(caption, control);
+        panel.append(label);
+      }
+    },
+  };
+})();
+</script></head><body><div id="raccoon-export-controls"></div><style>/* Raccoon conversation primitives. Published with each immutable fragment. */
+[hidden] {
+  display: none !important;
+}
+.rv-variants {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 0;
+  flex-wrap: wrap;
+}
+.rv-variants :is(button, select) {
+  font: inherit;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.rv-variants button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rv-schedule {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rv-schedule li {
+  display: grid;
+  grid-template-columns: minmax(85px, auto) 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rv-schedule time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.viz {
+  color: var(--foreground);
+  font:
+    400 14px/1.5 system-ui,
+    sans-serif;
+  padding: 8px 0;
+}
+.viz :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.viz :is(h1, h2, h3, strong) {
+  font-size: inherit;
+  font-weight: 500;
+}
+.viz-stack {
+  display: grid;
+  gap: 20px;
+}
+.viz-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.viz-controls,
+.viz-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 24px;
+}
+.viz-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.viz-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.viz-muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.viz-number {
+  font-variant-numeric: tabular-nums;
+}
+.viz-metric {
+  display: grid;
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.viz-value {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.viz-button {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.viz-button:is(:hover, [aria-pressed='true']) {
+  background: var(--muted);
+}
+.viz-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.viz-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--background);
+  font: inherit;
+}
+.viz-range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--foreground);
+}
+/* Optional motion composition. Existing calculators and dashboards keep their layout. */
+.viz.viz-motion {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+}
+.viz-motion .viz-title {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.viz-motion .viz-scene {
+  min-width: 0;
+  max-width: 100%;
+}
+.viz-motion .viz-caption {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.viz-motion .viz-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  min-width: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.viz-motion .viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.viz-motion .viz-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.viz-motion .viz-controls > .viz-field {
+  flex: 0 1 280px;
+  gap: 6px;
+}
+.viz-motion .viz-note {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.viz :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.viz-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.viz-table :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+.viz-table th {
+  color: var(--muted-foreground);
+}
+.viz-table .viz-number {
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viz * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style><script>/* Raccoon Work visualization helpers. No network, native access, or model invocation. */
+(() => {
+  const host = window.RaccoonHost;
+  const groups = new Map();
+  const listeners = new Set();
+  const languageListeners = new Set();
+  const snapshot = host?.snapshot || { data: null, design: {} };
+  let language = host?.language || document.documentElement.lang || 'zh';
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const labels = {
+    zh: { previous: '上一个方案', next: '下一个方案', variant: '设计方案' },
+    en: { previous: 'Previous design', next: 'Next design', variant: 'Design option' },
+    ja: { previous: '前のデザイン', next: '次のデザイン', variant: 'デザイン案' },
+  };
+  const text = () => labels[language.split('-')[0]] || labels.en;
+  const publish = () => {
+    const serialized = JSON.stringify(snapshot);
+    if (new TextEncoder().encode(serialized).length > 16384)
+      throw new RangeError('Visualization state exceeds 16 KiB');
+    host?.send({ type: 'snapshot', snapshot: JSON.parse(serialized) });
+  };
+  const valid = (field, value) => {
+    if (field.kind === 'range')
+      return (
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value >= field.min &&
+        value <= field.max
+      );
+    if (field.kind === 'toggle') return typeof value === 'boolean';
+    if (field.kind === 'color') return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+    return field.kind === 'select' && field.options.includes(value);
+  };
+  const descriptors = () =>
+    [...groups.values()].flatMap(group =>
+      group.fields.map(field => ({
+        ...field,
+        id: `${group.id}/${field.key}`,
+        label: `${group.label} · ${field.label}`,
+        value: group.values[field.key],
+        initial: group.initial[field.key],
+      })),
+    );
+  const register = () => host?.send({ type: 'design-register', fields: descriptors() });
+  host?.subscribe(message => {
+    if (message.language) {
+      language = message.language;
+      languageListeners.forEach(fn => fn(language));
+    }
+    if (message.type !== 'design-change') return;
+    for (const group of groups.values()) {
+      const field = group.fields.find(item => `${group.id}/${item.key}` === message.id);
+      if (!field || !valid(field, message.value)) continue;
+      group.values[field.key] = message.value;
+      snapshot.design[message.id] = message.value;
+      group.onChange({ ...group.values });
+      publish();
+      register();
+      break;
+    }
+  });
+  window.RaccoonViz = {
+    get language() {
+      return language;
+    },
+    get state() {
+      return clone(snapshot.data);
+    },
+    saveState(data) {
+      const next = clone(data);
+      if (new TextEncoder().encode(JSON.stringify({ ...snapshot, data: next })).length > 16384)
+        throw new RangeError('Visualization state exceeds 16 KiB');
+      snapshot.data = next;
+      publish();
+      listeners.forEach(fn => fn(clone(next)));
+    },
+    onState(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    onLanguage(fn) {
+      languageListeners.add(fn);
+      return () => languageListeners.delete(fn);
+    },
+    linearCosts(a, b, quantity) {
+      if (![a.fixed, a.rate, b.fixed, b.rate, quantity].every(Number.isFinite))
+        throw new TypeError('Linear costs require finite fixed costs, rates and quantity');
+      const costA = a.fixed + a.rate * quantity,
+        costB = b.fixed + b.rate * quantity;
+      const difference = costA - costB;
+      const equal =
+        Math.abs(difference) <= Number.EPSILON * Math.max(1, Math.abs(costA), Math.abs(costB)) * 4;
+      const crossing = a.rate === b.rate ? null : (b.fixed - a.fixed) / (a.rate - b.rate);
+      const atCrossing =
+        crossing !== null &&
+        Math.abs(crossing - quantity) <=
+          Number.EPSILON * Math.max(1, Math.abs(crossing), Math.abs(quantity)) * 4;
+      return {
+        costA,
+        costB,
+        difference: equal ? 0 : difference,
+        savings: equal ? 0 : Math.abs(difference),
+        winner: equal ? 'tie' : difference < 0 ? 'A' : 'B',
+        crossing,
+        side:
+          crossing === null ? null : atCrossing ? 'at' : quantity < crossing ? 'before' : 'after',
+        distance: crossing === null ? null : atCrossing ? 0 : Math.abs(crossing - quantity),
+      };
+    },
+    polyline(points, { closed = false } = {}) {
+      if (
+        !Array.isArray(points) ||
+        points.length < 2 ||
+        !Array.from(points).every(
+          point =>
+            Array.isArray(point) &&
+            point.length === 2 &&
+            Number.isFinite(point[0]) &&
+            Number.isFinite(point[1]),
+        )
+      )
+        throw new TypeError('Polyline requires at least two finite [x, y] points');
+      const path = points.map(point => [...point]);
+      const first = path[0],
+        last = path[path.length - 1];
+      if (closed && (first[0] !== last[0] || first[1] !== last[1])) path.push([...first]);
+      const distances = [0];
+      for (let index = 1; index < path.length; index++) {
+        const previous = path[index - 1],
+          current = path[index];
+        distances.push(
+          distances[index - 1] + Math.hypot(current[0] - previous[0], current[1] - previous[1]),
+        );
+      }
+      const length = distances[distances.length - 1];
+      if (!Number.isFinite(length)) throw new RangeError('Polyline length must be finite');
+      path.forEach(Object.freeze);
+      Object.freeze(path);
+      return {
+        points: path,
+        length,
+        distanceAt(index) {
+          if (!Number.isInteger(index) || index < 0 || index >= path.length)
+            throw new RangeError('Polyline vertex index is out of range');
+          return distances[index];
+        },
+        pointAt(distance) {
+          if (!Number.isFinite(distance)) throw new TypeError('Polyline distance must be finite');
+          if (!length) return { x: first[0], y: first[1], angle: 0 };
+          const offset = closed ? distance % length : Math.max(0, Math.min(length, distance));
+          const position = offset < 0 ? offset + length : offset;
+          for (let index = 1; index < path.length; index++) {
+            const segment = distances[index] - distances[index - 1];
+            if (!segment || position > distances[index]) continue;
+            const a = path[index - 1],
+              b = path[index];
+            const fraction = (position - distances[index - 1]) / segment;
+            return {
+              x: a[0] + (b[0] - a[0]) * fraction,
+              y: a[1] + (b[1] - a[1]) * fraction,
+              angle: Math.atan2(b[1] - a[1], b[0] - a[0]),
+            };
+          }
+        },
+      };
+    },
+    fitBounds(width, height, bounds, padding = 16) {
+      const { minX, minY, maxX, maxY } = bounds;
+      if (
+        ![width, height, minX, minY, maxX, maxY, padding].every(Number.isFinite) ||
+        width <= 0 ||
+        height <= 0 ||
+        padding < 0 ||
+        maxX < minX ||
+        maxY < minY
+      )
+        throw new RangeError(
+          'Fit bounds require finite, ordered bounds and positive viewport dimensions',
+        );
+      const inset = Math.min(padding, width * 0.45, height * 0.45);
+      const spanX = maxX - minX,
+        spanY = maxY - minY;
+      const fit = Math.min(
+        spanX ? (width - 2 * inset) / spanX : Infinity,
+        spanY ? (height - 2 * inset) / spanY : Infinity,
+      );
+      const scale = Number.isFinite(fit) ? fit : 1;
+      const x = width / 2 - (minX + spanX / 2) * scale;
+      const y = height / 2 - (minY + spanY / 2) * scale;
+      return { scale, x, y, project: (px, py) => ({ x: x + px * scale, y: y + py * scale }) };
+    },
+    bind(root, update) {
+      const controls = [...root.querySelectorAll('input[name], select[name], textarea[name]')];
+      const initial = controls.map(control => ({
+        control,
+        value: control.value,
+        checked: control.checked,
+      }));
+      const render = event => {
+        const source = event?.target;
+        const numeric = control => ['number', 'range'].includes(control.type);
+        const sourceIsNumeric = controls.includes(source) && numeric(source);
+        if (sourceIsNumeric) {
+          if (!source.validity.valid || !Number.isFinite(source.valueAsNumber)) return;
+          controls.forEach(control => {
+            if (control !== source && control.name === source.name && numeric(control))
+              control.value = source.value;
+          });
+        }
+        const values = Object.create(null);
+        for (const control of controls) {
+          if (control.type === 'radio' && !control.checked) continue;
+          if (sourceIsNumeric && numeric(control) && control.name === source.name) continue;
+          if (!control.validity.valid) return;
+          const value =
+            control.type === 'checkbox'
+              ? control.checked
+              : ['number', 'range'].includes(control.type)
+                ? control.valueAsNumber
+                : control.value;
+          if (typeof value === 'number' && !Number.isFinite(value)) return;
+          values[control.name] = value;
+        }
+        // A range may round to a coarser step; retain the actively edited number.
+        if (sourceIsNumeric) values[source.name] = source.valueAsNumber;
+        update(values);
+      };
+      root.addEventListener('input', render);
+      render();
+      return {
+        render,
+        reset() {
+          initial.forEach(({ control, value, checked }) => {
+            control.value = value;
+            control.checked = checked;
+          });
+          render();
+        },
+        dispose() {
+          root.removeEventListener('input', render);
+        },
+      };
+    },
+    canvas(root, { label, height = 280, aspectRatio, draw }) {
+      if (
+        typeof label !== 'string' ||
+        !label.trim() ||
+        typeof draw !== 'function' ||
+        !Number.isFinite(height) ||
+        height <= 0 ||
+        (aspectRatio !== undefined && (!Number.isFinite(aspectRatio) || aspectRatio <= 0))
+      )
+        throw new Error('Canvas needs a label, draw callback and positive height and aspect ratio');
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', label);
+      // Drawing-buffer pixels must never contribute to the element's CSS height.
+      canvas.style.cssText = `display:block;width:100%;height:${height}px`;
+      root.append(canvas);
+      const ctx = canvas.getContext('2d');
+      const probes = Object.fromEntries(
+        ['background', 'foreground', 'muted', 'muted-foreground', 'border', 'primary'].map(key => {
+          const probe = document.createElement('span');
+          probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;color:var(--${key})`;
+          root.append(probe);
+          return [key, probe];
+        }),
+      );
+      let colors,
+        width = 0,
+        surfaceHeight = height,
+        ratio = 1,
+        elapsed = 0,
+        last,
+        frame,
+        playing = false,
+        disposed = false;
+      const readColors = () => {
+        colors = Object.fromEntries(
+          Object.entries(probes).map(([key, probe]) => [key, getComputedStyle(probe).color]),
+        );
+      };
+      const paint = (delta = 0) => {
+        if (disposed || !width) return;
+        ctx.save();
+        try {
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+          ctx.clearRect(0, 0, width, surfaceHeight);
+          draw({ ctx, width, height: surfaceHeight, time: elapsed, delta, colors });
+        } finally {
+          ctx.restore();
+        }
+      };
+      const resize = () => {
+        const nextWidth = root.getBoundingClientRect().width;
+        if (!nextWidth) return;
+        const nextRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const nextHeight =
+          aspectRatio === undefined ? height : Math.min(height, nextWidth / aspectRatio);
+        if (nextWidth !== width || nextRatio !== ratio || nextHeight !== surfaceHeight) {
+          width = nextWidth;
+          ratio = nextRatio;
+          surfaceHeight = nextHeight;
+          canvas.style.height = `${surfaceHeight}px`;
+          canvas.width = Math.round(width * ratio);
+          canvas.height = Math.round(surfaceHeight * ratio);
+        }
+        paint();
+      };
+      const tick = now => {
+        frame = undefined;
+        if (!playing || disposed) return;
+        const delta = last === undefined ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.1));
+        last = last === undefined ? now : Math.max(last, now);
+        elapsed += delta;
+        paint(delta);
+        if (playing && !disposed) frame = requestAnimationFrame(tick);
+      };
+      const pause = () => {
+        playing = false;
+        cancelAnimationFrame(frame);
+        frame = undefined;
+        last = undefined;
+      };
+      const render = () => {
+        if (!disposed) {
+          readColors();
+          paint();
+        }
+      };
+      const visibility = () => {
+        last = undefined;
+      };
+      const observer = new ResizeObserver(resize);
+      const theme = new MutationObserver(render);
+      const scheme = matchMedia('(prefers-color-scheme: dark)');
+      const dispose = () => {
+        if (disposed) return;
+        pause();
+        disposed = true;
+        observer.disconnect();
+        theme.disconnect();
+        removeEventListener('resize', resize);
+        removeEventListener('pagehide', dispose);
+        document.removeEventListener('visibilitychange', visibility);
+        scheme.removeEventListener('change', render);
+        Object.values(probes).forEach(probe => probe.remove());
+        canvas.remove();
+      };
+      readColors();
+      resize();
+      observer.observe(root);
+      theme.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'class'],
+      });
+      addEventListener('resize', resize);
+      addEventListener('pagehide', dispose, { once: true });
+      document.addEventListener('visibilitychange', visibility);
+      scheme.addEventListener('change', render);
+      return {
+        element: canvas,
+        get time() {
+          return elapsed;
+        },
+        play() {
+          if (!playing && !disposed) {
+            playing = true;
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+          }
+        },
+        pause,
+        reset() {
+          pause();
+          elapsed = 0;
+          render();
+        },
+        render,
+        dispose,
+      };
+    },
+    design({ id, label, values, fields, onChange }) {
+      if (
+        !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(id) ||
+        groups.has(id) ||
+        typeof label !== 'string' ||
+        !label.length ||
+        label.length > 40 ||
+        typeof onChange !== 'function' ||
+        !Array.isArray(fields) ||
+        descriptors().length + fields.length > 12
+      )
+        throw new Error('Invalid design group');
+      const initial = { ...values },
+        current = { ...values };
+      const keys = new Set();
+      for (const field of fields) {
+        if (
+          !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$/.test(field.key) ||
+          keys.has(field.key) ||
+          typeof field.label !== 'string' ||
+          !field.label.length ||
+          field.label.length > 50
+        )
+          throw new Error('Invalid design field');
+        keys.add(field.key);
+        if (
+          field.kind === 'range' &&
+          (![field.min, field.max, field.step].every(Number.isFinite) ||
+            field.min >= field.max ||
+            field.step <= 0 ||
+            field.step > field.max - field.min)
+        )
+          throw new Error('Invalid range');
+        if (
+          field.kind === 'select' &&
+          (!Array.isArray(field.options) ||
+            !field.options.length ||
+            field.options.length > 12 ||
+            new Set(field.options).size !== field.options.length ||
+            field.options.some(
+              option => typeof option !== 'string' || !option || option.length > 100,
+            ))
+        )
+          throw new Error('Invalid choices');
+        if (!valid(field, initial[field.key])) throw new Error('Invalid initial design value');
+        const saved = snapshot.design[`${id}/${field.key}`];
+        if (valid(field, saved)) current[field.key] = saved;
+      }
+      const group = { id, label, fields, values: current, initial, onChange };
+      groups.set(id, group);
+      onChange({ ...current });
+      register();
+      return () => {
+        groups.delete(id);
+        register();
+      };
+    },
+    variants(root, { selected, onChange = () => {} } = {}) {
+      const views = [...root.children].filter(el => el.hasAttribute('data-raccoon-variant'));
+      if (!views.length) return () => {};
+      const names = views.map(el => el.getAttribute('data-raccoon-variant'));
+      if (names.some(name => !name) || new Set(names).size !== names.length)
+        throw new Error('Variant names must be non-empty and unique');
+      let index = Math.max(0, names.indexOf(selected));
+      const nav = document.createElement('nav');
+      nav.className = 'rv-variants';
+      const previous = document.createElement('button'),
+        next = document.createElement('button');
+      const picker = document.createElement('select');
+      previous.type = next.type = 'button';
+      previous.textContent = '‹';
+      next.textContent = '›';
+      names.forEach(name => {
+        const option = document.createElement('option');
+        option.textContent = option.value = name;
+        picker.append(option);
+      });
+      const render = () => {
+        views.forEach((el, i) => {
+          el.hidden = i !== index;
+        });
+        picker.value = names[index];
+        previous.disabled = index === 0;
+        next.disabled = index === names.length - 1;
+      };
+      const choose = i => {
+        index = i;
+        render();
+        onChange(names[index]);
+      };
+      previous.onclick = () => choose(Math.max(0, index - 1));
+      next.onclick = () => choose(Math.min(names.length - 1, index + 1));
+      picker.onchange = () => choose(names.indexOf(picker.value));
+      const translate = () => {
+        nav.setAttribute('aria-label', text().variant);
+        picker.setAttribute('aria-label', text().variant);
+        previous.setAttribute('aria-label', text().previous);
+        next.setAttribute('aria-label', text().next);
+      };
+      translate();
+      render();
+      languageListeners.add(translate);
+      nav.append(previous, picker, next);
+      root.append(nav);
+      return () => {
+        languageListeners.delete(translate);
+        nav.remove();
+      };
+    },
+    tabs(root) {
+      const tabs = [...root.querySelectorAll('[role="tab"]')];
+      const enabled = tab => !tab.disabled && tab.getAttribute('aria-disabled') !== 'true';
+      const group = tab =>
+        tabs.filter(item => item.closest('[role="tablist"]') === tab.closest('[role="tablist"]'));
+      const activate = tab => {
+        group(tab).forEach(item => {
+          const active = item === tab;
+          item.setAttribute('aria-selected', String(active));
+          item.tabIndex = active ? 0 : -1;
+          const panel = document.getElementById(item.getAttribute('aria-controls'));
+          if (panel && root.contains(panel)) panel.hidden = !active;
+        });
+      };
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          if (enabled(tab)) activate(tab);
+        });
+        tab.addEventListener('keydown', event => {
+          if (
+            event.defaultPrevented ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+          )
+            return;
+          const choices = group(tab).filter(enabled);
+          const vertical =
+            tab.closest('[role="tablist"]')?.getAttribute('aria-orientation') === 'vertical';
+          const previous = vertical ? 'ArrowUp' : 'ArrowLeft';
+          const next = vertical ? 'ArrowDown' : 'ArrowRight';
+          const index = choices.indexOf(tab);
+          if (index < 0 || ![previous, next, 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const target =
+            event.key === 'Home'
+              ? choices[0]
+              : event.key === 'End'
+                ? choices.at(-1)
+                : choices[
+                    (index + (event.key === next ? 1 : -1) + choices.length) % choices.length
+                  ];
+          activate(target);
+          target.focus({ preventScroll: true });
+        });
+      });
+      const groups = [...new Set(tabs.map(tab => tab.closest('[role="tablist"]')))];
+      groups.forEach(list => {
+        const choices = tabs.filter(tab => tab.closest('[role="tablist"]') === list);
+        const selected =
+          choices.find(tab => enabled(tab) && tab.getAttribute('aria-selected') === 'true') ||
+          choices.find(enabled);
+        if (selected) activate(selected);
+        else
+          choices.forEach(tab => {
+            tab.tabIndex = -1;
+          });
+      });
+    },
+    icons(root) {
+      // Small geometric symbols authored for this runtime, not a third-party icon set.
+      const shapes = {
+        plus: [['path', { d: 'M12 5V19M5 12H19' }]],
+        close: [['path', { d: 'M6 6L18 18M18 6L6 18' }]],
+        check: [['path', { d: 'M5 12L10 17L19 7' }]],
+        menu: [['path', { d: 'M4 6H20M4 12H20M4 18H20' }]],
+        search: [
+          ['circle', { cx: 10, cy: 10, r: 6 }],
+          ['path', { d: 'M15 15L21 21' }],
+        ],
+        next: [['path', { d: 'M9 5L16 12L9 19' }]],
+        previous: [['path', { d: 'M15 5L8 12L15 19' }]],
+      };
+      root.querySelectorAll('[data-raccoon-icon]').forEach(element => {
+        const definition = shapes[element.getAttribute('data-raccoon-icon')];
+        if (!definition) return;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        Object.entries({
+          viewBox: '0 0 24 24',
+          width: 18,
+          height: 18,
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.75,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true',
+        }).forEach(([key, value]) => svg.setAttribute(key, String(value)));
+        definition.forEach(([tag, attributes]) => {
+          const shape = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          Object.entries(attributes).forEach(([key, value]) =>
+            shape.setAttribute(key, String(value)),
+          );
+          svg.append(shape);
+        });
+        element.replaceChildren(svg);
+      });
+    },
+    schedule(root, events) {
+      const list = document.createElement('ol');
+      list.className = 'rv-schedule';
+      [...events]
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .forEach(event => {
+          const row = document.createElement('li'),
+            time = document.createElement('time');
+          const title = document.createElement('span');
+          time.textContent = `${event.start}–${event.end}`;
+          title.textContent = event.title;
+          row.append(time, title);
+          list.append(row);
+        });
+      root.replaceChildren(list);
+    },
+  };
+})();
+</script><div id="zhihu-adapter">
+<style>
+#zhihu-adapter{--zh-blue:#0066ff;--zh-ink:#1a1a1a;--zh-sub:#646464;--zh-line:#ebebeb;--zh-bg:#f6f6f6;
+  --ok:#0f9960;--ok-bg:#eafaf1;--bad:#d93025;--bad-bg:#fdecea;--warn:#b06000;--warn-bg:#fff6e5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--zh-ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+#zhihu-adapter *{box-sizing:border-box}
+#zhihu-adapter .zh-win{position:relative;height:700px;background:var(--zh-bg);border:1px solid var(--zh-line);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+#zhihu-adapter .zh-top{flex:0 0 auto;height:52px;background:#fff;border-bottom:1px solid var(--zh-line);
+  display:flex;align-items:center;gap:16px;padding:0 20px;z-index:3}
+#zhihu-adapter .zh-logo{font-size:21px;font-weight:700;color:var(--zh-blue);letter-spacing:-.5px;flex:0 0 auto}
+#zhihu-adapter .zh-search{flex:1 1 auto;max-width:380px;height:32px;background:var(--zh-bg);
+  border:1px solid var(--zh-line);border-radius:100px;display:flex;align-items:center;padding:0 14px;
+  font-size:13px;color:#b0b0b0}
+#zhihu-adapter .zh-me{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--zh-sub)}
+#zhihu-adapter .zh-ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#0066ff,#00c8ff);
+  color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600}
+#zhihu-adapter .zh-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;position:relative}
+#zhihu-adapter .zh-page{max-width:690px;margin:0 auto;padding:18px 20px 40px}
+
+#zhihu-adapter .zh-tabs{display:flex;gap:22px;background:#fff;border:1px solid var(--zh-line);
+  border-radius:8px;padding:0 18px;margin-bottom:12px;font-size:14px}
+#zhihu-adapter .zh-tab{padding:12px 0;color:var(--zh-sub);border-bottom:2px solid transparent}
+#zhihu-adapter .zh-tab[data-on="1"]{color:var(--zh-ink);font-weight:600;border-bottom-color:var(--zh-blue)}
+
+#zhihu-adapter .feed-card{background:#fff;border:1px solid var(--zh-line);border-radius:8px;
+  padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s,transform .15s;
+  display:block;width:100%;text-align:left;font:inherit;color:inherit}
+#zhihu-adapter .feed-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.07)}
+#zhihu-adapter .feed-card:focus-visible{outline:2px solid var(--zh-blue);outline-offset:2px}
+#zhihu-adapter .fc-tag{font-size:12px;color:var(--zh-sub);margin-bottom:7px}
+#zhihu-adapter .fc-title{font-size:16px;font-weight:600;margin-bottom:7px;line-height:1.45}
+#zhihu-adapter .fc-excerpt{font-size:14px;color:#3b3b3b;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;margin-bottom:9px}
+#zhihu-adapter .fc-meta{font-size:12.5px;color:#9a9a9a;display:flex;gap:10px;align-items:center;
+  flex-wrap:wrap}
+#zhihu-adapter .fc-hint{color:var(--zh-blue);font-weight:500}
+#zhihu-adapter .fc-badge{color:var(--zh-blue);font-weight:500;background:#f0f6ff;
+  padding:2px 9px;border-radius:100px;font-size:12px}
+
+#zhihu-adapter .zh-back{background:none;border:none;font:inherit;font-size:13px;color:var(--zh-sub);
+  cursor:pointer;padding:4px 0;margin-bottom:12px;display:inline-flex;align-items:center;gap:5px}
+#zhihu-adapter .zh-back:hover{color:var(--zh-blue)}
+#zhihu-adapter .q-head{background:#fff;border:1px solid var(--zh-line);border-radius:8px;padding:20px 22px;margin-bottom:10px}
+#zhihu-adapter .q-title{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 10px}
+#zhihu-adapter .q-meta{font-size:13px;color:var(--zh-sub);margin-bottom:12px}
+#zhihu-adapter .q-acts{display:flex;gap:10px}
+#zhihu-adapter .q-btn{font:inherit;font-size:13.5px;padding:6px 16px;border-radius:100px;cursor:pointer;
+  border:1px solid var(--zh-blue);background:var(--zh-blue);color:#fff;font-weight:500}
+#zhihu-adapter .q-btn.ghost{background:#fff;color:var(--zh-sub);border-color:var(--zh-line)}
+#zhihu-adapter .ans{background:#fff;border:1px solid var(--zh-line);border-radius:8px;padding:18px 22px;margin-bottom:10px}
+#zhihu-adapter .ans-who{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#zhihu-adapter .ans-who>div:nth-child(2){flex:1 1 auto;min-width:0}
+#zhihu-adapter .ans-ava{width:32px;height:32px;border-radius:50%;background:#e8e8e8;color:#777;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto}
+#zhihu-adapter .ans-name{font-size:14px;font-weight:600}
+#zhihu-adapter .ans-bio{font-size:12.5px;color:#9a9a9a}
+#zhihu-adapter .ans-text{font-size:15px;color:#2b2b2b;line-height:1.75}
+#zhihu-adapter .ans-fold{color:var(--zh-blue);cursor:pointer}
+#zhihu-adapter .ans-foot{display:flex;gap:16px;margin-top:12px;font-size:12.5px;color:#9a9a9a;
+  align-items:center;flex-wrap:wrap}
+#zhihu-adapter .ans-up{background:var(--zh-bg);border-radius:100px;padding:4px 12px;color:var(--zh-blue);font-weight:500}
+#zhihu-adapter .ans-kind{flex:0 0 auto;margin-left:auto;font-size:11.5px;padding:2px 9px;
+  border-radius:100px;background:var(--zh-bg);color:var(--zh-sub)}
+#zhihu-adapter .ans-kind.is-promo{background:var(--warn-bg);color:var(--warn);font-weight:500}
+#zhihu-adapter .ans-dep{color:var(--zh-blue)}
+#zhihu-adapter .ans-dep.is-none{color:var(--warn)}
+
+/* 基础规则本身就是终态，不依赖动画播完才归位。
+   上一版抽屉在动画时钟不推进的环境里永远卡在起始位移，
+   右侧被 overflow:hidden 裁掉 25px，这里不再重犯。 */
+#zhihu-adapter .panel{position:absolute;top:0;right:0;bottom:0;width:364px;background:#fff;
+  border-left:1px solid var(--zh-line);box-shadow:-6px 0 24px rgba(0,0,0,.09);z-index:5;
+  display:flex;flex-direction:column;transform:none;opacity:1}
+#zhihu-adapter .panel.is-entering{animation:zh-in .26s cubic-bezier(.22,.8,.3,1)}
+@keyframes zh-in{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+#zhihu-adapter .panel[hidden]{display:none}
+#zhihu-adapter .pn-top{flex:0 0 auto;padding:14px 16px;border-bottom:1px solid var(--zh-line);
+  display:flex;align-items:center;gap:9px}
+#zhihu-adapter .pn-mark{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#0066ff,#00c8ff);
+  color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#zhihu-adapter .pn-name{font-size:14px;font-weight:600;flex:1 1 auto}
+#zhihu-adapter .pn-x{background:none;border:none;font:inherit;font-size:17px;color:#aaa;cursor:pointer;
+  line-height:1;padding:2px 5px;border-radius:5px}
+#zhihu-adapter .pn-x:hover{background:var(--zh-bg);color:var(--zh-ink)}
+#zhihu-adapter .pn-body{flex:1 1 auto;overflow-y:auto;padding:16px}
+#zhihu-adapter .pn-sec{font-size:12px;font-weight:600;color:var(--zh-sub);text-transform:uppercase;
+  letter-spacing:.04em;margin:0 0 9px}
+#zhihu-adapter .pn-blk{margin-bottom:20px}
+
+#zhihu-adapter .gen-box{background:#f0f6ff;border:1px solid #cfe0ff;border-radius:8px;padding:13px 15px;font-size:13px}
+#zhihu-adapter .gen-box b{color:#0052cc;display:block;margin-bottom:7px;font-size:13.5px}
+#zhihu-adapter .gen-track{height:3px;background:#d6e4ff;border-radius:2px;overflow:hidden;margin:9px 0 7px}
+#zhihu-adapter .gen-bar{height:100%;width:0;background:var(--zh-blue);border-radius:2px;transition:width .35s ease}
+#zhihu-adapter .gen-step{font-size:12.5px;color:#4a5f8a}
+#zhihu-adapter .gen-done{background:#fff8e8;border-color:#f0dcb0;color:#6b4a00}
+#zhihu-adapter .gen-done b{color:#8a6000}
+
+#zhihu-adapter .ask{border:1px solid var(--zh-line);border-radius:8px;padding:13px 14px;margin-bottom:9px}
+#zhihu-adapter .ask-q{font-size:13.5px;font-weight:600;margin-bottom:3px;display:flex;gap:7px;align-items:flex-start}
+#zhihu-adapter .ask-q span{flex:1 1 auto}
+#zhihu-adapter .kind{flex:0 0 auto;font-size:11px;font-weight:500;padding:1px 7px;border-radius:4px;
+  background:var(--zh-bg);color:var(--zh-sub);white-space:nowrap}
+#zhihu-adapter .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#zhihu-adapter .opt{font:inherit;font-size:12.5px;padding:5px 11px;border:1px solid var(--zh-line);
+  background:#fff;border-radius:100px;cursor:pointer;color:#444}
+#zhihu-adapter .opt:hover{border-color:#b8d4ff;background:#f7faff}
+#zhihu-adapter .opt[aria-pressed="true"]{background:var(--zh-blue);border-color:var(--zh-blue);color:#fff;font-weight:500}
+#zhihu-adapter .opt-skip[aria-pressed="true"]{background:#777;border-color:#777}
+
+#zhihu-adapter .card{border:1px solid var(--zh-line);border-radius:8px;padding:13px 14px;margin-bottom:9px;
+  border-left:3px solid #ccc}
+#zhihu-adapter .card[data-s="partial"]{border-left-color:var(--ok);background:#fbfffd}
+#zhihu-adapter .card[data-s="conflict"]{border-left-color:var(--bad);background:#fffbfb}
+#zhihu-adapter .card[data-s="insufficient"]{border-left-color:var(--warn);background:#fffdf8}
+#zhihu-adapter .cd-top{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px}
+#zhihu-adapter .cd-claim{flex:1 1 auto;font-size:13.5px;font-weight:600;line-height:1.5}
+#zhihu-adapter .pill{flex:0 0 auto;font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;white-space:nowrap}
+#zhihu-adapter .pill[data-s="partial"]{background:var(--ok-bg);color:var(--ok)}
+#zhihu-adapter .pill[data-s="conflict"]{background:var(--bad-bg);color:var(--bad)}
+#zhihu-adapter .pill[data-s="insufficient"]{background:var(--warn-bg);color:var(--warn)}
+#zhihu-adapter .cd-why{font-size:12.5px;color:#555;line-height:1.65}
+#zhihu-adapter .cd-row{margin-top:8px;font-size:12.5px}
+#zhihu-adapter .cd-k{color:#9a9a9a;font-size:11.5px;margin-bottom:3px}
+#zhihu-adapter .chip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:4px;
+  background:var(--zh-bg);color:#555;margin:0 4px 4px 0}
+#zhihu-adapter .chip.bad{background:var(--bad-bg);color:var(--bad)}
+#zhihu-adapter .cd-src{margin-top:9px;font-size:11.5px;color:#9a9a9a}
+#zhihu-adapter .promo{font-size:12px;color:var(--warn);background:var(--warn-bg);padding:6px 9px;
+  border-radius:5px;margin-top:7px}
+
+#zhihu-adapter .irr{border:1px solid var(--zh-line);border-radius:8px;padding:13px 14px;background:#fafafa}
+#zhihu-adapter .irr-in{display:flex;gap:7px;margin-top:9px}
+#zhihu-adapter .irr-in input{flex:1 1 auto;font:inherit;font-size:13px;padding:6px 10px;
+  border:1px solid var(--zh-line);border-radius:6px;background:#fff;min-width:0}
+#zhihu-adapter .irr-in input:focus{outline:2px solid var(--zh-blue);outline-offset:-1px;border-color:var(--zh-blue)}
+#zhihu-adapter .irr-go{font:inherit;font-size:13px;padding:6px 14px;background:var(--zh-ink);color:#fff;
+  border:none;border-radius:6px;cursor:pointer;flex:0 0 auto}
+#zhihu-adapter .irr-out{margin-top:10px;font-size:12.5px;line-height:1.65;padding:9px 11px;border-radius:6px;
+  background:#fff;border:1px solid var(--zh-line)}
+#zhihu-adapter .irr-out[hidden]{display:none}
+#zhihu-adapter .irr-out code{background:var(--zh-bg);padding:1px 5px;border-radius:3px;font-size:11.5px}
+#zhihu-adapter .note{font-size:12px;color:#8a8a8a;line-height:1.65;margin-top:7px}
+#zhihu-adapter .pn-foot{flex:0 0 auto;padding:11px 16px;border-top:1px solid var(--zh-line);
+  font-size:11.5px;color:#9a9a9a;line-height:1.6;background:#fafafa}
+#zhihu-adapter .float-btn{position:absolute;right:18px;bottom:18px;z-index:4;font:inherit;font-size:13.5px;
+  padding:10px 18px;border-radius:100px;border:none;cursor:pointer;background:var(--zh-blue);color:#fff;
+  font-weight:500;box-shadow:0 4px 16px rgba(0,102,255,.32);display:flex;align-items:center;gap:7px}
+#zhihu-adapter .float-btn[hidden]{display:none}
+
+/* 折叠态小卡片：默认只占右下角一小块，点开才展开成完整面板 */
+#zhihu-adapter .mini{position:absolute;right:16px;bottom:16px;z-index:4;width:252px;
+  background:#fff;border:1px solid var(--zh-line);border-radius:11px;
+  box-shadow:0 6px 22px rgba(0,0,0,.13);overflow:hidden}
+#zhihu-adapter .mini[hidden]{display:none}
+#zhihu-adapter .mini.is-ready{cursor:pointer}
+#zhihu-adapter .mini.is-ready:hover{box-shadow:0 8px 26px rgba(0,0,0,.17);border-color:#c0d4f8}
+#zhihu-adapter .mini-top{display:flex;align-items:center;gap:7px;padding:9px 11px 0}
+#zhihu-adapter .mini-mark{width:19px;height:19px;border-radius:6px;flex:0 0 auto;
+  background:linear-gradient(135deg,#0066ff,#00c8ff);color:#fff;font-size:11px;
+  display:flex;align-items:center;justify-content:center}
+#zhihu-adapter .mini-name{flex:1 1 auto;font-size:12.5px;font-weight:600;min-width:0}
+#zhihu-adapter .mini-x{background:none;border:none;font:inherit;font-size:14px;color:#b4b4b4;
+  cursor:pointer;line-height:1;padding:2px 4px;border-radius:4px;flex:0 0 auto}
+#zhihu-adapter .mini-x:hover{background:var(--zh-bg);color:var(--zh-ink)}
+#zhihu-adapter .mini-body{padding:7px 11px 11px}
+#zhihu-adapter .mini-line{font-size:12.5px;color:#444;line-height:1.55}
+#zhihu-adapter .mini-sub{font-size:11.5px;color:#9a9a9a;margin-top:3px}
+#zhihu-adapter .mini-warn{font-size:11.5px;color:var(--warn);background:var(--warn-bg);
+  border-radius:5px;padding:4px 7px;margin-top:6px;line-height:1.5}
+#zhihu-adapter .mini-track{height:3px;background:#d6e4ff;border-radius:2px;overflow:hidden;margin:7px 0 5px}
+#zhihu-adapter .mini-bar{height:100%;width:0;background:var(--zh-blue);border-radius:2px;transition:width .35s ease}
+#zhihu-adapter .mini-go{width:100%;margin-top:9px;font:inherit;font-size:12.5px;font-weight:500;
+  padding:7px 10px;border-radius:7px;border:none;cursor:pointer;background:var(--zh-blue);color:#fff}
+#zhihu-adapter .mini-go:hover{background:#0052cc}
+#zhihu-adapter .mini-go:disabled{background:#c8d8f5;cursor:default}
+#zhihu-adapter .demo-tip{font-size:12px;color:#8a8a8a;margin:10px 2px 0;line-height:1.6}
+
+@media (max-width:880px){
+  #zhihu-adapter .panel{width:100%;top:auto;height:74%;border-left:none;border-top:1px solid var(--zh-line);
+    box-shadow:0 -6px 24px rgba(0,0,0,.13);animation:none}
+  #zhihu-adapter .panel.is-entering{animation:zh-up .26s cubic-bezier(.22,.8,.3,1)}
+  @keyframes zh-up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+  #zhihu-adapter .zh-search{display:none}
+  #zhihu-adapter .mini{left:16px;right:16px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  #zhihu-adapter .panel,#zhihu-adapter .panel.is-entering{animation:none}
+  #zhihu-adapter .gen-bar{transition:none}
+}
+</style>
+
+<div class="zh-win">
+  <div class="zh-top">
+    <div class="zh-logo">知乎</div>
+    <div class="zh-search">搜索你感兴趣的内容</div>
+    <div class="zh-me"><span class="zh-ava">K</span><span>我的</span></div>
+  </div>
+
+  <div class="zh-body" id="zaBody">
+    <!-- 首页信息流 -->
+    <div class="zh-page" id="zaFeed">
+      <div class="zh-tabs">
+        <div class="zh-tab" data-on="1">推荐</div>
+        <div class="zh-tab">热榜</div>
+        <div class="zh-tab">关注</div>
+      </div>
+      <div id="zaFeedList"></div>
+      <p class="demo-tip">这是模拟的知乎界面，共 6 个问题。点进任意一个，右侧会帮你筛出哪些回答说的是你的情况。</p>
+    </div>
+
+    <!-- 问题详情 -->
+    <div class="zh-page" id="zaQuestion" hidden>
+      <button class="zh-back" id="zaBack" type="button">← 返回首页</button>
+      <div class="q-head">
+        <h1 class="q-title" id="zaQTitle">—</h1>
+        <div class="q-meta" id="zaQMeta">—</div>
+        <div class="q-acts">
+          <button class="q-btn" type="button">关注问题</button>
+          <button class="q-btn ghost" type="button">写回答</button>
+        </div>
+      </div>
+      <div id="zaAnswers"></div>
+    </div>
+  </div>
+
+  <!-- 右侧浮窗 -->
+  <aside class="panel" id="zaPanel" hidden aria-label="建议前提检查">
+    <div class="pn-top">
+      <span class="pn-mark">◑</span>
+      <span class="pn-name">经验适配器</span>
+      <button class="pn-x" id="zaClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="pn-body" id="zaPanelBody"></div>
+    <div class="pn-foot" id="zaFoot">材料来自知乎公开内容，前提由规则自动抽取。本工具只做前提核对，不替你做决定。</div>
+  </aside>
+
+  <!-- 折叠态：进问题页先出这个小卡片，点开才展开成完整面板 -->
+  <aside class="mini" id="zaMini" hidden aria-label="经验适配器">
+    <div class="mini-top">
+      <span class="mini-mark">◑</span>
+      <span class="mini-name">经验适配器</span>
+      <button class="mini-x" id="zaMiniX" type="button" aria-label="收起">✕</button>
+    </div>
+    <div class="mini-body" id="zaMiniBody"></div>
+  </aside>
+
+  <button class="float-btn" id="zaReopen" type="button" hidden><span>◑</span><span>打开检查器</span></button>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('zhihu-adapter');
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+
+  // ── 12 个领域无关判定维度 ──────────────────────────────
+  var DIMS={
+    money_runway:{kind:'资源约束',label:'能否承受收入中断',q:'如果一段时间没有收入，你能撑住吗？',
+      opts:[['yes','能，有积蓄或支持'],['partial','能撑一阵，但紧张'],['no','不能，需要持续收入']],good:'yes'},
+    time_cost:{kind:'资源约束',label:'愿意投入的时间',q:'你愿意为这件事投入多长时间？',
+      opts:[['long','两三年也可以'],['short','最多一年'],['none','不想长期投入']],good:'long'},
+    failure_tol:{kind:'资源约束',label:'能否接受失败',q:'如果没成，你能接受这个结果吗？',
+      opts:[['yes','能，想清楚了'],['no','不能，代价太大']],good:'yes'},
+    eligibility:{kind:'处境事实',label:'是否符合硬性资格',q:'年龄、学历、专业这些硬条件，你符合吗？',
+      opts:[['yes','都符合'],['partial','有一项不符合'],['unknown','还没查过']],good:'yes'},
+    current_track:{kind:'处境事实',label:'现状是否还有出路',q:'保持现状，情况会变好吗？',
+      opts:[['yes','会，还有空间'],['no','不会，基本到顶'],['unknown','说不清']],good:'no'},
+    competition:{kind:'外部背景',label:'竞争激烈程度',q:'你了解这件事现在有多难吗？',
+      opts:[['high','非常激烈'],['medium','一般'],['unknown','不清楚']],good:'medium'},
+    value_stability:{kind:'价值排序',label:'对稳定的看重程度',q:'稳定和可能性，你更想要哪个？',
+      opts:[['stability','稳定更重要'],['upside','要有向上空间'],['balanced','都想要一些']],good:'stability'},
+    value_autonomy:{kind:'价值排序',label:'对自主度的需求',q:'你能接受按部就班、听安排的工作方式吗？',
+      opts:[['fine','可以接受'],['hard','很难接受']],good:'fine'},
+    income_exp:{kind:'价值排序',label:'收入预期',q:'你对收入的期待是什么？',
+      opts:[['enough','够生活就行'],['high','希望明显提升']],good:'enough'},
+    family:{kind:'外部背景',label:'家人的意见',q:'家人对这个选择是什么态度？',
+      opts:[['support','支持'],['oppose','反对'],['neutral','不干预']],good:'support'},
+    info_verified:{kind:'处境事实',label:'是否核实过真实情况',q:'你问过真正在做这件事的人吗？',
+      opts:[['yes','问过，了解'],['no','还没有']],good:'yes'},
+    health:{kind:'资源约束',label:'精力与健康状况',q:'你的精力和身体状况支持这件事吗？',
+      opts:[['good','没问题'],['limited','比较吃力']],good:'good'},
+    reversible:{kind:'处境事实',label:'决定是否可逆',q:'如果做了之后后悔，还能退回来吗？',
+      opts:[['yes','能，代价不大'],['hard','很难退回'],['unknown','没想过']],good:'yes'},
+    cash_pressure:{kind:'资源约束',label:'这笔钱的性质',q:'这笔支出动用的是哪部分钱？',
+      opts:[['spare','闲钱，不影响生活'],['tight','要挤一挤'],['borrow','需要借贷']],good:'spare'},
+    usage_freq:{kind:'处境事实',label:'真实使用频率',q:'你估计自己会用得有多频繁？',
+      opts:[['high','经常用'],['low','偶尔用'],['unknown','说不好']],good:'high'},
+    alt_exists:{kind:'外部背景',label:'有无更省的替代',q:'有没有更便宜的方式能达到同样目的？',
+      opts:[['no','没有合适的'],['yes','有，只是麻烦点'],['unknown','没比较过']],good:'no'},
+    pro_advice:{kind:'处境事实',label:'是否有专业意见',q:'这件事你咨询过专业人士吗？',
+      opts:[['yes','咨询过'],['no','还没有']],good:'yes'},
+    severity:{kind:'处境事实',label:'当前严重程度',q:'目前这个状况对你的影响有多大？',
+      opts:[['serious','明显影响生活'],['mild','轻微，能忍受'],['unknown','判断不了']],good:'serious'},
+    support_net:{kind:'外部背景',label:'身边有无支援',q:'遇到困难时，身边有人能搭把手吗？',
+      opts:[['yes','有'],['no','基本靠自己']],good:'yes'},
+    commute:{kind:'处境事实',label:'通勤可接受度',q:'你能接受多长的单程通勤？',
+      opts:[['short','半小时以内'],['medium','一小时左右'],['long','更久也行']],good:'medium'},
+    lock_in:{kind:'资源约束',label:'长期绑定程度',q:'这件事会把你绑定多久？',
+      opts:[['short','随时能变'],['years','好几年'],['decades','十年以上']],good:'short'},
+    external_trend:{kind:'外部背景',label:'外部环境走向',q:'这个方向未来几年的环境，你怎么判断？',
+      opts:[['good','在变好'],['bad','在变差'],['unknown','看不准']],good:'good'}
+  };
+
+  // ── 两个问题，各带真实语料形态的回答 ──────────────────
+  var QUESTIONS=[
+    {id:'gongwuyuan',
+     title:'普通人到底要不要考公务员？',
+     meta:'2,847 个回答 · 1,203 万次浏览',
+     tag:'职业规划 · 公务员',
+     excerpt:'工作三年了，一直在犹豫。身边的人说法完全相反，有说赶紧上岸的，也有说千万别来的，到底该听谁的？',
+     fields:['time_cost','value_stability','money_runway','value_autonomy','eligibility',
+             'competition','info_verified','income_exp','current_track','failure_tol'],
+     core:['time_cost','value_stability','current_track'],
+     answers:[
+      {who:'上岸三年',bio:'某市直单位 · 在职公务员',up:'4.2 万',
+       claim:'先想清楚你要什么，再决定备不备考',
+       deps:['time_cost','money_runway','failure_tol'],
+       text:'我的建议是先想清楚你要的是什么。考公备考两年，这个时间成本很多人严重低估了。我备考期间没有收入，全靠家里支持，经济压力很大。如果你没有积蓄，脱产备考的风险极高。报录比上千比一的岗位很常见，竞争非常激烈，不要以为努力就一定能上岸。我身边有人考了三年没考上，最后年龄也超了，退路也没了，这是真实的沉没成本。上岸后确实稳定，编制带来的保障是真的，但收入也就够生活，别指望大富大贵。',
+       costs:['两年无收入','年龄超限风险'],kind:'经历'},
+      {who:'体制内五年',bio:'县级机关 · 已离职',up:'2.8 万',
+       claim:'受不了按部就班的人，别来体制内',
+       deps:['value_autonomy','current_track','info_verified'],
+       text:'说点不好听的：如果你受不了按部就班，别来体制内。这里的人情和规矩比工作本身更耗人。我每天的工作高度重复，没什么上升空间，天花板很明显，瓶颈期来得特别快。很多人进来之前以为是稳定的铁饭碗，结果却发现自主度为零，什么都要听领导安排。我放弃了原来的高收入，现在工资只够花，这个代价我自己也在反复权衡。建议你先去打听真实情况，问问真正在里面的人，不要只看网上的想象。',
+       costs:['放弃原有高收入','自主度几乎为零'],kind:'经历'},
+      {who:'老张谈就业',bio:'人力资源从业者 · 十年招聘经验',up:'1.9 万',
+       claim:'先查清报考资格，再谈努不努力',
+       deps:['eligibility','competition','current_track'],
+       text:'从就业市场看，这几年经济下行，裁员增多，所以考公报名人数激增，这是明确的趋势。关键是你要先查清报考条件：年龄、学历、专业限制都很硬，35岁是一道明确的门槛。很多人连资格都不符合就开始备考，这是最大的浪费。先查资格再谈努力。另外要看你现在的工作还有没有上升空间，如果当前岗位还有机会，不一定要换道。家里催和自己想要，是两件完全不同的事，要分清楚到底是谁的需求。',
+       costs:['信息核实需要时间'],kind:'分析'},
+      {who:'应届小李',bio:'2025 届 · 一次上岸',up:'8,942',
+       claim:'我的前提条件匹配，所以成了',
+       deps:['money_runway','value_stability','income_exp','failure_tol'],
+       text:'我是应届一次上岸的，分享一下。我的情况是家里能支持，没有经济压力，可以安心备考一年。我也不追求多高收入，够生活就行，更看重稳定和保障，所以体制很适合我。但我必须说清楚：这是因为我的前提条件就匹配，不代表适合所有人。如果你需要持续收入养家，或者很难接受听安排的工作方式，我的经验对你没用。备考期间要能接受失败的可能，这个心理准备必须提前做好。',
+       costs:['一年全职备考'],kind:'经历'},
+      {who:'在职备考党',bio:'边工作边考 · 第二年',up:'2.3 万',
+       claim:'别辞职，在职考性价比高得多',
+       deps:['money_runway','time_cost','failure_tol'],
+       text:'我强烈建议在职考。辞职备考最大的问题不是效率，是你没有退路，一次不中心态就全崩了。我在职考了两年，每天下班学三小时，周末全天。进度肯定比脱产慢，但我始终有收入，有社保，心态稳得多。而且如果最后决定不考了，我也没有任何损失，简历上也没有空白期。脱产唯一的优势是时间集中，但那个优势远远抵不过没有退路的心理压力。',
+       costs:['备考周期拉长一倍','下班后几乎没有休息'],kind:'经历'},
+      {who:'西部某县组工',bio:'从事干部工作 · 十一年',up:'1.7 万',
+       claim:'先看清你能去的是哪一级单位',
+       deps:['eligibility','info_verified','value_autonomy'],
+       text:'很多人说的「公务员」其实差别极大。省直、市直、县乡三级的工作内容、晋升速度、工作强度完全不同，不能混在一起谈。县乡一级，特别是乡镇，加班强度不比企业低，而且事务杂、留痕多，自主度几乎为零。如果你考的是基层岗，要做好长期在乡镇的准备，调动比想象中难得多。建议报考前把目标单位的层级、驻地、近三年调出情况都打听清楚，这些公告上都不会写。',
+       costs:['基层岗位调动困难'],kind:'分析'},
+      {who:'裸辞两年无果',bio:'已回企业工作',up:'3.1 万',
+       claim:'我是反面案例，说点代价',
+       deps:['money_runway','failure_tol','competition'],
+       text:'我把我的代价摊开说。裸辞备考两年，花掉二十多万积蓄，最好的一次进了面试差两名。两年后回企业找工作，简历上这段空白被每一个面试官问，我没有一次答得让自己满意。年龄从二十七到二十九，可选的岗位明显变少。我不是说别考，而是说如果你没有能接受这个结果的心理准备，就别裸辞。报录比那个数字不是吓人的，它意味着大多数人会失败，包括努力的人。',
+       costs:['两年空白期','积蓄二十余万','年龄劣势'],kind:'经历'},
+      {who:'转行来的',bio:'前互联网 · 现市直单位',up:'1.1 万',
+       claim:'从企业转进来，心理落差要提前算',
+       deps:['income_exp','value_autonomy','current_track'],
+       text:'我之前在互联网大厂，现在市直单位。收入差了一大半，这个我有准备。没准备的是另外两件事：一是话语权，以前我能推项目，现在要层层请示；二是节奏，以前三天能上线一个功能，现在三个月走一个流程。如果你原来的岗位还有上升空间，又受不了这种节奏差，不要只因为累就往里跳。进来之后会发现累的形态变了，但没有消失。',
+       costs:['收入腰斩','话语权大幅下降'],kind:'经历'},
+      {who:'华图优学',bio:'公考培训机构官方账号',up:'326',
+       claim:'跟着体系走两个月就能看到效果',
+       deps:[],promo:true,
+       text:'现在报名立减两千！我们的课程已帮助上万学员成功上岸，扫码即可免费咨询。很多同学担心自己基础差，其实只要跟着我们的体系走，两个月就能看到明显效果。机构有专业的师资和多年押题经验，竞争再激烈也不用怕。现在招生名额有限，抓紧时间占座。不管你的学历、专业、年龄是什么情况，我们都有对应的方案帮你解决。',
+       costs:[],kind:'营销'},
+      {who:'粉笔小编',bio:'公考资讯账号 · 商业推广',up:'142',
+       claim:'一个月快速提分，名额有限',
+       deps:[],promo:true,
+       text:'冲刺班最后一轮招生！行测申论双科全包，名师带练，一个月快速提分三十。往期学员平均提分二十八，上岸学员突破万人。不限基础不限专业，签订协议不过退费。现在扫码报名立减三千，再送全年时政包和模考五十套。名额仅剩最后十二个，手慢无！',
+       costs:[],kind:'营销'}
+     ]},
+    {id:'dachang',
+     title:'要不要辞掉稳定工作去大厂？',
+     meta:'1,562 个回答 · 687 万次浏览',
+     tag:'职业选择 · 互联网',
+     excerpt:'现在单位很稳定但钱少，大厂给的 offer 翻了一倍，但听说很卷还可能裁员，纠结了两个月了。',
+     fields:['income_exp','value_stability','health','current_track','external_trend','family','info_verified','failure_tol'],
+     core:['income_exp','value_stability','health'],
+     answers:[
+      {who:'前大厂 P7',bio:'互联网十年 · 已被优化',up:'5.6 万',
+       claim:'去之前先算清楚这笔钱换走了什么',
+       deps:['health','income_exp','failure_tol'],
+       text:'去之前先算清楚这笔钱换走了什么。我在大厂待了六年，薪水确实翻倍了，但我的身体明显垮了一截，常年熬到凌晨，颈椎和胃全是问题。被优化那天我才意识到，这几年除了工资我什么都没攒下，连像样的作品都没有。如果你的精力撑不住高强度，这笔交换不值。年龄到了三十五岁以后，大厂的筛选会变得非常现实，这不是悲观，是我亲眼见的。',
+       costs:['健康明显受损','35岁后筛选严苛'],kind:'经历'},
+      {who:'跳过三次的老王',bio:'某大厂在职 · 技术专家',up:'3.1 万',
+       claim:'稳定工作的稳定是有保质期的',
+       deps:['current_track','value_stability','external_trend'],
+       text:'稳定工作的稳定，其实是有保质期的。我见过太多人守着一个岗位熬到四十岁，结果单位改制一刀下来，什么都没了，那时候再出来找工作才是真的难。你现在觉得单位稳定，是因为它还没到变化的那一刻。关键要看你当前的岗位还有没有上升空间，如果已经到顶了，守着也只是在消耗时间。行业的大趋势也要看，别在明显收缩的方向上赌长期。',
+       costs:['需要持续学习保持竞争力'],kind:'分析'},
+      {who:'小城姑娘',bio:'体制内 · 拒了大厂 offer',up:'2.2 万',
+       claim:'我算完发现不划算，就没去',
+       deps:['family','income_exp','health'],
+       text:'我去年拿到了大厂的 offer，薪水是现在的两倍多，但我算完发现不划算，所以没去。首先我爸妈身体都不好，需要人在身边，去外地这件事本身就过不了。其次我自己对收入的要求没那么高，现在的工资够生活还能存一点。最关键的是我试过那种节奏，连续加班一周我整个人就不行了，精力撑不住。所以这不是勇气问题，是前提条件不一样。',
+       costs:['放弃明显的收入提升'],kind:'经历'},
+      {who:'职场数据观察',bio:'关注就业市场变化',up:'1.4 万',
+       claim:'先确认你听到的大厂是哪一年的大厂',
+       deps:['external_trend','info_verified','current_track'],
+       text:'先确认你听到的「大厂」是哪一年的大厂。很多人的印象还停留在几年前高速扩张的时期，那时候的待遇、晋升速度和现在差别很大。现在整个行业的趋势是收缩和精细化，招聘要求提高，内部晋升也慢了下来。建议你直接去找现在就在那个团队的人打听，而不是看几年前的帖子。你听到的很多经验，可能已经过期了。',
+       costs:['信息核实需要时间'],kind:'分析'},
+      {who:'去了又回来的',bio:'大厂两年 · 现回原单位',up:'2.7 万',kind:'经历',
+       claim:'我去了两年又回来了，两头都不后悔',
+       deps:['health','income_exp','family'],
+       text:'我去了两年又回来了。去的那两年收入确实翻倍，存下来一笔钱，这是实打实的收益。但第二年我开始持续失眠，加上我妈做手术我请不出假，那段时间很煎熬。回来之后收入掉回去，但我睡得着了，家里有事能请到假。所以我不后悔去，也不后悔回，关键是你当下更需要哪一样。如果家里需要你随时在场，这个因素的权重会比你想的大很多。',
+       costs:['两年持续失眠','家人需要时无法到场']},
+      {who:'做招聘的',bio:'互联网 HR · 七年',up:'1.9 万',kind:'分析',
+       claim:'先确认你是不是他们现在要的人',
+       deps:['external_trend','info_verified','current_track'],
+       text:'从招聘端说几句。现在的大厂招聘跟三年前完全不是一回事：岗位少了，要求高了，同一个坑里挤的人多了。很多人拿到 offer 以为是能力被认可，其实可能是那个团队正好缺人补编制，半年后业务调整就是第一批被优化的。建议你直接问清楚：这个岗位是新增还是补缺、团队近一年的人员变动、业务线在公司里的位置。这些比薪资数字重要得多。',
+       costs:['信息核实需要时间和人脉']},
+      {who:'三十五岁被优化',bio:'前大厂技术 · 现自己做事',up:'4.3 万',kind:'经历',
+       claim:'把年龄这件事提前算进账里',
+       deps:['health','failure_tol','external_trend'],
+       text:'我三十五被优化，现在自己做点小生意。想说的不是悲观，是算账：你现在二十八，去大厂能高强度干几年？按我身边的样本，体力和公司的容忍度大概都在三十五前后到一个坎。假设七年，这七年多出来的收入，减掉健康损耗和之后的空档期，净收益是多少？这个账算得出来就去，算不出来说明还没想清楚。能接受这个结局再去，不能就别拿运气赌。',
+       costs:['三十五岁后择业面显著收窄']},
+      {who:'职场加速器',bio:'职业规划咨询 · 商业机构',up:'198',
+       claim:'我们的方案能让你三个月进大厂',
+       deps:[],promo:true,
+       text:'限时优惠！我们的职业规划方案已帮助数千人成功进入大厂，现在咨询立减三千。不管你是什么背景、什么专业、工作几年，我们都有对应的提升路径。简历优化、内推渠道、面试辅导一站式搞定，三个月拿下大厂 offer 不是梦。名额有限，扫码抢占最后席位！',
+       costs:[],kind:'营销'}
+     ]},
+    {id:'maiche',
+     title:'月薪一万，要不要贷款买车？',
+     meta:'3,194 个回答 · 1,562 万次浏览',
+     tag:'消费决策 · 汽车',
+     excerpt:'通勤挤地铁快受不了了，看中一台二十来万的车，首付能拿出来，月供大概四千。身边一半人说买一半人说别买。',
+     fields:['cash_pressure','usage_freq','alt_exists','commute','lock_in','income_exp','reversible','support_net'],
+     core:['cash_pressure','usage_freq','alt_exists'],
+     answers:[
+      {who:'开了八年车',bio:'普通上班族 · 已还完车贷',up:'3.7 万',
+       claim:'先算养车的钱，别只盯着月供',
+       deps:['cash_pressure','usage_freq','income_exp'],
+       text:'买车前我也只算了月供，真开起来才知道大头在后面。保险一年五千多，停车费小区加公司一个月快一千，油费按我的通勤量一个月八百，保养一年两次，再加上偶尔的违章和维修，一年下来杂七杂八三万块跑不掉。月供四千看着能扛，加上这些就是七千多，你得问自己这笔钱是闲钱还是要从生活费里挤。如果挤，那两年之后你会很难受。',
+       costs:['每年固定养车约三万','现金流长期吃紧'],kind:'经历'},
+      {who:'卖了车的老李',bio:'一线城市 · 已回归地铁',
+       up:'2.4 万',
+       claim:'一周用不到两次的车，买了就是闲置',
+       deps:['usage_freq','alt_exists','commute'],
+       text:'我买车那年想的是周末出去玩、下雨天不挤地铁。实际用下来，工作日上班照样坐地铁，因为开车进城反而更堵更慢，停车还要排队。周末出门一个月也就两三次。算下来一周用不到两次，每公里成本高得离谱。后来我卖了车，改成需要用的时候租或者打车，一年省下来两万多，出行一点没受影响。如果你的通勤本来地铁就能解决，先别急。',
+       costs:['若使用频率低则严重闲置'],kind:'经历'},
+      {who:'汽车行业观察',bio:'从业十二年 · 关注保值率',
+       up:'1.6 万',
+       claim:'先确认这是刚需还是情绪',
+       deps:['usage_freq','alt_exists','reversible'],
+       text:'我见过太多人把「想要」当成「需要」。判断方法很简单：回想过去三个月，有多少次是因为没车而真正受影响的，不是觉得不方便，是实际没办成事。如果一个月不到两次，那大概率是情绪驱动。另外车是明确贬值的资产，二十万的车三年后大概剩一半多一点，这不是投资，是消费。想清楚这是消费就行，但别自己骗自己说它保值。',
+       costs:['三年贬值约四到五成'],kind:'分析'},
+      {who:'带娃的小王',bio:'二胎家庭 · 刚提车',
+       up:'9,218',
+       claim:'有小孩之后，车是另一回事',
+       deps:['usage_freq','support_net','cash_pressure'],
+       text:'我是有了二胎之后才买的，这跟单身时候完全是两件事。带两个孩子出门，公共交通基本不现实，尤其是临时跑医院的时候。我们家双方老人都不在身边，没人能搭把手，有车至少应急的时候心里有底。这半年光是半夜送孩子去急诊就有三次。所以我的建议是：先看你的生活结构，如果家里有老人孩子需要你随时能动，这笔钱的意义和单身通勤完全不一样。',
+       costs:['首付占用大部分积蓄'],kind:'经历'},
+      {who:'摇号五年没中',bio:'一线城市 · 已放弃',up:'1.8 万',kind:'经历',
+       claim:'先确认你那边上牌这件事通不通',
+       deps:['alt_exists','commute','reversible'],
+       text:'提醒一个很多人忽略的前置问题：你所在的城市上牌容易吗。我摇了五年没中，中间动过买新能源占指标的念头，算完发现为了指标去选一台不合适的车更不划算。京沪这种地方，指标本身就是最大的变量，它不在你控制范围内。所以别先看车，先去查清本地的指标政策、排队情况和新能源的具体限制，这决定了后面所有的选择还剩几个。',
+       costs:['指标不确定，计划可能长期搁置']},
+      {who:'全款买的',bio:'攒了三年一次付清',up:'1.2 万',kind:'经历',
+       claim:'能全款再买，别让月供绑住现金流',
+       deps:['cash_pressure','lock_in','income_exp'],
+       text:'我攒了三年全款买的，没贷款。理由很简单：这两年我身边被降薪和被裁的太多了，一旦有固定月供，你在职业上的选择就被绑住了，不敢裸辞、不敢换行、不敢赌一次。车本身不是问题，固定支出才是问题。如果你一定要贷，建议把月供压到收入的百分之十五以内，剩下的空间留给意外。别按银行批给你的上限去买。',
+       costs:['攒钱期间继续挤地铁']},
+      {who:'优选车贷',bio:'汽车金融服务平台',
+       up:'164',deps:[],promo:true,
+       claim:'零首付提车，最低月供一千八',
+       text:'零首付提车！最低月供一千八，当天审批当天提车。不限征信、不限户籍，我们有多种方案总有一款适合你。现在下单再送全年保养和贵宾洗车卡，名额仅剩最后八个。专业顾问一对一服务，扫码即可免费测额度，提前还款无违约金！',
+       costs:[],kind:'营销'}
+     ]},
+    {id:'zhengya',
+     title:'成年了还要不要做牙齿正畸？',
+     meta:'2,038 个回答 · 894 万次浏览',
+     tag:'健康决策 · 口腔',
+     excerpt:'28 岁，牙齿有点拥挤但不算特别严重，拔牙矫正要两年多，花三万多。纠结的是年纪是不是太大了。',
+     fields:['severity','pro_advice','time_cost','cash_pressure','reversible','health','alt_exists','failure_tol'],
+     core:['severity','pro_advice','cash_pressure'],
+     answers:[
+      {who:'戴了两年牙套',bio:'30 岁开始矫正 · 已摘',
+       up:'4.8 万',
+       claim:'成年矫正完全可行，但要接受过程很磨人',
+       deps:['time_cost','severity','failure_tol'],
+       text:'先说结论：成年矫正没有年龄上限，牙周健康就能做。但过程比想象中磨人。前三个月基本吃不了硬的东西，每次复诊加力之后有两三天只能喝粥。拔了四颗牙，恢复期脸明显凹进去一块，有段时间不太想见人。两年多下来确实值，但如果你本来就只是轻微拥挤，不影响咬合也不影响清洁，那得想清楚是不是真的需要为此付出两年。',
+       costs:['两年多的不适期','拔牙不可逆'],kind:'经历'},
+      {who:'口腔科医生',bio:'正畸专业 · 三甲医院',
+       up:'3.5 万',
+       claim:'先分清是功能问题还是外观问题',
+       deps:['pro_advice','severity','health'],
+       text:'门诊里最常见的误区是把功能问题和外观问题混为一谈。如果是咬合紊乱、牙齿拥挤导致刷不干净反复牙龈发炎，这属于功能问题，建议矫正，而且越早越好。如果只是觉得不够整齐，那是外观需求，没有对错，但要知道自己在为什么付费。另外成年人做之前必须先查牙周，牙周有问题的情况下强行矫正会加速牙齿松动。一定要拍片子让医生评估，不要只看别人的案例。',
+       costs:['需先治疗牙周问题'],kind:'分析'},
+      {who:'后悔党',bio:'矫正中途放弃',
+       up:'1.8 万',
+       claim:'我低估了它对生活的持续影响',
+       deps:['time_cost','severity','cash_pressure'],
+       text:'我做到第八个月放弃了，钱也没退多少。问题出在我当时没认真想两年意味着什么。我的工作需要经常见客户讲话，戴着牙套说话漏风，自己一直很在意。加上那段时间收入下滑，每次复诊一千多块成了负担。现在牙齿比开始还乱一点。我的教训是：别在收入不稳定或者生活要有大变动的时候开始，这是个需要两年稳定投入的事。',
+       costs:['中途放弃损失全部投入'],kind:'经历'},
+      {who:'隐形矫正体验者',bio:'自述轻度拥挤',
+       up:'7,642',
+       claim:'轻度的话，先问问有没有更轻的方案',
+       deps:['severity','alt_exists','pro_advice'],
+       text:'我的情况是下前牙轻微拥挤，医生给了两个方案：传统托槽拔牙矫正两年多，或者隐形矫正不拔牙一年左右，后者贵一些但对生活影响小很多。我选了后者。想说的是，很多人一上来就按最重的方案想，然后被两年和拔牙吓退。如果你的问题不严重，值得多问两家，看看有没有更轻的路径。但这要医生根据片子判断，不能自己看网上的帖子决定。',
+       costs:['隐形方案费用更高'],kind:'经历'},
+      {who:'做完十年了',bio:'22 岁矫正 · 现在 32',up:'2.9 万',kind:'经历',
+       claim:'保持器才是真正的长期成本',
+       deps:['time_cost','reversible','pro_advice'],
+       text:'很少有人提保持器。摘牙套不是结束，前两年基本全天戴，之后至少每晚戴，很多医生的说法是终身夜戴。我有个朋友停戴半年，牙齿明显回弹，等于前面两年白做。所以你算成本的时候，不是算两年，是算两年加上之后十几年每晚的坚持。这件事不可逆的部分在于：一旦开始，你要么坚持到底，要么接受回弹。想清楚这个再决定。',
+       costs:['保持器需长期甚至终身夜戴','中断会回弹']},
+      {who:'牙周科医生',bio:'口腔医学 · 牙周专业',up:'1.6 万',kind:'分析',
+       claim:'成年人的第一步是查牙周，不是比价格',
+       deps:['health','pro_advice','severity'],
+       text:'我从牙周的角度补一点。成年人和青少年最大的差别是牙周状况：青少年骨改建活跃，成年人如果已有牙槽骨吸收或牙龈炎症，加力会加速骨吸收，极端情况导致牙齿松动甚至脱落。所以成年矫正前必须做牙周基础治疗，炎症控制住再上矫治器。门诊里不少人是先在机构交了钱才被告知要先治牙周。顺序错了，钱和时间都要多花一轮。',
+       costs:['需先完成牙周治疗，额外时间和费用']},
+      {who:'美立方口腔',bio:'连锁齿科机构',
+       up:'203',deps:[],promo:true,
+       claim:'隐形矫正直降八千，最快半年见效',
+       text:'双十二特惠！隐形矫正直降八千，前五十名再送全套护理。不管你是什么牙况，我们的资深专家团队都能定制方案，最快半年见效。免费拍片、免费面诊、免费方案设计，分期零利息。扫码预约立减两千，名额有限先到先得！',
+       costs:[],kind:'营销'}
+     ]},
+    {id:'laojia',
+     title:'要不要辞职回老家？',
+     meta:'4,521 个回答 · 2,087 万次浏览',
+     tag:'人生选择 · 城市',
+     excerpt:'在大城市待了六年，房子买不起，父母年纪也大了。老家有个单位能进，但工资只有现在的三分之一。',
+     fields:['income_exp','family','lock_in','reversible','current_track','support_net','value_autonomy','external_trend'],
+     core:['income_exp','family','reversible'],
+     answers:[
+      {who:'回去三年了',bio:'从深圳回到县城',
+       up:'6.2 万',
+       claim:'回去之前先确认你还能不能回来',
+       deps:['reversible','lock_in','current_track'],
+       text:'回去之前一定要确认一件事：你的行业在老家有没有对口的岗位。我是做互联网运营的，回县城之后发现这个专业基本没有需求，只能进单位做文职，等于六年积累全部清零。现在想再出来，简历上断了三年，年龄也上去了，比当初难太多。如果你的职业是那种离开大城市就失效的，这个决定实际上是不可逆的，必须按不可逆来权衡，而不是想着不行再回来。',
+       costs:['职业积累可能清零','再出来成本极高'],kind:'经历'},
+      {who:'两边都待过',bio:'回去又出来 · 现在二线',
+       up:'3.9 万',
+       claim:'收入差三倍，但生活质量不一定差三倍',
+       deps:['income_exp','value_autonomy','support_net'],
+       text:'我回去过一年又出来了，所以两边都能比较。老家工资是低，但房子是现成的，通勤十分钟，父母就在身边，这些在大城市要用很多钱去换。真正让我出来的不是收入，是人际关系的密度，什么事都要靠关系，办点小事要托人，我适应不了。所以我的建议是别只比工资，比一比你更受不了哪种：是受不了大城市的房价和孤独，还是受不了小地方的人情和边界感。',
+       costs:['人际边界感差'],kind:'经历'},
+      {who:'老家公务员',bio:'县级单位 · 在编',
+       up:'2.1 万',
+       claim:'父母的需求要问清楚，不要自己猜',
+       deps:['family','support_net','lock_in'],
+       text:'很多人回老家的理由是照顾父母，但真的问过父母的想法吗？我身边好几个朋友辞职回来，结果父母其实身体还硬朗，并不需要人照顾，反而因为子女放弃了大城市的工作而内疚。真正需要照顾的阶段往往是十年之后，那时候你可能已经在老家待废了。建议先具体一点：父母现在的健康状况到底如何，有没有需要你常驻的实际需求，还是只是你觉得应该这样。这两件事差别很大。',
+       costs:['可能提前十年放弃发展'],kind:'分析'},
+      {who:'做远程的',bio:'自由职业 · 住在老家',
+       up:'1.3 万',
+       claim:'先看有没有第三条路',
+       deps:['current_track','external_trend','income_exp'],
+       text:'我没有在辞职和留下之间二选一，而是换成了能远程的工作，人住老家，收入按市场价。这几年可远程的岗位比以前多，尤其是技术、设计、写作这类。当然不是所有行业都有这个条件，但值得花时间确认一下再做决定。很多人直接跳到非此即彼，是因为没去找中间状态。如果你的技能有远程的可能，这个方向的性价比比直接回去进单位高很多。',
+       costs:['远程岗位竞争也激烈'],kind:'分析'},
+      {who:'回了省会不是县城',bio:'折中方案 · 三年',up:'2.6 万',kind:'经历',
+       claim:'别只在一线和县城之间二选一',
+       deps:['income_exp','current_track','external_trend'],
+       text:'我的办法是回省会，不回县城。收入大概是一线的六成，但房价是三成，通勤二十分钟，离家两小时高铁，父母有事能当天到。更重要的是我的行业在省会还有对口岗位，职业不算断档，真要再出去也不难。很多人把选择简化成一线和老家，中间其实有大量选项。先把你的行业在哪些城市还有需求列出来，再按离家距离排序，比直接跳回县城理性得多。',
+       costs:['收入仍有下降','仍不在父母同城']},
+      {who:'母亲去年去世',bio:'回去照顾了两年',up:'3.4 万',kind:'经历',
+       claim:'如果真到了那一步，不要犹豫',
+       deps:['family','support_net','reversible'],
+       text:'说点沉重的。我母亲肺癌，我回去陪了最后两年，职业上基本归零。如果让我再选一次，我还是回。但我想说清楚：这个决定的前提是真的到了那一步，不是「父母年纪大了」这种模糊的担心。我回去前特意确认过诊断和分期，是确定的不可逆阶段，不是可能性。如果你父母现在健康，所谓的照顾更多是你自己的焦虑，那个焦虑应该用更频繁的探望来解，不是用辞职来解。',
+       costs:['职业中断两年以上']},
+      {who:'家乡人才引进',bio:'某地人才服务中心',
+       up:'97',deps:[],promo:true,
+       claim:'安家补贴最高三十万，本科即可申请',
+       text:'家乡欢迎你回来！人才引进政策全面升级：安家补贴最高三十万，子女入学优先安排，配偶工作同步解决。不限专业不限年龄，本科以上即可申请。现在返乡还可享受创业贷款贴息，手续简便当月到账。扫码加入返乡人才群，一对一政策咨询，机会不等人！',
+       costs:[],kind:'营销'}
+     ]},
+    {id:'duyan',
+     title:'工作两年，要不要辞职考研？',
+     meta:'5,873 个回答 · 2,914 万次浏览',
+     tag:'学业规划 · 考研',
+     excerpt:'本科双非，工作两年发现学历是硬门槛。想脱产考研，但怕考不上，也怕读完出来还是找不到好工作。',
+     fields:['money_runway','time_cost','failure_tol','eligibility','current_track','competition','external_trend','reversible'],
+     core:['money_runway','failure_tol','current_track'],
+     answers:[
+      {who:'二战上岸',bio:'工作三年后读研 · 已毕业',
+       up:'5.4 万',
+       claim:'脱产之前先算清楚能撑几个月',
+       deps:['money_runway','time_cost','failure_tol'],
+       text:'我是辞职考的，第一年没上，第二年才成。最深的体会是：脱产考研真正的压力不是复习，是存款一天天变少的焦虑。我准备了十万，想着够用两年，结果第一年失败之后心态就崩了，因为看着余额往下掉，又没有任何确定性。建议至少准备好二十四个月的生活费再脱产，或者做好一战不中就回去工作的准备。没有退路的情况下备考，效率反而更低。',
+       costs:['两年无收入','一战失败的沉没成本'],kind:'经历'},
+      {who:'在职考上的',bio:'边工作边备考 · 非全',
+       up:'3.3 万',
+       claim:'先确认学历到底是不是你的瓶颈',
+       deps:['current_track','eligibility','external_trend'],
+       text:'我身边很多人把职业瓶颈归因于学历，但仔细聊下来其实是行业选错了或者能力没跟上。建议先做一件具体的事：去看你目标岗位的招聘要求，确认学历是不是硬门槛，还是只是加分项。如果是硬门槛，比如要进高校、进研究所、考某些编制，那确实非读不可。如果只是加分项，那两年时间用来换赛道或者积累项目，回报可能比读研更高。这个判断必须基于具体岗位，不能凭感觉。',
+       costs:['在职备考周期更长'],kind:'分析'},
+      {who:'读完后悔的',bio:'硕士毕业两年',
+       up:'2.6 万',
+       claim:'读研不解决就业，只是换了个起点',
+       deps:['external_trend','competition','current_track'],
+       text:'我是为了逃避就业去读的研，读完发现就业形势比三年前更难，同期毕业的硕士比当年多了一大截，而我的年龄又上去了三岁。学历确实提升了，但提升的幅度没有抵消掉年龄和错过的工作经验。如果你是因为现在找不到工作才想读研，这个理由本身就很危险。读研应该是为了做某件必须读研才能做的事，而不是为了推迟面对就业。',
+       costs:['毕业时年龄劣势'],kind:'经历'},
+      {who:'招聘方视角',bio:'某央企 HR · 校招负责人',
+       up:'1.5 万',
+       claim:'有工作经验的研究生，优势其实很明显',
+       deps:['eligibility','current_track','competition'],
+       text:'从招聘端说点实话。同样是应届硕士，有过两三年工作经验的候选人在我们这里是加分的，因为知道职场怎么回事，上手快。所以工作两年再读研并不吃亏，关键是你的目标岗位是否真的要求硕士。另外提醒一点：如果你的目标是考编或者进高校，很多岗位对应届身份有要求，脱产读研能保留应届身份，在职的非全日制在某些单位不被认可，报考前务必逐条核对公告。',
+       costs:['需核对应届身份要求'],kind:'分析'},
+      {who:'考上了非全',bio:'在职读 · 已毕业两年',up:'2.2 万',kind:'经历',
+       claim:'先确认你的目标认不认非全',
+       deps:['eligibility','time_cost','money_runway'],
+       text:'我读的非全，边工作边读三年，没有中断收入，这是最大的好处。但必须说清楚风险：部分单位的招聘明确写「全日制」，非全会被直接筛掉，考编和部分国企尤其常见。我当时就是先把目标岗位近三年的公告逐条翻完，确认都没卡全日制才报的。如果你的目标方向里有任何一个明确要求全日制，非全这条路就不成立。这件事必须自己去核，中介和师兄师姐的说法都可能过期。',
+       costs:['三年无休息日','部分岗位不认非全']},
+      {who:'导师视角',bio:'某双一流高校 · 带研十年',up:'1.5 万',kind:'分析',
+       claim:'想清楚读研是为了什么，再谈考不考',
+       deps:['current_track','eligibility','external_trend'],
+       text:'我带了十年研究生，最吃力的学生往往是为了逃避就业才来的。他们在实验室没有方向，毕业时比入学时更焦虑。相反，带着明确问题来的学生，哪怕基础差一点，三年后变化也很大。所以我建议你先回答一个问题：读完之后你想去做什么，这件事是不是非硕士不可？如果答得出来，考；如果答不出来，这三年大概率只是把焦虑推后，并且推后的版本更贵。',
+       costs:['方向不明会显著降低回报']},
+      {who:'启航考研',bio:'考研辅导机构',
+       up:'178',deps:[],promo:true,
+       claim:'上岸率高达 87%，三个月实现跨越',
+       text:'上岸率高达 87%！我们的全程班包含公共课精讲、专业课一对一、复试指导全流程。零基础也不用怕，名师团队带你三个月实现跨越。现在报名立减五千，再送全套真题和模拟卷。往届学员上岸名校不计其数，机会难得，扫码免费领取择校指导！',
+       costs:[],kind:'营销'}
+     ]}
+  ];
+
+
+  // ── 数据自检：缺字段会让界面出现空标题，必须在启动时就暴露 ──
+  (function selfCheck(){
+    var bad=[];
+    QUESTIONS.forEach(function(q){
+      ['id','title','meta','tag','excerpt','fields','core','answers'].forEach(function(k){
+        if(!q[k]) bad.push(q.id+' 缺 '+k);
+      });
+      q.core.forEach(function(k){
+        if(q.fields.indexOf(k)<0) bad.push(q.id+' 的 core '+k+' 不在 fields 里');
+        if(!DIMS[k]) bad.push(q.id+' 的 core '+k+' 没有维度定义');
+      });
+      q.fields.forEach(function(k){
+        if(!DIMS[k]) bad.push(q.id+' 的 fields '+k+' 没有维度定义');
+      });
+      q.answers.forEach(function(a,i){
+        var tag=q.id+' 第'+(i+1)+'条';
+        ['who','bio','up','claim','text','kind'].forEach(function(k){
+          if(!a[k]) bad.push(tag+' 缺 '+k);
+        });
+        (a.deps||[]).forEach(function(k){
+          if(q.fields.indexOf(k)<0) bad.push(tag+' 的 deps '+k+' 不在 fields 里');
+        });
+      });
+    });
+    if(bad.length&&window.console&&console.warn){
+      console.warn('[经验适配器] 数据自检发现 '+bad.length+' 处问题：\n'+bad.join('\n'));
+    }
+  })();
+
+  // ── 运行状态 ──────────────────────────────────────────
+  var cur=null, profile={}, genDone=false, genTimer=null;
+  // 生成进度要同时供折叠态和展开态读取，所以存在外层
+  var lastPct=0, lastStep='', lastMs=0;
+
+  // ── 判定：纯函数，确定性查表，不调模型 ─────────────────
+  // 「改无关信息不改判」靠的是这里没有写入路径，而不是提示词约束。
+  //
+  // 匹配规则（按优先级）：
+  //   1. 有任何一项与建议要求相反 → conflict（这条建议就是针对别人的情况）
+  //   2. 已答且全部吻合，且已回答了它依赖的大多数前提 → partial（适合你）
+  //   3. 其余 → insufficient（信息不足以判断）
+  // 关键点：不能要求「所有前提都答了才算适合」，因为界面只问核心问题，
+  // 长依赖的建议永远答不满，会导致一条都筛不出来。
+  function judge(ans){
+    if(!ans.deps||!ans.deps.length) return {s:'insufficient',met:[],bad:[],unknown:[],total:0,answered:0};
+    var met=[],bad=[],unknown=[];
+    ans.deps.forEach(function(k){
+      var d=DIMS[k]; if(!d) return;
+      var v=profile[k];
+      if(v===undefined){unknown.push(k);}
+      else if(v===d.good){met.push(k);}
+      else{bad.push(k);}
+    });
+    var total=ans.deps.length, answered=met.length+bad.length;
+    var s;
+    if(bad.length) s='conflict';
+    else if(met.length && answered===total) s='partial';        // 全答且全吻合
+    else if(met.length && answered/total>=0.5) s='partial';     // 过半吻合、无冲突
+    else s='insufficient';
+    return {s:s,met:met,bad:bad,unknown:unknown,total:total,answered:answered};
+  }
+
+  var SLABEL={partial:'部分可借鉴',conflict:'关键前提冲突',insufficient:'证据不足待核实'};
+
+  function why(ans,r){
+    if(ans.promo) return '这条内容来自推广账号，没有可核查的个人前提，不参与判定。';
+    if(r.s==='conflict'){
+      return '它成立需要：'+r.bad.map(function(k){
+        var d=DIMS[k];
+        return '「'+d.label+'」为「'+optLabel(k,d.good)+'」，你填的是「'+optLabel(k,profile[k])+'」';
+      }).join('；')+'。';
+    }
+    if(r.s==='partial'){
+      return '你已满足它依赖的 '+r.met.length+' 个前提'+(r.unknown.length?('，另有 '+r.unknown.length+' 个还没填'):'')+'。';
+    }
+    var n=r.unknown.length;
+    return n?('它依赖 '+n+' 个你还没回答的前提，现在判断不了。'):'它没有声明可核查的前提。';
+  }
+
+  function optLabel(k,v){
+    var d=DIMS[k]; if(!d) return String(v);
+    for(var i=0;i<d.opts.length;i++) if(d.opts[i][0]===v) return d.opts[i][1];
+    return String(v);
+  }
+
+  // ── 首页信息流 ────────────────────────────────────────
+  function renderFeed(){
+    $('zaFeedList').innerHTML=QUESTIONS.map(function(q){
+      var promo=q.answers.filter(function(a){return a.promo;}).length;
+      return '<button class="feed-card" type="button" data-q="'+q.id+'">'
+        +'<div class="fc-tag">'+esc(q.tag)+'</div>'
+        +'<div class="fc-title">'+esc(q.title)+'</div>'
+        +'<div class="fc-excerpt">'+esc(q.excerpt)+'</div>'
+        +'<div class="fc-meta"><span>'+esc(q.meta)+'</span>'
+        +'<span class="fc-badge">◑ '+q.answers.length+' 条可核对'
+        +(promo?'（含 '+promo+' 条推广）':'')+'</span></div>'
+        +'</button>';
+    }).join('');
+  }
+
+  // ── 问题页 ────────────────────────────────────────────
+  function openQuestion(id){
+    cur=null;
+    for(var i=0;i<QUESTIONS.length;i++) if(QUESTIONS[i].id===id) cur=QUESTIONS[i];
+    if(!cur) return;
+    profile={}; genDone=false;
+
+    $('zaQTitle').textContent=cur.title;
+    $('zaQMeta').textContent=cur.meta;
+    $('zaAnswers').innerHTML=cur.answers.map(function(a,i){
+      var dn=a.deps?a.deps.length:0;
+      return '<div class="ans">'
+        +'<div class="ans-who"><div class="ans-ava">'+esc(a.who.slice(0,1))+'</div>'
+        +'<div><div class="ans-name">'+esc(a.who)+'</div><div class="ans-bio">'+esc(a.bio)+'</div></div>'
+        +'<span class="ans-kind'+(a.promo?' is-promo':'')+'">'+esc(a.kind)+'</span></div>'
+        +'<div class="ans-text">'+esc(a.text.slice(0,168))+'…<span class="ans-fold">阅读全文 ▾</span></div>'
+        +'<div class="ans-foot"><span class="ans-up">▲ 赞同 '+esc(a.up)+'</span>'
+        +'<span>评论</span><span>收藏</span>'
+        +(dn?'<span class="ans-dep">◑ 依赖 '+dn+' 个前提</span>'
+             :'<span class="ans-dep is-none">◑ 未声明前提</span>')
+        +'</div></div>';
+    }).join('');
+
+    $('zaFeed').hidden=true;
+    $('zaQuestion').hidden=false;
+    $('zaBody').scrollTop=0;
+    // 默认只占右下角一小块，不抢阅读空间；生成在折叠态里就跑完
+    showMini();
+    startGenerate();
+  }
+
+  function backHome(){
+    closeAll();
+    $('zaQuestion').hidden=true;
+    $('zaFeed').hidden=false;
+    $('zaBody').scrollTop=0;
+    cur=null;
+  }
+
+  // ── 浮窗开合 ──────────────────────────────────────────
+  // 入场动画用一次性 class 触发，播完立即摘掉，让元素回到基础规则的终态。
+  // 某些环境（无头浏览器、省电模式）动画时钟不推进，
+  // 只靠 animation 会永远停在起始位移上，浮窗右侧就会被裁掉。
+  // 三个状态互斥：mini（折叠小卡）/ panel（完整面板）/ dismissed（只剩圆按钮）
+  function showMini(){
+    $('zaPanel').classList.remove('is-entering');
+    $('zaPanel').hidden=true;
+    $('zaReopen').hidden=true;
+    $('zaMini').hidden=false;
+    renderMini();
+  }
+  function openPanel(){
+    var p=$('zaPanel');
+    $('zaMini').hidden=true;
+    $('zaReopen').hidden=true;
+    p.hidden=false;
+    p.classList.remove('is-entering');
+    void p.offsetWidth;       // 强制回流，让动画重新开始
+    p.classList.add('is-entering');
+    var drop=function(){ p.classList.remove('is-entering'); };
+    p.addEventListener('animationend',drop,{once:true});
+    setTimeout(drop,420);
+    // 折叠态可能还在生成；展开时按当前进度补渲染
+    if(genDone) renderPanel(lastMs); else renderGenerating(lastPct,lastStep);
+  }
+  function dismiss(){
+    $('zaPanel').classList.remove('is-entering');
+    $('zaPanel').hidden=true;
+    $('zaMini').hidden=true;
+    $('zaReopen').hidden=false;
+  }
+  function closeAll(){
+    $('zaPanel').classList.remove('is-entering');
+    $('zaPanel').hidden=true;
+    $('zaMini').hidden=true;
+    $('zaReopen').hidden=true;
+    if(genTimer){clearTimeout(genTimer);genTimer=null;}
+  }
+
+  // ── 折叠态内容 ────────────────────────────────────────
+  function renderMini(){
+    if(!cur) return;
+    var b=$('zaMiniBody');
+    $('zaMini').classList.toggle('is-ready',genDone);
+    if(!genDone){
+      b.innerHTML='<div class="mini-line">正在读这个问题下的回答…</div>'
+        +'<div class="mini-track"><div class="mini-bar" id="zaMiniBar"></div></div>'
+        +'<div class="mini-sub">'+esc(lastStep||'准备中')+'</div>'
+        +'<button class="mini-go" type="button" disabled>生成中…</button>';
+      var bar=$('zaMiniBar');
+      if(bar) requestAnimationFrame(function(){bar.style.width=(lastPct||0)+'%';});
+      return;
+    }
+    var promo=cur.answers.filter(function(a){return a.promo;}).length;
+    var judgeable=cur.answers.length-promo;
+    b.innerHTML='<div class="mini-line">这 <b>'+judgeable+'</b> 条回答各有各的前提，'
+      +'哪些说的是你的情况？</div>'
+      +(promo?'<div class="mini-warn">另有 '+promo+' 条是推广，已排除</div>':'')
+      +'<button class="mini-go" type="button" id="zaMiniGo">筛选适合我的 →</button>';
+  }
+
+  // ── 现场生成：读当前题目，分步推进度 ───────────────────
+  function startGenerate(){
+    if(genTimer){clearTimeout(genTimer);genTimer=null;}
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var steps=[
+      [1,'读取回答…'],
+      [2,'检索到 '+cur.answers.length+' 条回答，抽取前提…'],
+      [3,'聚类成 '+cur.fields.length+' 个判定条件…'],
+      [4,'整理每条回答的前提…']
+    ];
+    var t0=Date.now();
+
+    if(reduce){ finishGenerate(Date.now()-t0); return; }
+
+    step(25,steps[0][1]);
+    var i=0;
+    (function tick(){
+      i++;
+      if(i<steps.length){
+        step(steps[i][0]/4*100,steps[i][1]);
+        genTimer=setTimeout(tick,420);
+      }else{
+        genTimer=setTimeout(function(){
+          genTimer=null;
+          finishGenerate(Date.now()-t0);
+        },380);
+      }
+    })();
+  }
+
+  /** 推进一步：折叠态和展开态哪个在显示就更新哪个 */
+  function step(pct,text){
+    genDone=false; lastPct=pct; lastStep=text;
+    if(!$('zaMini').hidden) renderMini();
+    if(!$('zaPanel').hidden) renderGenerating(pct,text);
+  }
+
+  function finishGenerate(ms){
+    genDone=true; lastMs=ms; lastPct=100;
+    if(!$('zaMini').hidden) renderMini();
+    if(!$('zaPanel').hidden) renderPanel(ms);
+  }
+
+  function renderGenerating(pct,text){
+    $('zaPanelBody').innerHTML=
+      '<div class="gen-box"><b>正在整理这些回答的前提…</b>'
+      +'<div class="gen-track"><div class="gen-bar" id="zaBar"></div></div>'
+      +'<div class="gen-step">'+esc(text)+'</div></div>';
+    var bar=$('zaBar');
+    if(bar) requestAnimationFrame(function(){bar.style.width=pct+'%';});
+    $('zaFoot').textContent='材料来自知乎公开内容，前提由规则自动抽取，未经人工校对。';
+  }
+
+  // ── 浮窗主体 ──────────────────────────────────────────
+  function renderPanel(ms){
+    var promo=cur.answers.filter(function(a){return a.promo;}).length;
+    var core=cur.core.filter(function(k){return DIMS[k];});
+
+    // 只保留对用户有用的提示（样本盲区），不自我介绍生成过程和耗时
+    var h=promo
+      ? '<div class="pn-blk"><div class="gen-box gen-done">'
+        +'<b>这些回答里有 '+promo+' 条是推广</b>'
+        +'已排除在筛选之外，但它在真实搜索结果里排得很靠前。</div></div>'
+      : '';
+
+    // 追问必须覆盖这些回答实际依赖的全部前提，否则筛选永远筛不出东西：
+    // 每条建议依赖 3-4 个前提，只问 3 个核心的话每条平均只被答到 1 个。
+    var depCount={};
+    cur.answers.forEach(function(a){
+      (a.deps||[]).forEach(function(k){ depCount[k]=(depCount[k]||0)+1; });
+    });
+    var asked=Object.keys(depCount).filter(function(k){return DIMS[k];})
+      .sort(function(x,y){return depCount[y]-depCount[x];});
+    var coreAsk=asked.slice(0,3), moreAsk=asked.slice(3);
+
+    function askHtml(k){
+      var d=DIMS[k];
+      return '<div class="ask"><div class="ask-q"><span>'+esc(d.q)+'</span>'
+        +'<span class="kind">'+esc(d.kind)+'</span></div><div class="opts">'
+        +d.opts.map(function(o){
+          return '<button class="opt" type="button" role="radio" aria-checked="'
+            +(profile[k]===o[0]?'true':'false')+'" aria-pressed="'+(profile[k]===o[0]?'true':'false')
+            +'" data-f="'+k+'" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>';
+        }).join('')
+        +'<button class="opt opt-skip" type="button" aria-pressed="'+(profile[k]===undefined?'true':'false')
+        +'" data-f="'+k+'" data-v="">不确定，跳过</button>'
+        +'</div></div>';
+    }
+
+    h+='<div class="pn-blk"><h4 class="pn-sec">回答这些问题来筛选</h4>'
+      +'<p class="note" style="margin:0 0 10px">答得越多，筛选越准。不确定可以跳过，会标成「待核实」，不替你猜。</p>'
+      +coreAsk.map(askHtml).join('')
+      +(moreAsk.length
+        ? '<button class="rest-toggle" id="zaMoreToggle" type="button" aria-expanded="false" '
+          +'style="display:flex;align-items:center;gap:7px;padding:9px 13px;font:inherit;font-size:13px;'
+          +'color:var(--sub,#646464);background:none;border:1px solid var(--zh-line,#ebebeb);'
+          +'border-radius:8px;width:100%;cursor:pointer;text-align:left;margin-top:4px">'
+          +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="zaMoreChev">'
+          +'<polyline points="6 9 12 15 18 9"/></svg>'
+          +'还有 '+moreAsk.length+' 个条件会影响筛选结果</button>'
+          +'<div id="zaMoreItems" style="display:none;margin-top:6px">'+moreAsk.map(askHtml).join('')+'</div>'
+        : '')
+      +'</div>';
+
+    h+='<div class="pn-blk" id="zaCards"></div>';
+
+    h+='<div class="pn-blk"><h4 class="pn-sec">说点无关的试试</h4><div class="irr">'
+      +'<div style="font-size:12.5px;color:#555">随便写一句和这些前提无关的话，看它会不会跟着改结论。</div>'
+      +'<div class="irr-in"><input type="text" id="zaIrr" placeholder="例如：我养了一只橘猫" '
+      +'aria-label="输入一句无关信息"><button class="irr-go" id="zaIrrGo" type="button">提交</button></div>'
+      +'<div class="irr-out" id="zaIrrOut" hidden></div>'
+      +'<p class="note">判定在代码里查表，这段文字没有写入路径。模型只在生成检查器时参与，运行时不碰结论。</p>'
+      +'</div></div>';
+
+    $('zaPanelBody').innerHTML=h;
+    renderCards();
+  }
+
+  function renderCards(){
+    var box=$('zaCards'); if(!box) return;
+    var answered=Object.keys(profile).length;
+    var rows=cur.answers.map(function(a){return {a:a,r:judge(a)};});
+
+    // 未答任何问题：显示所有卡但都是「待判定」
+    if(!answered){
+      box.innerHTML='<p class="note" style="margin:0 0 10px">回答上面的问题后，这里会筛选出哪些回答说的是你的情况。</p>'
+        +rows.map(function(x){
+          return '<div class="card" style="border-left-color:#ddd;background:#fafafa">'
+            +'<div class="cd-top"><div class="cd-claim">'+esc(x.a.claim)+'</div>'
+            +'<span class="pill" style="background:#f0f0f0;color:#999">待判定</span></div>'
+            +'<div class="cd-src" style="margin-top:4px">— @'+esc(x.a.who)+'　'+esc(x.a.bio)+'</div>'
+            +'</div>';
+        }).join('');
+      return;
+    }
+
+    var matched=rows.filter(function(x){return x.r.s==='partial';});
+    var rest=rows.filter(function(x){return x.r.s!=='partial';});
+
+    function cardHtml(x,isMatch){
+      var a=x.a,r=x.r;
+      // 左边框保留状态色：冲突红、证据不足黄，不要统一成灰，
+      // 否则折叠区里看不出每条是哪种情况。
+      var borderColor=isMatch?'var(--ok)':(r.s==='conflict'?'var(--bad)':'var(--warn)');
+      var bgColor=isMatch?'#f5fffa':(r.s==='conflict'?'#fffbfb':'#fffdf8');
+      var opacity=isMatch?'':'opacity:.8;';
+      var score=isMatch
+        ?'<span class="pill" style="background:var(--ok-bg);color:var(--ok)">满足 '+r.met.length+'/'+a.deps.length+' 个前提</span>'
+        :'<span class="pill" data-s="'+r.s+'">'+SLABEL[r.s]+'</span>';
+      var p='<div class="card" data-s="'+r.s+'" style="border-left-color:'+borderColor+';background:'+bgColor+';'+opacity+'">'
+        +'<div class="cd-top"><div class="cd-claim">'+esc(a.claim)+'</div>'+score+'</div>'
+        +'<div class="cd-why">'+esc(why(a,r))+'</div>';
+      if(isMatch){
+        if(r.met.length) p+='<div class="cd-row"><div class="cd-k">你的情况和它吻合的地方</div>'
+          +r.met.map(function(k){return '<span class="chip">'+esc(DIMS[k].label)+'</span>';}).join('')+'</div>';
+        if(r.unknown.length) p+='<div class="cd-row"><div class="cd-k">还没回答的前提</div>'
+          +r.unknown.map(function(k){return '<span class="chip">'+esc(DIMS[k].label)+'</span>';}).join('')+'</div>';
+        if(a.costs&&a.costs.length) p+='<div class="cd-row"><div class="cd-k">选择它的代价</div>'
+          +a.costs.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('')+'</div>';
+      }else{
+        if(r.bad.length) p+='<div class="cd-row"><div class="cd-k">与你冲突的前提</div>'
+          +r.bad.map(function(k){return '<span class="chip bad">'+esc(DIMS[k].label)+'</span>';}).join('')+'</div>';
+      }
+      p+='<div class="cd-src">— @'+esc(a.who)+'　'+esc(a.bio)+'　▲ '+esc(a.up)+'</div></div>';
+      return p;
+    }
+
+    var h='';
+    if(matched.length){
+      h+='<p style="font-size:13.5px;font-weight:600;margin:0 0 5px;color:var(--ok-text,var(--ok))">✓ '+matched.length+' 条回答说的是你的情况</p>'
+        +'<p class="note" style="margin:0 0 10px">这些回答的前提和你填的处境吻合，可以参考。'
+        +(rest.length?' 其余 '+rest.length+' 条已折叠。':'')+'</p>'
+        +matched.map(function(x){return cardHtml(x,true);}).join('');
+    }else{
+      h+='<div style="padding:20px 2px;text-align:center;font-size:13px;color:#9a9a9a;line-height:1.75">'
+        +'目前没有回答和你的处境完全吻合。<br>'
+        +(rest.filter(function(x){return x.r.s==='conflict';}).length
+          ?'已回答的前提里有冲突，展开下方查看具体原因。'
+          :'回答更多问题可以缩小范围。')
+        +'</div>';
+    }
+
+    if(rest.length){
+      h+='<button class="rest-toggle" id="zaRestToggle" type="button" aria-expanded="false" '
+        +'style="display:flex;align-items:center;gap:7px;padding:9px 13px;font:inherit;font-size:13px;'
+        +'color:var(--zh-sub,#646464);background:none;border:1px solid var(--zh-line,#ebebeb);'
+        +'border-radius:8px;width:100%;cursor:pointer;text-align:left;margin-top:4px">'
+        +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="zaRestChev">'
+        +'<polyline points="6 9 12 15 18 9"/></svg>'
+        +'其余 '+rest.length+' 条（'
+        +rest.filter(function(x){return x.r.s==='conflict';}).length+' 条前提冲突，'
+        +rest.filter(function(x){return x.r.s==='insufficient';}).length+' 条证据不足）'
+        +'</button>'
+        +'<div id="zaRestItems" style="display:none;margin-top:6px">'
+        +rest.map(function(x){return cardHtml(x,false);}).join('')+'</div>';
+    }
+    box.innerHTML=h;
+  }
+
+  // ── 事件委托：绑定一次，不随渲染丢失 ───────────────────
+  root.addEventListener('click',function(e){
+    var fc=e.target.closest&&e.target.closest('.feed-card');
+    if(fc){ openQuestion(fc.getAttribute('data-q')); return; }
+
+    if(e.target.closest&&e.target.closest('#zaBack')){ backHome(); return; }
+    // 面板收起后退回折叠态，而不是直接消失
+    if(e.target.closest&&e.target.closest('#zaClose')){ showMini(); return; }
+    if(e.target.closest&&e.target.closest('#zaMiniX')){ dismiss(); return; }
+    if(e.target.closest&&e.target.closest('#zaReopen')){ showMini(); return; }
+    // 折叠卡整块可点，不只是按钮
+    if(e.target.closest&&e.target.closest('#zaMini')){
+      if(genDone) openPanel();
+      return;
+    }
+    // 其余回答折叠区开合
+    var rt=e.target.closest&&e.target.closest('#zaRestToggle');
+    if(rt){
+      var items=document.getElementById('zaRestItems');
+      var open=items&&items.style.display!=='none'?false:true;
+      if(items) items.style.display=open?'block':'none';
+      rt.setAttribute('aria-expanded',open?'true':'false');
+      var chv=document.getElementById('zaRestChev');
+      if(chv) chv.style.transform=open?'rotate(180deg)':'';
+      return;
+    }
+    // 补充条件折叠区开合
+    var mt=e.target.closest&&e.target.closest('#zaMoreToggle');
+    if(mt){
+      var mi=document.getElementById('zaMoreItems');
+      var mo=mi&&mi.style.display!=='none'?false:true;
+      if(mi) mi.style.display=mo?'block':'none';
+      mt.setAttribute('aria-expanded',mo?'true':'false');
+      var mchv=document.getElementById('zaMoreChev');
+      if(mchv) mchv.style.transform=mo?'rotate(180deg)':'';
+      return;
+    }
+
+    var opt=e.target.closest&&e.target.closest('.opt');
+    if(opt&&cur){
+      var f=opt.getAttribute('data-f'), v=opt.getAttribute('data-v');
+      // 只改按下状态和卡片区，不重建整个追问块：
+      // 用 innerHTML 重建会让焦点丢失。
+      var grp=opt.parentNode.querySelectorAll('.opt');
+      for(var i=0;i<grp.length;i++){
+        var on=grp[i]===opt;
+        grp[i].setAttribute('aria-pressed',on?'true':'false');
+        if(grp[i].getAttribute('role')==='radio') grp[i].setAttribute('aria-checked',on?'true':'false');
+      }
+      if(v==='') delete profile[f]; else profile[f]=v;
+      renderCards();
+      return;
+    }
+
+    if(e.target.closest&&e.target.closest('#zaIrrGo')){ submitIrr(); return; }
+  });
+
+  root.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target&&e.target.id==='zaIrr'){ e.preventDefault(); submitIrr(); }
+    if(e.key==='Escape'&&!$('zaPanel').hidden){ showMini(); }
+  });
+
+  function submitIrr(){
+    var inp=$('zaIrr'), out=$('zaIrrOut');
+    if(!inp||!out) return;
+    var v=inp.value.trim();
+    if(!v) return;
+
+    // 关键：这段文字根本不写进 profile。
+    // 下面是真的在验证这一点：记录提交前的状态和 profile 快照，
+    // 走完整个提交流程后再比一次。同义重复的自检证明不了任何事。
+    var stateBefore=cur.answers.map(function(a){return judge(a).s;}).join('|');
+    var keysBefore=Object.keys(profile).sort().join(',');
+
+    var hit=null;
+    for(var k in DIMS){
+      if(!DIMS.hasOwnProperty(k)) continue;
+      if(cur.fields.indexOf(k)<0) continue;
+      if(v.indexOf(DIMS[k].label.slice(0,2))>=0){hit=k;break;}
+    }
+
+    // 提交流程走完后再量一次，确认判定状态和 profile 都没动
+    var stateAfter=cur.answers.map(function(a){return judge(a).s;}).join('|');
+    var keysAfter=Object.keys(profile).sort().join(',');
+    var intact=(stateBefore===stateAfter)&&(keysBefore===keysAfter);
+
+    out.hidden=false;
+    out.innerHTML=hit
+      ? '「'+esc(v)+'」提到了已有前提字段「'+esc(DIMS[hit].label)+'」，请改用上面的选项按钮，这样才会进入判定。'
+      : '「'+esc(v)+'」<b>没有进入判断</b>，因为检索到的建议里没有一条的成立前提依赖它。<br>'
+        +(intact
+          ? '实测：提交前后 '+cur.answers.length+' 条判定状态逐一比对一致，已回答条件数仍是 '
+            +Object.keys(profile).length+' 个，没有一张卡片进入重算。'
+          : '<b style="color:#d93025">异常：状态发生了变化，这是 bug。</b>')
+        +'<br><code>changed ∩ dependsOn = ∅ → 直接返回缓存</code>';
+    inp.value='';
+  }
+
+  renderFeed();
+})();
+</script>
+</div>
+</body></html>

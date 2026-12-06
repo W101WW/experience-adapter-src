@@ -14,7 +14,9 @@
 
 ## 前期原型 · 这条回答适合你吗
 
-[打开前期桌面与手机演示](https://w101ww.github.io/experience-adapter/)
+[打开前期桌面与手机演示](https://w101ww.github.io/experience-adapter-src/prototype/)
+
+> 这三个页面原在独立仓库 `W101WW/experience-adapter`，已并入本仓库 `docs/prototype/`，不再单独维护；原仓库地址将跳转到此页。
 
 
 把别人的建议拆成可核查的适用条件，对照你的处境，告诉你哪些可借鉴、哪些前提冲突、还缺什么信息、下一步验证什么。
@@ -139,6 +141,7 @@ scripts/
 src/core/     判定引擎
 src/packs/    领域包定义
 tests/        67 项断言
+docs/prototype/  前期原型页面（原独立仓库并入）
 ```
 
 ---
