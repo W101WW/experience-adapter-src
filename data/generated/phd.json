@@ -1,0 +1,681 @@
+{
+  "meta": {
+    "packId": "phd",
+    "question": "要不要读博",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:17:57.296Z",
+    "cardCount": 8,
+    "fieldCount": 11,
+    "timing": {
+      "retrieveMs": 1108,
+      "extractMs": 6,
+      "clusterMs": 1,
+      "mapMs": 2,
+      "totalMs": 1123
+    },
+    "note": "前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"
+  },
+  "pack": {
+    "id": "phd",
+    "name": "要不要读博",
+    "question": "要不要读博",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:17:57.296Z",
+    "mockPage": {
+      "questionTitle": "要不要读博？",
+      "questionMeta": "8 条材料 · 自动生成",
+      "questionBody": "这是针对「要不要读博」现场检索并生成的检查器。前提由规则抽取，共 11 个判定条件。"
+    },
+    "fields": [
+      {
+        "key": "eligibility",
+        "kind": "fact",
+        "label": "是否符合硬性资格",
+        "question": "年龄、学历、专业这些硬条件，你符合吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "都符合"
+          },
+          {
+            "value": "partial",
+            "label": "有一项不太符合"
+          },
+          {
+            "value": "unverified",
+            "label": "还没查过"
+          }
+        ],
+        "support": 5
+      },
+      {
+        "key": "external_trend",
+        "kind": "context",
+        "label": "外部环境走向",
+        "question": "这个方向未来几年的环境，你怎么判断？",
+        "options": [
+          {
+            "value": "good",
+            "label": "在变好"
+          },
+          {
+            "value": "bad",
+            "label": "在变差"
+          },
+          {
+            "value": "unknown",
+            "label": "看不准"
+          }
+        ],
+        "support": 4
+      },
+      {
+        "key": "time_cost",
+        "kind": "resource",
+        "label": "愿意投入的时间",
+        "question": "你愿意为这件事投入多长时间？",
+        "options": [
+          {
+            "value": "long",
+            "label": "两三年也可以"
+          },
+          {
+            "value": "short",
+            "label": "最多一年"
+          },
+          {
+            "value": "none",
+            "label": "不想长期投入"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "money_runway",
+        "kind": "resource",
+        "label": "能否承受收入中断",
+        "question": "如果一段时间没有收入，你能撑住吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，有积蓄或支持"
+          },
+          {
+            "value": "partial",
+            "label": "能撑一阵，但紧张"
+          },
+          {
+            "value": "no",
+            "label": "不能，需要持续收入"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "family_pressure",
+        "kind": "context",
+        "label": "家人的意见",
+        "question": "家人对这个选择是什么态度？",
+        "options": [
+          {
+            "value": "support",
+            "label": "支持"
+          },
+          {
+            "value": "oppose",
+            "label": "反对"
+          },
+          {
+            "value": "neutral",
+            "label": "不干预"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "competition",
+        "kind": "context",
+        "label": "竞争激烈程度",
+        "question": "你了解这件事现在有多难吗？",
+        "options": [
+          {
+            "value": "high",
+            "label": "非常激烈"
+          },
+          {
+            "value": "medium",
+            "label": "一般"
+          },
+          {
+            "value": "unknown",
+            "label": "不清楚"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "failure_tolerance",
+        "kind": "resource",
+        "label": "能否接受失败",
+        "question": "如果没成，你能接受这个结果吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，想清楚了"
+          },
+          {
+            "value": "no",
+            "label": "不能，代价太大"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "info_verified",
+        "kind": "fact",
+        "label": "是否核实过真实情况",
+        "question": "你问过真正在做这件事的人吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "问过，了解"
+          },
+          {
+            "value": "no",
+            "label": "还没有"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "value_stability",
+        "kind": "value",
+        "label": "对稳定的看重程度",
+        "question": "稳定和可能性，你更想要哪个？",
+        "options": [
+          {
+            "value": "stability",
+            "label": "稳定更重要"
+          },
+          {
+            "value": "upside",
+            "label": "要有向上空间"
+          },
+          {
+            "value": "balanced",
+            "label": "都想要一些"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "income_expectation",
+        "kind": "value",
+        "label": "收入预期",
+        "question": "你对收入的期待是什么？",
+        "options": [
+          {
+            "value": "enough",
+            "label": "够生活就行"
+          },
+          {
+            "value": "high",
+            "label": "希望明显提升"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "value_autonomy",
+        "kind": "value",
+        "label": "对自主度的需求",
+        "question": "你能接受按部就班、听安排的工作方式吗？",
+        "options": [
+          {
+            "value": "fine",
+            "label": "可以接受"
+          },
+          {
+            "value": "hard",
+            "label": "很难接受"
+          }
+        ],
+        "support": 1
+      }
+    ],
+    "coreFields": [
+      "eligibility",
+      "external_trend",
+      "time_cost"
+    ],
+    "switches": [
+      {
+        "label": "如果「是否符合硬性资格」变成「有一项不太符合」",
+        "patch": {
+          "eligibility": "partial"
+        }
+      },
+      {
+        "label": "如果「愿意投入的时间」变成「最多一年」",
+        "patch": {
+          "time_cost": "short"
+        }
+      },
+      {
+        "label": "如果「能否承受收入中断」变成「能撑一阵，但紧张」",
+        "patch": {
+          "money_runway": "partial"
+        }
+      }
+    ],
+    "nextTasks": [
+      {
+        "matchField": "eligibility",
+        "title": "去核实「是否符合硬性资格」的真实情况",
+        "body": "这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。",
+        "steps": [
+          "找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准",
+          "把查到的结果和你现在的假设对一下，看差多少",
+          "如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"
+        ]
+      },
+      {
+        "matchField": null,
+        "title": "把最影响判断的那个条件先查清楚",
+        "body": "与其继续翻\"要不要读博\"的各种说法，不如去确认一件能改变结论的事。",
+        "steps": [
+          "从上面标为\"尚待核实\"的条件里挑一个最关键的",
+          "找可核查的一手资料或当事人确认它",
+          "回来重新走一遍，看哪些建议的状态变了"
+        ]
+      }
+    ],
+    "caveat": "这个检查器是针对「要不要读博」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"
+  },
+  "cards": [
+    {
+      "id": "phd-01",
+      "claim": "出现以下任意一种情况，我都不建议你读博：",
+      "source": {
+        "url": "https://www.zhihu.com/question/2103547320075810105/answer/2106151917604823055?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "现在真的不推荐读博吗?",
+        "author": "gtzntju",
+        "corpusId": "3545775075526844120"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "⭕️ 高危信号：出现这些情况慎读\n出现以下任意一种情况，我都不建议你读博：\n・有抑郁症、焦虑症等心理疾病病史，尤其是需要药物控制的；\n・抗压能力极差，遇到一点挫折就情绪崩溃、自我否定；\n・遇事容易钻牛角尖，走极端，不会自我调节；\n・性格极度敏感内向，完全不会沟通，遇到问题只会自己憋着。\n⭕️ 心理韧性的简易自测\n你可以回想一下自己过去的经历： 遇到重大挫折（比如考研失败、失恋、重要比赛失利）的时候，你多久能恢复过来？是很快调整状态重新出"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "money_runway",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "恢复越快、处事越灵活的人，越适合读博；恢复越慢、越容",
+        "2.4 经济门槛：家庭支撑与试错成本测算"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1081
+    },
+    {
+      "id": "phd-02",
+      "claim": "所以如果你正在考虑直博，我的建议是：比任何人都要更认真地想清楚",
+      "source": {
+        "url": "https://www.zhihu.com/question/1933196659485054502/answer/2026311029705942188?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "现在读博还是一个好选择吗?",
+        "author": "gao-ying-32-98",
+        "corpusId": "-8939662003120674177"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "比如想进高校，博士学位是硬性门槛。比如想做某个领域的高端研发，博士训练是必要的。比如在某些体制内单位，博士学历对应更高的起点。\n这种人最理性。他们读博不是因为热爱科研，也不是因为逃避就业，是因为他们想去的地方需要这张入场券。\n对这种人的建议是：在读博之前，先确认那个”目标”还成立。\n比如你想进高校：现在高校的竞争格局和五年前完全不同了，你确定你了解当前的行情吗？你确定你的方向、你的学校、你的导师，能给你足够的竞争力吗？\n比如你想去企业做"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "competition",
+          "op": "eq",
+          "value": "medium",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "不要为一个已经变了的目标，付出五年的代价",
+        "因为你的试错成本是最高的"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1029
+    },
+    {
+      "id": "phd-03",
+      "claim": "这批小鼠是从国内的公司订的，如果是小鼠的问题，说明供应商给的可能是有缺陷的产品",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2109490027608667022?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "我读博为什么会失败01",
+        "author": "7pyazea5",
+        "corpusId": "-2140912754742726485"
+      },
+      "authorSelfStated": "作者自述：我在德国读完了医学博士，拿到了学位，但五年里（四年博士加",
+      "evidence": [
+        {
+          "text": "背景\n我在德国读完了医学博士，拿到了学位，但五年里（四年博士加一年博后）没有发表过研究型论文，课题既不是我之前做过的方向，也不是我想做的方向，读完之后，我对继续做学术也彻底没了念头。按学术标准，这是一个失败的博士。德国博士的毕业门槛没有国内高，写完论文、通过答辩就能拿学位，所以我毕业了。但能毕业不等于这段经历是成功的。这个系列想认真复盘一件事：我到底是怎么把这五年读失败的。\n-------------------------------"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "info_verified",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1026
+    },
+    {
+      "id": "phd-04",
+      "claim": "所以我想做一个整合，从多个层面无死角讲透“要不要读博”这件事，全文约2万字，全是干货，建议收藏慢慢读",
+      "source": {
+        "url": "https://www.zhihu.com/question/2059919374962648097/answer/2062965958818402413?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "好迷茫,应不应该读博啊?",
+        "author": "gtzntju",
+        "corpusId": "-5499107196190180282"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "我最近整理了我从2021年到2026年的知乎回答，我发现类似的问题我回答过50多条！所以我想做一个整合，从多个层面无死角讲透“要不要读博”这件事，全文约2万字，全是干货，建议收藏慢慢读！\n1. 读博决策的底层认知\n绝大多数人纠结读博的第一步就错了：陷在情绪和幻想里做决定，既不了解真实的读博市场，也没认清读博的本质。这一章先捅破所有窗户纸，建立正确的决策前提。\n1.1 大众对读博的三大认知误区\n误区是决策的第一道坑。很多人读博后悔，从一开"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "info_verified",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "但在那之前，选导师依然是读博的第一风险点"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": {
+        "text": "功利读博反而是最稳妥的：目标清晰、预期落地，不容易被 “学术理想” 绑架，不会被导师画大饼忽悠，一门心思奔着毕业去，反而不容易走弯路",
+        "corpusIndex": 3
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1018
+    },
+    {
+      "id": "phd-05",
+      "claim": "因此，博士扩招值得警惕的地方在于：博士学位的稀缺性可能下降，单靠学历获得优势的空间正在缩小",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2111494911979677402?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "学历越来越贬值,现在读博还有必要吗?",
+        "author": "",
+        "corpusId": "-7582215677256271122"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "但今天，这种回报变得不再确定。疫情之后，经济恢复和行业调整并不同步，企业招聘更加看重成本与实际产出。与此同时，毕业生人数增加，硕士逐渐普遍，部分岗位便提高了学历要求。原本本科可以应聘的岗位，开始优先考虑硕士；硕士有竞争力的岗位，也可能出现博士申请者。\n于是，学历竞争形成循环：当越来越多人提高学历，学历本身就更难成为优势；当岗位数量没有同步增加，竞争便从“有没有学历”转向学校、专业、经历、能力和成果。学历仍然重要，却越来越像筛选简历的门槛"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "competition",
+          "op": "eq",
+          "value": "medium",
+          "necessity": "soft"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "疫情之后，经济恢复和行业调整并不同步，企业招聘更加看",
+        "如果只是把读博当作延迟就业的方式，期待几年后环境自然"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "marketing",
+      "topic": "自动生成",
+      "sourceTextLength": 1013
+    },
+    {
+      "id": "phd-06",
+      "claim": "当时完全没想着发论文，对毕业条件也不了解，科研更是动都没动，写代码也快乐，娱乐更快乐，恰饭睡觉都快乐，简直就是快乐上天了",
+      "source": {
+        "url": "https://www.zhihu.com/question/2059919374962648097/answer/2104489824627462850?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "好迷茫,应不应该读博啊?",
+        "author": "ke-ai-xiao-pang-42",
+        "corpusId": "-6547599050645094615"
+      },
+      "authorSelfStated": "作者自述：我是今年毕业进来就有点费劲了，倒不是我的读博时间太长，而",
+      "evidence": [
+        {
+          "text": "当时完全没想着发论文，对毕业条件也不了解，科研更是动都没动，写代码也快乐，娱乐更快乐，恰饭睡觉都快乐，简直就是快乐上天了。\n后来有两个师弟一起硕博连读，在有一次唠嗑的时候，师弟和我说被我的快乐所感染了，觉得读博是一件很快乐的事情。后来为什么师弟跟我抱怨被我误导了呢，因为我们一起写论文的时候都是非常苦恼，抓心挠肝，现在想想我把他们带进坑里了，还培养出了战友情，挺有意思的哈哈。\n我举这个例子是想说明：读博是要看师兄师姐的情况，也要结合自己的"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 891
+    },
+    {
+      "id": "phd-07",
+      "claim": "如果你最后的决定是读，那建议你把节奏改一下，别裸辞直接脱产考",
+      "source": {
+        "url": "https://www.zhihu.com/question/2098088031228006535/answer/2102386005697470651?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "31岁化工方向辞职读博值得吗?",
+        "author": "bo-yi-kao-bo",
+        "corpusId": "-6937432195065079634"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "第三本是方向账，这本最关键，也最容易被忽略。化工读博出来，路主要有三条。一条是进企业研发，涂料、精细化工、新能源材料、锂电、半导体材料这些行业都招博士，博士进去一般直接从高级研发或者项目负责人起步，比硕士快三到五年。第二条是设计院和研究院，稳定，但很多岗位硕士就够，博士的溢价不明显。第三条是高校和科研院所，这条对年龄和成果要求最硬。所以你要先去查你目标行业里，博士和硕士在岗位上到底差在哪，是起薪、晋升速度，还是根本进不去某些岗位。如果答"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "如果是不想待了，先试着换工作，换城市、换岗位，成本比"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 855
+    },
+    {
+      "id": "phd-08",
+      "claim": "应该说读博的收益是不确定的，而读博的成本是确定高昂的",
+      "source": {
+        "url": "https://www.zhihu.com/question/562539993/answer/2110771967238460102?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "从长远来看读博的收益是巨大的,为什么读博的人却很少?",
+        "author": "",
+        "corpusId": "-1445959945990558244"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "是谁得出这个结论的？\n应该说读博的收益是不确定的，而读博的成本是确定高昂的。所以读博人少才是对的。\n以前学历值钱的时候都没有人敢说读博的收益是巨大的。\n造导弹的，不如卖茶叶蛋的这句话听说过吗？大家印象里的科研工作者的形象是不是特别的接地气。因为在我国体制内的普通科研工作者的收入就是比上不比下有余的状态，跟富裕是不沾边的。\n常见的科研岗就是研究院、高校，但是这些都是体制内，按照体制内的标准拿钱。这些年随着房地产的爆发，体质内的收入是出现了"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_expectation",
+          "op": "eq",
+          "value": "enough",
+          "necessity": "soft"
+        },
+        {
+          "field": "money_runway",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "value_autonomy",
+          "op": "eq",
+          "value": "fine",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "应该说读博的收益是不确定的，而读博的成本是确定高昂的"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 623
+    }
+  ]
+}

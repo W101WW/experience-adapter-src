@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-04T20:18:42.238842",
+  "packs": [
+    {
+      "id": "bigtech",
+      "name": "要不要去大厂工作",
+      "question": "要不要去大厂工作",
+      "source": "deterministic",
+      "file": "bigtech.json",
+      "cards": 8,
+      "fields": 9,
+      "generatedAt": "2026-12-04T12:16:06.065Z"
+    },
+    {
+      "id": "civil",
+      "name": "要不要考公务员",
+      "question": "要不要考公务员",
+      "source": "deterministic",
+      "file": "civil.json",
+      "cards": 8,
+      "fields": 10,
+      "generatedAt": "2026-12-04T12:16:05.260Z"
+    },
+    {
+      "id": "phd",
+      "name": "要不要读博",
+      "question": "要不要读博",
+      "source": "deterministic",
+      "file": "phd.json",
+      "cards": 8,
+      "fields": 11,
+      "generatedAt": "2026-12-04T12:17:57.296Z"
+    }
+  ]
+}

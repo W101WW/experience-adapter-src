@@ -1,0 +1,690 @@
+{
+  "meta": {
+    "packId": "civil",
+    "question": "要不要考公务员",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:16:05.260Z",
+    "cardCount": 8,
+    "fieldCount": 10,
+    "timing": {
+      "retrieveMs": 724,
+      "extractMs": 10,
+      "clusterMs": 1,
+      "mapMs": 0,
+      "totalMs": 741
+    },
+    "note": "前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"
+  },
+  "pack": {
+    "id": "civil",
+    "name": "要不要考公务员",
+    "question": "要不要考公务员",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:16:05.260Z",
+    "mockPage": {
+      "questionTitle": "要不要考公务员？",
+      "questionMeta": "8 条材料 · 自动生成",
+      "questionBody": "这是针对「要不要考公务员」现场检索并生成的检查器。前提由规则抽取，共 10 个判定条件。"
+    },
+    "fields": [
+      {
+        "key": "failure_tolerance",
+        "kind": "resource",
+        "label": "能否接受失败",
+        "question": "如果没成，你能接受这个结果吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，想清楚了"
+          },
+          {
+            "value": "no",
+            "label": "不能，代价太大"
+          }
+        ],
+        "support": 5
+      },
+      {
+        "key": "value_stability",
+        "kind": "value",
+        "label": "对稳定的看重程度",
+        "question": "稳定和可能性，你更想要哪个？",
+        "options": [
+          {
+            "value": "stability",
+            "label": "稳定更重要"
+          },
+          {
+            "value": "upside",
+            "label": "要有向上空间"
+          },
+          {
+            "value": "balanced",
+            "label": "都想要一些"
+          }
+        ],
+        "support": 5
+      },
+      {
+        "key": "family_pressure",
+        "kind": "context",
+        "label": "家人的意见",
+        "question": "家人对这个选择是什么态度？",
+        "options": [
+          {
+            "value": "support",
+            "label": "支持"
+          },
+          {
+            "value": "oppose",
+            "label": "反对"
+          },
+          {
+            "value": "neutral",
+            "label": "不干预"
+          }
+        ],
+        "support": 4
+      },
+      {
+        "key": "eligibility",
+        "kind": "fact",
+        "label": "是否符合硬性资格",
+        "question": "年龄、学历、专业这些硬条件，你符合吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "都符合"
+          },
+          {
+            "value": "partial",
+            "label": "有一项不太符合"
+          },
+          {
+            "value": "unverified",
+            "label": "还没查过"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "external_trend",
+        "kind": "context",
+        "label": "外部环境走向",
+        "question": "这个方向未来几年的环境，你怎么判断？",
+        "options": [
+          {
+            "value": "good",
+            "label": "在变好"
+          },
+          {
+            "value": "bad",
+            "label": "在变差"
+          },
+          {
+            "value": "unknown",
+            "label": "看不准"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "value_autonomy",
+        "kind": "value",
+        "label": "对自主度的需求",
+        "question": "你能接受按部就班、听安排的工作方式吗？",
+        "options": [
+          {
+            "value": "fine",
+            "label": "可以接受"
+          },
+          {
+            "value": "hard",
+            "label": "很难接受"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "time_cost",
+        "kind": "resource",
+        "label": "愿意投入的时间",
+        "question": "你愿意为这件事投入多长时间？",
+        "options": [
+          {
+            "value": "long",
+            "label": "两三年也可以"
+          },
+          {
+            "value": "short",
+            "label": "最多一年"
+          },
+          {
+            "value": "none",
+            "label": "不想长期投入"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "income_expectation",
+        "kind": "value",
+        "label": "收入预期",
+        "question": "你对收入的期待是什么？",
+        "options": [
+          {
+            "value": "enough",
+            "label": "够生活就行"
+          },
+          {
+            "value": "high",
+            "label": "希望明显提升"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "competition",
+        "kind": "context",
+        "label": "竞争激烈程度",
+        "question": "你了解这件事现在有多难吗？",
+        "options": [
+          {
+            "value": "high",
+            "label": "非常激烈"
+          },
+          {
+            "value": "medium",
+            "label": "一般"
+          },
+          {
+            "value": "unknown",
+            "label": "不清楚"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "money_runway",
+        "kind": "resource",
+        "label": "能否承受收入中断",
+        "question": "如果一段时间没有收入，你能撑住吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，有积蓄或支持"
+          },
+          {
+            "value": "partial",
+            "label": "能撑一阵，但紧张"
+          },
+          {
+            "value": "no",
+            "label": "不能，需要持续收入"
+          }
+        ],
+        "support": 1
+      }
+    ],
+    "coreFields": [
+      "failure_tolerance",
+      "value_stability",
+      "family_pressure"
+    ],
+    "switches": [
+      {
+        "label": "如果「能否接受失败」变成「不能，代价太大」",
+        "patch": {
+          "failure_tolerance": "no"
+        }
+      },
+      {
+        "label": "如果「是否符合硬性资格」变成「有一项不太符合」",
+        "patch": {
+          "eligibility": "partial"
+        }
+      },
+      {
+        "label": "如果「愿意投入的时间」变成「最多一年」",
+        "patch": {
+          "time_cost": "short"
+        }
+      }
+    ],
+    "nextTasks": [
+      {
+        "matchField": "eligibility",
+        "title": "去核实「是否符合硬性资格」的真实情况",
+        "body": "这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。",
+        "steps": [
+          "找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准",
+          "把查到的结果和你现在的假设对一下，看差多少",
+          "如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"
+        ]
+      },
+      {
+        "matchField": null,
+        "title": "把最影响判断的那个条件先查清楚",
+        "body": "与其继续翻\"要不要考公务员\"的各种说法，不如去确认一件能改变结论的事。",
+        "steps": [
+          "从上面标为\"尚待核实\"的条件里挑一个最关键的",
+          "找可核查的一手资料或当事人确认它",
+          "回来重新走一遍，看哪些建议的状态变了"
+        ]
+      }
+    ],
+    "caveat": "这个检查器是针对「要不要考公务员」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"
+  },
+  "cards": [
+    {
+      "id": "civil-01",
+      "claim": "还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对体制内工作缺乏合理的认知",
+      "source": {
+        "url": "https://www.zhihu.com/question/597367348/answer/3029186911?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "考公有什么鲜为人知但很重要的真相?",
+        "author": "caijusanren",
+        "corpusId": "-8299244277358108012"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "很多考生其实搞不清楚自己为什么要考公务员，考公务员的目的是什么。总之，脑子里就是一个念头：我要考公，我要上岸，完全不考虑考上之后的工作和生活是不是自己想要的，就是单纯的为了上岸而上岸。\n还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对体制内工作缺乏合理的认知。\n尤其近几年经济下行，市场萧条，公考有些热过头了，很多考生在就业压力之下，夹杂着焦虑、狂热的情绪，脑子一热，稀里糊涂就上了岸，结果上"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1094
+    },
+    {
+      "id": "civil-02",
+      "claim": "如果你想要的是赚大钱、快速实现财富自由，是在职场上步步高升、叱咤风云，那公务员这份工作，绝对不适合你",
+      "source": {
+        "url": "https://www.zhihu.com/question/1936487178315236072/answer/2015768399024768397?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "30岁放弃1.2万月薪去考公务员,值得吗?",
+        "author": "wu-xiao-rong-25-85",
+        "corpusId": "8734626270474280080"
+      },
+      "authorSelfStated": "作者自述：我在乡镇干了十几年，熬过无数个迎检的通宵，冒过暴雨去防汛",
+      "evidence": [
+        {
+          "text": "他们的问题，从来不是选错了工作，而是从一开始就没搞清楚，自己想要的到底是什么。\n如果你想要的是赚大钱、快速实现财富自由，是在职场上步步高升、叱咤风云，那公务员这份工作，绝对不适合你。体制内的绝大多数人，一辈子都是个普通科员，尤其是乡镇基层，能熬到副科级，就已经超过了 90% 的人。它不会让你大富大贵，不会让你实现阶层跨越，只能给你一份安稳、一份体面。\n但如果你想要的，是一份不用担心中年失业的安稳，是不用看老板脸色、不用被随意压榨的工作环"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_autonomy",
+          "op": "eq",
+          "value": "fine",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "这 3 种情况，我劝你千万别放弃 1.2 万月薪考公",
+        "3. 你为了上岸而上岸，闭着眼睛瞎报岗位，根本不了解"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 1073
+    },
+    {
+      "id": "civil-03",
+      "claim": "考公只要成功，别违法违纪，基本就是一劳永逸，无非混的好些或是基层工作人员",
+      "source": {
+        "url": "https://www.zhihu.com/question/2096662794431116806/answer/2107038107963082229?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "父母一直劝我考公务员,但我对体制内不了解,到底要不要考?",
+        "author": "wang-dong-bo-68",
+        "corpusId": "-3954442765845211761"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "学习能力，真去社会上几年，你原有的应试能力必然大幅缩水，有句话叫“我这辈子最有文化的时刻就是高考”，大学毕业后也一样，大学通常是人一生当文化水平和应试能力最后一个巅峰\n年龄，这个也很重要。研究生毕业，应该也有二十六岁左右了，当然大多数岗位现在的招收上限是35岁，但有些特殊岗位对年龄限制很大，有28岁的，也有30岁的，如果你社会阅荡几年再回头考公，你的时间窗口很可能就已经关闭了\n第三个因素，是你对待风险的态度，或者说你更倾向于稳定还是更想"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        },
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_expectation",
+          "op": "eq",
+          "value": "enough",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "第三个因素，是你对待风险的态度，或者说你更倾向于稳定"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "marketing",
+      "topic": "自动生成",
+      "sourceTextLength": 1067
+    },
+    {
+      "id": "civil-04",
+      "claim": "或者对体制内的晋升难度存在错误估计，盲目迷信自己的社会关系和孩子的能力，认为只要考进来，后续的事情都好说",
+      "source": {
+        "url": "https://www.zhihu.com/question/545596115/answer/2691610389?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "应届生公考小白,想问下考公有哪些会踩到的坑?怎么才能不踩这些坑呢?",
+        "author": "caijusanren",
+        "corpusId": "8460098970297377936"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对于现在 体制内工作缺乏合理的认知，甚至对公务员有一种盲目的迷信，片面认为只要是公务员就一定比体制外好。或者对体制内的晋升难度存在错误估计，盲目迷信自己的社会关系和孩子的能力，认为只要考进来，后续的事情都好说。\n以上这些问题，部分往届生也存在，但没有应届生这么严重。\n方向错了，走得越远错得越深。\n公务员这份工作最大的好处就是稳定，最大的缺点也是"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        },
+        {
+          "field": "competition",
+          "op": "eq",
+          "value": "medium",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_autonomy",
+          "op": "eq",
+          "value": "fine",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "marketing",
+      "topic": "自动生成",
+      "sourceTextLength": 1026
+    },
+    {
+      "id": "civil-05",
+      "claim": "很多人会拿父辈当年的福利对比，觉得现在编制红利变少、竞争又卷，好像不值得考",
+      "source": {
+        "url": "https://www.zhihu.com/question/1913358885923845781/answer/2108210862662211378?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "现在考公考编还有意义吗?",
+        "author": "gao-shuai-shuai",
+        "corpusId": "2726334045284353776"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "对大多数普通人来说，考公考编依然很有意义\n很多人会拿父辈当年的福利对比，觉得现在编制红利变少、竞争又卷，好像不值得考。但要分清：父辈那批是时代超额红利，现在的编制，褪去了灰色福利、额外补贴，留下来的是标准化、可持续、普通人很难在市场上买到的底层保障。恰恰是这种 “去掉水分之后的稳定”，对绝大多数普通人，价值反而更实在。\n绝大多数普通人，没有家底托底、没有稀缺硬核技术、没有创业资源、没有随时能拿到高薪 offer 的能力，在就业市场里天然"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_expectation",
+          "op": "eq",
+          "value": "enough",
+          "necessity": "soft"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "money_runway",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "私企的高薪往往伴随极强的年龄压力、行业周期、裁员风险",
+        "当然基层有考核、问责、机构改革的压力，但它给了你一个"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": {
+        "text": "恰恰是这种 “去掉水分之后的稳定”，对绝大多数普通人，价值反而更实在",
+        "corpusIndex": 4
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "marketing",
+      "topic": "自动生成",
+      "sourceTextLength": 923
+    },
+    {
+      "id": "civil-06",
+      "claim": "但如果你不服管，而且没背景，没有制衡领导的砝码，那就等着穿小鞋、被打压吧",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2082008062009808763?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "年轻人,我劝你别那么执着考公考编",
+        "author": "mou-mou-39-87-42",
+        "corpusId": "-883973498276318645"
+      },
+      "authorSelfStated": "作者自述：我在体制内已经几年了，但还是不适应，很多次冒出想辞职的念",
+      "evidence": [
+        {
+          "text": "体制内跟社会不同的地方在于，它是一个相对隔绝封闭的系统，对人的要求和社会要求的不同。社会上的职业需要你产生经济价值，需要你生产销售多少东西、满足别人什么需求等等，但体制内的岗位不同，体制内的岗位不产生任何经济和市场价值，甚至有时候没有任何价值。体制内的岗位有两个作用，一是维持体制这架庞大机器运转，不，是空转，二是服务“领导”。\n体制内要求你服从。你可以什么都不会，但是态度要好。你态度好了，领导认为你服从他的权威，你变相给他提供了情绪价值"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "value_autonomy",
+          "op": "eq",
+          "value": "fine",
+          "necessity": "soft"
+        },
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 899
+    },
+    {
+      "id": "civil-07",
+      "claim": "你说的没错，丁香结年年都有，结，是解不完的",
+      "source": {
+        "url": "https://www.zhihu.com/question/2034589029073674407/answer/2098418702714660354?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "考公的尽头真的是「上岸」吗?",
+        "author": "vm097z",
+        "corpusId": "-2439808364230487276"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "你说的没错，丁香结年年都有，结，是解不完的；人生中的问题也是解不完的。\n所以，千万不要把考公当成人生的救赎，你幻想着上岸有了编制就万事大吉、高枕无忧的时候，这个编制也会深深地捆绑你、桎梏你。\n我大学毕业考编进入体制内，人到中年又因家庭辞了编制，近两年勇闯自媒体以来，在各个平台上刷到不少年轻朋友的帖子，也加入了一些群的讨论，有一些朋友关于编制的话题让我想到许多。\n有人全职考公四五年，不工作、不社交、甚至不谈对象，不上不下，不考不甘心，考又"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "family_pressure",
+          "op": "eq",
+          "value": "support",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 868
+    },
+    {
+      "id": "civil-08",
+      "claim": "当然，如果真的想要公务员上岸，作为一个常败者，我一样会劝说，要不，就报一个班训练一下吧",
+      "source": {
+        "url": "https://www.zhihu.com/question/14801321486/answer/2109242051569115962?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "公考每次都能进面试,要不要放弃考公,考了好几年了?",
+        "author": "yi-zhen-feng-de-jie-ju",
+        "corpusId": "-5824988813501400149"
+      },
+      "authorSelfStated": "作者自述：我考试十多次，第一有四次，但都没有上岸",
+      "evidence": [
+        {
+          "text": "有些事放下也未必不行。\n我还未毕业就开始考试，毕业五年，入编县直部门下属事业单位，直到如今。\n其间公务员考试起码考了十次以上，并没有没有入面的遭遇，但我还是没有考上公务员。\n第一次，公安民警，入面，体侧，心理测评都弄了，但因为身高问题，放弃体检。\n人本身就矮一大截，体检也是浪费表情，算是第一次深入了解考试入编的情况。\n此后，我参加的各种企业、事业、公务员考试起码四五十次，不入面的很少。\n有一次考金融系统，好家伙，考题是经济学，和平时准备"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "第一次，公安民警，入面，体侧，心理测评都弄了，但因为",
+        "同事们都劝我报个面试办培训，说可以系统训练，我也心动"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "自动生成",
+      "sourceTextLength": 852
+    }
+  ]
+}

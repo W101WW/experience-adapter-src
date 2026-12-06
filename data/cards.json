@@ -1,0 +1,4 @@
+{
+  "_deprecated": "已拆分为 data/packs/study.json 与 data/packs/housing.json，请改用领域包文件。",
+  "cards": []
+}

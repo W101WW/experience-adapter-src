@@ -1,0 +1,837 @@
+{
+  "meta": {
+    "packId": "study",
+    "packName": "辞职读研",
+    "question": "工作几年后，要不要辞职读研",
+    "generatedAt": "2026-12-04T20:04:37.602Z",
+    "corpusCount": 29,
+    "cardCount": 17,
+    "note": "所有卡片由真实知乎内容抽取而来，均附原文链接；抽取结果经人工逐条校对。",
+    "sampleKinds": {
+      "success": 4,
+      "failure": 3,
+      "mechanism": 9,
+      "marketing": 1
+    }
+  },
+  "cards": [
+    {
+      "id": "study-01",
+      "claim": "别问\"读研和工作哪个更值\"，先给自己的工作做五维度打分；三个以上维度不满意时，读研作为跳板的价值才成立",
+      "source": {
+        "url": "https://www.zhihu.com/question/405883269/answer/1974879845105296284?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年哪个更值?",
+        "author": "zhang-zhu-12",
+        "corpusId": "-5341887549951557919"
+      },
+      "authorSelfStated": "作者自述：其博士师弟从山东普通二本一路读到北师大博士并留校任教",
+      "evidence": [
+        {
+          "text": "把你现在的工作或打算从事的工作，从行业前景、单位平台、岗位匹配、收入水平和地域发展这五个维度打分。如果其中有三个以上让你不满意，光靠换工作很难解决根本问题，这时候读研作为跳板的价值就特别大。"
+        },
+        {
+          "text": "读研的第一重价值是门槛跨越。在高校、科研院所、大型国企这类单位，学历是硬门槛。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "current_track_has_growth",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "两到四年收入断档",
+        "错过行业发展黄金期"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "我在互联网大厂的朋友，工作三年后辞职读研镀金，两年后毕业发现求职反而更困难，有更多工作经验的同事却跳槽去了更好的公司。",
+        "corpusIndex": 0
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "方法论",
+      "sourceTextLength": 1038
+    },
+    {
+      "id": "study-02",
+      "claim": "比较两个选项前先做三件事：核对真实岗位 JD、拆开项目看课程与毕业去向、评估当前工作的成长曲线",
+      "source": {
+        "url": "https://www.zhihu.com/question/463621272/answer/2099082860225357379?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年,会有哪些差距?您觉得哪个更值得?",
+        "author": "ruobingshen",
+        "corpusId": "5995187154523622953"
+      },
+      "authorSelfStated": "作者自述：读过美国运筹相关硕士，做过科研和工业研发",
+      "evidence": [
+        {
+          "text": "写下你想去的三类岗位，找一批真实招聘信息，看硕士到底是硬门槛、常见偏好，还是基本不影响筛选。别用\"大家都说要读研\"代替岗位要求。"
+        },
+        {
+          "text": "问自己一个具体问题：三年后，我能不能拿出一项本科阶段和现在都拿不出的能力或作品？如果答案说不清楚，先别为学位想象中的价值付钱。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "credential",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "硕士在多数岗位是\"常见偏好\"而非\"硬门槛\"，需按岗位逐条核对",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "方法论",
+      "sourceTextLength": 714
+    },
+    {
+      "id": "study-03",
+      "claim": "先按赛道分流：重经验/作品集的岗位，三年扎实工作经验常常比脱产读研更值钱；卡学历的岗位才考虑全日制",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "重经验/作品集/业绩赛道，比如教育产品、运营、市场、销售、项目管理、大部分中小企业职能岗等：能力和过往项目优先级＞学历，很多时候 3 年扎实工作经验，比脱产 2-3 年读研更值钱。"
+        },
+        {
+          "text": "千万不要为了\"弥补本科自卑\"去读研，一定要带着明确目的读。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "2–3 年没有工资",
+        "社保断缴、工龄清零"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "读完后如果行业下行，学历溢价达不到预期；考研失利会同时丢失现有工作。",
+        "corpusIndex": 2
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "路径分流",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-04",
+      "claim": "如果不愿承担两三年空窗，可走非全日制：保留收入与工龄，代价是学费更高、部分校招与选调场景认可度不如全日制",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职硕士（非全），保留工作收入、不断工龄，缺点是学费更高、含金量在部分校招/选调场景不如全日制；适合人群：当前赛道有积累、不想承担 2-3 年空窗，目标是中小企业、非研发岗。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "学费高于全日制",
+        "部分头部企业校招、核心岗简历关仍受限"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "部分头部企业校招与选调生岗位不认可非全日制",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-05",
+      "claim": "辞职全职读研只适合三种情况同时成立：目标赛道有明确学历硬门槛、能扛住三年以上无收入、有明确目的而非弥补自卑",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "辞职全职备考全职读研，适合目标赛道明确有学历硬门槛，能扛住3年以上无收入压力的人。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "3 年以上无收入",
+        "考研失利同时丢失现有工作"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "路径分流",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-06",
+      "claim": "当经验开始\"过期\"——能解决 80% 熟悉问题但说不清系统架构——辞职读 MEM 是保住现有收入水平的手段",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2070881736179945507?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作5年、年薪30万,我还是决定辞职读研",
+        "author": "su-zhou-mbajiao-yu-zhong-xin",
+        "corpusId": "3814637411169746929"
+      },
+      "authorSelfStated": "作者自述：工作 5 年、年薪 30 万，辞职读 MEM",
+      "evidence": [
+        {
+          "text": "凭经验能解决80%的问题，剩下20%——那些涉及系统架构、项目全链路管理、跨部门协同的部分——我完全靠\"感觉\"在撑。"
+        },
+        {
+          "text": "那一刻我突然意识到：经验是有保质期的。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "current_track_has_growth",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "in",
+          "value": [
+            "switch_field",
+            "credential"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "学费加生活费三四十万",
+        "机会成本接近一百万"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "2026 年招聘市场上核心岗位普遍要求\"硕士及以上\"",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "成功案例",
+      "sourceTextLength": 673
+    },
+    {
+      "id": "study-07",
+      "claim": "工作三四年去读研是最佳阶段：已经清楚自己缺什么，毕业还不到三十，离 35 岁门槛还有五年",
+      "source": {
+        "url": "https://www.zhihu.com/question/2097423694226257898/answer/2097493953532768455?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作多年后还有必要读研吗?",
+        "author": "innoluo-16",
+        "corpusId": "3545813580185175692"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "你工作了三四年，工作是什么、要什么你都明白，更清楚自己缺什么，这比盲目去读研好太多了。"
+        },
+        {
+          "text": "现在去读, 毕业也才三十不到, 离35岁的坎还有五年。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "国内就业普遍存在 35 岁门槛",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "summary_only",
+      "sampleKind": "success",
+      "topic": "时机",
+      "sourceTextLength": 309
+    },
+    {
+      "id": "study-08",
+      "claim": "学历的价值在进入社会后只会越来越低；担心跳槽被学历卡住，多数时候是过度担心，真正被考核的是能否快速解决问题",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2086026273680254250?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "ke-ai-xiao-pang-42",
+        "corpusId": "9166651855087985495"
+      },
+      "authorSelfStated": "作者自述：985 本科、博士学历，同事中有专升本读到博士的人",
+      "evidence": [
+        {
+          "text": "学历这个东西只不过是刚毕业时通往社会找工作的一个敲门砖，进入社会后其价值只会越来越低。"
+        },
+        {
+          "text": "在目前经济大环境下，最重要的就是经验，能不能快速上手，能不能及时解决问题，能不能胜任岗位，能不能创造价值。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "interest",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者本人读到博士，也承认\"最值钱的时候就是刚毕业时\"，此后要靠论文、帽子、横向进款重新证明自己。",
+        "corpusIndex": 5
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "反读研",
+      "sourceTextLength": 546
+    },
+    {
+      "id": "study-09",
+      "claim": "读研保障的是下限，不是上限；如果要转行，学历只是其中一个筹码，还必须证明专业能力",
+      "source": {
+        "url": "https://www.zhihu.com/question/405883269/answer/3136243857?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年哪个更值?",
+        "author": "liu-zi-han-98-31",
+        "corpusId": "869289552195693573"
+      },
+      "authorSelfStated": "作者自述：末流 985 材料专业毕业，工作几年后考入北京双非读研，目标转研发项目管理",
+      "evidence": [
+        {
+          "text": "读研保障的是你的下限，在你毕业时保障比本科找工作不至于差太多。"
+        },
+        {
+          "text": "光是学历提升没有太多用，我还需要证明我有专业能力。后来硕士毕业血淋淋的现实也告诉我，光靠学历会死的很惨，甚至不如读研之前的工作。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "goal_type",
+          "op": "in",
+          "value": [
+            "credential",
+            "switch_field"
+          ],
+          "necessity": "soft"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "读研期间无收入",
+        "转行需要额外证明专业能力"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "成功案例",
+      "sourceTextLength": 910
+    },
+    {
+      "id": "study-10",
+      "claim": "工作近十年后辞职读全日制，多数情况只是换一种方式延迟面对现实；只有目标赛道有刚性门槛、或需要系统性重建能力时才成立",
+      "source": {
+        "url": "https://www.zhihu.com/question/1948710733148827711/answer/1989598320373548141?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作多年后,是否还有必要为了学历提升而辞职深造?",
+        "author": "chaoyehui",
+        "corpusId": "-1011040853613175367"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "工作近十年后，辞职读全日制硕士，只有在极少数情况下是升级，在更多情况下只是换一种方式延迟面对现实。"
+        },
+        {
+          "text": "他们不是因为读了研、读了博才成为高管或专家，而是在更早的年代进入了更宽松的上升通道。"
+        },
+        {
+          "text": "你想用学历解决的，可能是结构性问题，而不是能力问题。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "职业叙事断裂",
+        "两年空窗后面临\"为什么中断\"的追问"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "作者也承认例外：目标赛道有刚性门槛（科研、高端技术、强监管行业）时，读全日制是理性选择。",
+        "corpusIndex": 7
+      },
+      "factualClaims": [
+        {
+          "text": "部分行业硕士已从加分项变为入场券",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "反读研",
+      "sourceTextLength": 864
+    },
+    {
+      "id": "study-11",
+      "claim": "辞职脱产备考需要的自制力和心态，比在职备考高得多；缺这两样，脱产的效果可能不如边工作边考",
+      "source": {
+        "url": "https://www.zhihu.com/question/447231224/answer/2297922955?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "如何看待裸辞半年考研失败,这一段经历?",
+        "author": "jia-meng-liang",
+        "corpusId": "3630832338803824551"
+      },
+      "authorSelfStated": "作者自述：重庆大学电气 20 级，工作半年后裸辞考研，报考上海交大",
+      "evidence": [
+        {
+          "text": "辞职备考是一个很需要自制力和心态的事情，特别是在没有好的学习氛围和学习习惯下。"
+        },
+        {
+          "text": "由于本人自觉性与优秀的人有差距，在出租屋学习对我来说是很困难的一件事。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "can_accept_exam_risk",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "裸辞半年无收入",
+        "与家人就报考目标产生冲突",
+        "长期独处、无社交"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者最终坚持完成考试，但自述\"感觉自己现在的学习情况是考不上的\"。",
+        "corpusIndex": 11
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1047
+    },
+    {
+      "id": "study-12",
+      "claim": "备考近两年、脱产半年仍复试被刷，是这类选择的真实概率分布的一部分；把失败后的备选路径提前想好，比只算成功账更重要",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/535776198?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "28岁,我裸辞考研失败",
+        "author": "kangshishi",
+        "corpusId": "-5244802077470469793"
+      },
+      "authorSelfStated": "作者自述：28 岁，工作多年后裸辞考研，复试被刷后转向出国",
+      "evidence": [
+        {
+          "text": "第一年一边工作一边学习，第二年因为压力太大，十月份的时候辞职脱产考研，好不容易挤进复试，最后却还是失败了。"
+        },
+        {
+          "text": "家人一开始是不支持我辞职考研的，一来考研报录比太低，而我的目标清华美院竞争又非常大。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "can_accept_exam_risk",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "近两年备考时间",
+        "脱产半年收入",
+        "复试失败后的心理落差"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "清华美院等热门院校报录比极低，竞争强度远超平均",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1072
+    },
+    {
+      "id": "study-13",
+      "claim": "在卡年龄且讲究师承的行业，辞职读研可能连原岗位都回不去：35 岁门槛叠加资质变化，会让人落入高不成低不就",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/692606433?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "医生辞职读研后,反而找不到工作了?",
+        "author": "yi-xue-li-86",
+        "corpusId": "6975962046799517049"
+      },
+      "authorSelfStated": "转述案例：某医技 2014–2020 年在专科三甲医院工作，辞职读研后求职受阻",
+      "evidence": [
+        {
+          "text": "毕业后他开始在本地找工作，但没想到人家都是导师（科主任）自己的学生，把坑早就占了。好不容易面试了，但35岁是个坎儿，由于年龄太大，导致找工作没人要。"
+        },
+        {
+          "text": "他想回原来的医院继续干老本行，但由于他学的是临床专业，现在招聘的都是医学影像学，他资质不够，连原来的岗位都回不去了！"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "三年读研时间",
+        "35 岁求职门槛",
+        "原岗位招聘条件已变化"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "部分医院招聘岗位从本科提升至研究生要求",
+          "status": "unverified"
+        },
+        {
+          "text": "2023 年全国招收研究生 130.17 万人，研究生供给增加",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1025
+    },
+    {
+      "id": "study-14",
+      "claim": "先分清考研是为了晋升刚需、转行试水还是学历情结；如果是晋升刚需，边工作边读非全的回本速度通常快于辞职全日制",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/1913651869219272020?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "30岁辞职考研|我算了笔账,发现亏大了…💸→💡",
+        "author": "50-11-28-87-9",
+        "corpusId": "-2107248352767044028"
+      },
+      "authorSelfStated": "作者自述：30 岁，在辞职考研前改为在职读研",
+      "evidence": [
+        {
+          "text": "晋升刚需：我们公司技术岗升总监必须硕士学历，非全MEM学费8万，读完涨薪20%，2年就能回本。"
+        },
+        {
+          "text": "转行试水：同事裸辞考教育学硕士，结果发现公立学校更看重教学经验，现在35岁还在私立学校代课。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "credential",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "非全学费年均高于全日制约 30%",
+        "备考加读研至少三年"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者举的反例：同事裸辞读教育学硕士，结果公立学校更看重教学经验，35 岁仍在私立学校代课。",
+        "corpusIndex": 17
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "算成本",
+      "sourceTextLength": 424
+    },
+    {
+      "id": "study-15",
+      "claim": "非全日制与同等学力在职研究生不是一回事：前者双证、学信网可查、属学历教育；后者只有学位证加结业证，不能用于要求硕士学历的岗位",
+      "source": {
+        "url": "https://www.zhihu.com/question/431487099/answer/3065081204?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "已经工作了,想在职混研究生文凭,在职研究生怎么样?",
+        "author": "marsaaa",
+        "corpusId": "7056488318405871671"
+      },
+      "authorSelfStated": "作者自述：浙江大学经济学学硕背景",
+      "evidence": [
+        {
+          "text": "非全日制研究生毕业拿双证：即学历证+学位证。非全有学历证，因此非全教育属于学历教育。"
+        },
+        {
+          "text": "在职研究生毕业拿单证：即学位证。在职研究生无学历证，仅有结业证，因此在职教育不是学历教育。"
+        },
+        {
+          "text": "招聘条件上凡是写着学历要求硕士研究生及以上的，在职研究生均达不到该要求。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "同等学力申硕只发学位证与结业证，不改变学历",
+          "status": "valid"
+        },
+        {
+          "text": "非全日制研究生可报考要求硕士学历的公务员与事业单位岗位",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 1041
+    },
+    {
+      "id": "study-16",
+      "claim": "判断一个学历值不值，看获得它的难度：申请制入学的同等学力与统考非全，在招聘市场上的待遇并不相同",
+      "source": {
+        "url": "https://www.zhihu.com/question/648464530/answer/3469245778?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "为什么说双证非全日制在职研究生很坑?",
+        "author": "guo-an-77-15",
+        "corpusId": "-2675431143995787070"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职研究生通常指同等学力申硕，大专毕业两年就可以申请，不用考试，基本符合条件交钱就能上。"
+        },
+        {
+          "text": "一个东西的价值跟获得它的难程度成正比。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "同等学力申硕申请制入学，无需参加全国统考",
+          "status": "valid"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 820
+    },
+    {
+      "id": "study-17",
+      "claim": "在职研究生证书国家认可、与统招具有同等法律效力，适合升职加薪、评职称与跨专业发展",
+      "source": {
+        "url": "https://www.zhihu.com/question/538542397/answer/45613978747?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "在职研究生大公司认可不?",
+        "author": "xi-an-shuo-bo-jiao-yu",
+        "corpusId": "-7666144053625438749"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职研究生含金量和认可度较高，证书被国家承认，与统招研究生证书具有相同法律效力。"
+        },
+        {
+          "text": "无需统考申请制入学，不用和成千上万的应往届生共同参加统考。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [
+        "文章由招生/教育机构账号发布，未披露作者身份与利益关系",
+        "\"同等法律效力\"未区分学位证与学历证，与本语料中其他来源的说明存在冲突"
+      ],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "在职研究生证书与统招研究生证书具有相同法律效力",
+          "status": "stale"
+        }
+      ],
+      "coverage": "summary_only",
+      "sampleKind": "marketing",
+      "topic": "营销内容",
+      "sourceTextLength": 855
+    }
+  ]
+}

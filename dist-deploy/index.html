@@ -1,0 +1,3561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>这条回答适合你吗 · 建议前提检查</title>
+<!--
+  自包含单文件版本：代码与数据全部内联，无外部依赖。
+  双击即可打开，不需要本地服务器。
+  由 scripts/build_standalone.js 从 src/ 生成，不要直接编辑此文件。
+  构建时间：2026-12-04T21:25:07.342Z
+-->
+<style>
+:root {
+  --ink: #16181d;
+  --ink-2: #42485a;
+  --muted: #6b7280;
+  --line: #e3e6ec;
+  --line-2: #eef0f4;
+  --bg: #f6f6f6;
+  --surface: #ffffff;
+  --accent: #1f5eff;
+  --accent-soft: #eef3ff;
+  --zh-blue: #0084ff;
+  --ok: #0f7a52;
+  --ok-soft: #e9f6ef;
+  --warn: #a15c00;
+  --warn-soft: #fdf3e3;
+  --conflict: #b3261e;
+  --conflict-soft: #fdeeec;
+  --radius: 10px;
+  --drawer-w: 560px;
+}
+
+* { box-sizing: border-box; }
+
+/* HTML 的 hidden 属性等价于 display:none，但优先级最低，
+   任何带 display 的类规则都会把它压掉。
+   .drawer / .stage / .change-summary 都声明了 display，
+   导致"隐藏"的元素实际仍在布局里拦截鼠标事件 —— 整页点不动。
+   这条兜底规则必须保留。 */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid transparent;
+  transition: background .15s, border-color .15s, color .15s; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--ink); color: #fff; padding: 10px 20px; font-weight: 560; }
+button.primary:hover { background: #000; }
+button.ghost { background: transparent; color: var(--ink-2); border-color: var(--line);
+  padding: 7px 14px; font-size: 13px; }
+button.ghost:hover { border-color: var(--ink-2); color: var(--ink); }
+.icon-btn { background: transparent; border: 0; color: var(--muted); font-size: 16px;
+  padding: 4px 8px; line-height: 1; }
+.icon-btn:hover { color: var(--ink); }
+
+/* ══ 模拟知乎问题页外壳 ══════════════════════ */
+.zh-topbar {
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 11px 24px; display: flex; align-items: center; gap: 18px;
+  position: sticky; top: 0; z-index: 5;
+}
+.zh-logo { font-weight: 700; font-size: 19px; color: var(--zh-blue); letter-spacing: .02em; }
+.zh-search {
+  flex: 1; max-width: 420px; background: var(--bg); border-radius: 999px;
+  padding: 7px 16px; font-size: 13.5px; color: #b0b4bd;
+}
+.zh-demo-tag {
+  margin-left: auto; font-size: 11.5px; color: var(--muted);
+  border: 1px dashed var(--line); border-radius: 999px; padding: 3px 11px;
+}
+
+.zh-main { max-width: 760px; margin: 0 auto; padding: 20px 20px 80px; }
+
+.zh-question {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 22px 26px 20px; margin-bottom: 14px;
+}
+.zh-q-switch { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.pack-btn {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--ink-2);
+}
+.pack-btn:hover { border-color: var(--ink-2); }
+.pack-btn[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 520;
+}
+.zh-q-title { font-size: 22px; font-weight: 660; margin: 0 0 8px; letter-spacing: -.01em; line-height: 1.4; }
+.zh-q-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.zh-q-body {
+  margin: 0; font-size: 14.5px; color: var(--ink-2);
+  background: var(--bg); border-radius: 8px; padding: 13px 15px;
+}
+
+/* ── 答案列表 ──────────────────────── */
+.zh-answers { display: flex; flex-direction: column; gap: 12px; }
+.zh-answer { background: var(--surface); border-radius: var(--radius); padding: 20px 26px; }
+.zh-a-author { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.zh-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #cfe0ff, #a8c4f5);
+  display: grid; place-items: center; font-size: 13px; color: #35538c; font-weight: 600;
+}
+.zh-a-name { font-size: 14px; font-weight: 560; }
+.zh-a-bio { font-size: 12.5px; color: var(--muted); }
+.zh-a-text { font-size: 15px; color: var(--ink); line-height: 1.78; }
+.zh-a-text .fold { color: var(--zh-blue); font-size: 13.5px; }
+.zh-a-foot {
+  display: flex; align-items: center; gap: 14px; margin-top: 14px;
+  font-size: 13px; color: var(--muted);
+}
+
+/* ── 入口条：产品的主入口 ──────────── */
+.adapt-entry {
+  margin-top: 14px; border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; background: var(--accent-soft);
+  padding: 0; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 15px;
+}
+.adapt-entry:hover { background: #e4ecff; border-color: var(--accent); }
+.adapt-entry .ae-mark { color: var(--accent); font-size: 15px; }
+.adapt-entry .ae-main { flex: 1; font-size: 13.5px; color: var(--ink); font-weight: 520; }
+.adapt-entry .ae-sub { font-size: 12.5px; color: var(--accent); white-space: nowrap; }
+
+/* ══ 抽屉 ════════════════════════════════════ */
+.drawer-mask {
+  position: fixed; inset: 0; background: rgba(16, 18, 24, .34);
+  z-index: 20; animation: fade .2s ease both;
+}
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--drawer-w); max-width: 100%;
+  background: var(--surface); z-index: 21;
+  display: flex; flex-direction: column;
+  box-shadow: -8px 0 32px rgba(16, 18, 24, .12);
+  /* 终态写在基础规则里。入场效果由 .is-entering 临时附加，
+     避免元素从 display:none 恢复时卡在 animation 的起始帧上。 */
+  transform: none; opacity: 1;
+}
+.drawer.is-entering { animation: slide .26s cubic-bezier(.32, .72, 0, 1); }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes slide { from { transform: translateX(28px); opacity: .6 } to { transform: none; opacity: 1 } }
+
+.drawer-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 22px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.drawer-title { display: flex; align-items: center; gap: 8px; font-weight: 620; font-size: 15px; }
+.drawer-title .mark { color: var(--accent); font-size: 17px; }
+.drawer-actions { display: flex; align-items: center; gap: 8px; }
+
+.steps {
+  display: flex; gap: 2px; padding: 11px 22px; flex-shrink: 0;
+  border-bottom: 1px solid var(--line-2); overflow-x: auto;
+}
+.step {
+  font-size: 12px; color: var(--muted); white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px; background: transparent; border: 0;
+}
+.step[aria-current="true"] { background: var(--ink); color: #fff; font-weight: 520; }
+.step[data-done="1"] { color: var(--accent); }
+.step:disabled { opacity: .45; cursor: default; }
+
+.drawer-body { flex: 1; overflow-y: auto; padding: 0 22px 24px; }
+.drawer-foot {
+  flex-shrink: 0; padding: 12px 22px; border-top: 1px solid var(--line-2);
+  background: #fcfcfd;
+}
+.drawer-foot p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+/* ── stage ─────────────────────────── */
+.stage { padding: 20px 0 8px; animation: rise .24s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+
+.section-head { margin: 26px 0 13px; }
+.section-head h3 { font-size: 15.5px; margin: 0 0 5px; font-weight: 620; }
+.section-head .sub { color: var(--muted); font-size: 13px; margin: 0; }
+.section-head .sub strong { color: var(--ink-2); }
+
+.stage-actions { margin: 24px 0 4px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ── conflict pair ─────────────────── */
+.conflict-pair { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.conflict-item {
+  border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px;
+  background: #fcfcfd;
+}
+.conflict-item .q { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.conflict-item .a { font-weight: 580; font-size: 14px; margin-bottom: 6px; line-height: 1.55; }
+.conflict-item .who { font-size: 12px; color: var(--muted); }
+
+/* ── path list ─────────────────────── */
+.path-list { display: flex; flex-direction: column; gap: 9px; }
+.path-item { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+.path-item .claim { font-weight: 580; margin-bottom: 9px; font-size: 14px; line-height: 1.55; }
+.path-field { margin-bottom: 9px; }
+.path-field:last-of-type { margin-bottom: 0; }
+.path-field .k {
+  font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 2px;
+}
+.path-field .v { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.path-src { margin-top: 10px; font-size: 12px; }
+.path-src a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--line); }
+.path-src a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── blindspot ─────────────────────── */
+.blindspot {
+  margin-top: 16px; background: var(--warn-soft);
+  border: 1px solid #f2ddb8; border-left: 3px solid var(--warn);
+  border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #6b4400;
+}
+.blindspot strong { color: var(--warn); }
+
+/* ── probe ─────────────────────────── */
+.probe-form { display: flex; flex-direction: column; gap: 16px; }
+.probe-item { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+.probe-item .q-row { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 3px; }
+.probe-item .q-text { font-weight: 560; font-size: 14px; line-height: 1.5; }
+.kind-tag {
+  font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+  white-space: nowrap; margin-top: 3px; font-weight: 500;
+}
+.kind-tag.resource { background: var(--conflict-soft); color: var(--conflict); }
+.kind-tag.fact { background: var(--ok-soft); color: var(--ok); }
+.kind-tag.value { background: var(--accent-soft); color: var(--accent); }
+.kind-tag.context { background: var(--warn-soft); color: var(--warn); }
+.kind-tag.display { background: var(--line-2); color: var(--muted); }
+.probe-item .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.55; }
+.opts { display: flex; flex-wrap: wrap; gap: 7px; }
+.opt {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 7px; padding: 6px 12px; font-size: 13px; color: var(--ink-2);
+}
+.opt:hover { border-color: var(--ink-2); }
+.opt[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.opt.opt-skip[aria-pressed="true"] { background: var(--muted); border-color: var(--muted); }
+.num-input {
+  display: flex; align-items: center; gap: 7px; border: 1px solid var(--line);
+  border-radius: 7px; padding: 5px 10px; width: 170px;
+}
+.num-input input { border: 0; outline: 0; width: 100px; font: inherit; background: transparent; }
+.num-input span { font-size: 12.5px; color: var(--muted); }
+
+.more-probe { border: 1px solid var(--line); border-radius: 9px; }
+.more-probe > summary {
+  cursor: pointer; padding: 11px 16px; font-size: 13px;
+  color: var(--ink-2); list-style: none; font-weight: 520;
+}
+.more-probe > summary::-webkit-details-marker { display: none; }
+.more-probe > summary::before { content: '＋　'; color: var(--muted); }
+.more-probe[open] > summary::before { content: '－　'; }
+.more-probe > summary:hover { color: var(--ink); }
+.more-probe > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.more-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 12px 14px; }
+.more-body .probe-item { border-color: var(--line-2); }
+
+/* ── legend & cards ────────────────── */
+.legend { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.legend span { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; }
+
+.cards { display: flex; flex-direction: column; gap: 11px; }
+.card {
+  border: 1px solid var(--line); border-radius: 9px; padding: 15px 17px;
+  border-left: 3px solid var(--line);
+}
+.card[data-status="partial"] { border-left-color: var(--ok); }
+.card[data-status="conflict"] { border-left-color: var(--conflict); }
+.card[data-status="insufficient"] { border-left-color: var(--warn); }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-claim { font-weight: 580; font-size: 14px; line-height: 1.55; }
+.status-pill {
+  font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  white-space: nowrap; font-weight: 520; flex-shrink: 0;
+}
+.status-pill[data-s="partial"] { background: var(--ok-soft); color: var(--ok); }
+.status-pill[data-s="conflict"] { background: var(--conflict-soft); color: var(--conflict); }
+.status-pill[data-s="insufficient"] { background: var(--warn-soft); color: var(--warn); }
+
+.card-headline { font-size: 13px; color: var(--ink-2); margin: 7px 0 12px; line-height: 1.6; }
+.card-field { margin-bottom: 11px; }
+.card-field:last-child { margin-bottom: 0; }
+.card-field .k {
+  font-size: 11px; letter-spacing: .04em; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.card-field .v { font-size: 13px; color: var(--ink-2); line-height: 1.62; }
+.quote {
+  border-left: 2px solid var(--line); padding-left: 11px;
+  color: var(--ink-2); font-size: 13px; margin: 4px 0; line-height: 1.62;
+}
+.counter {
+  background: var(--warn-soft); border-radius: 7px; padding: 10px 12px;
+  font-size: 13px; color: #6b4400; line-height: 1.6;
+}
+.counter .k { color: var(--warn); font-size: 11px; letter-spacing: .03em; margin-bottom: 3px; }
+.chip {
+  display: inline-block; font-size: 12px; padding: 2px 8px;
+  border-radius: 5px; background: var(--line-2); color: var(--ink-2);
+  margin: 2px 5px 2px 0;
+}
+.chip.bad { background: var(--conflict-soft); color: var(--conflict); }
+.chip .kl { opacity: .62; font-size: 10.5px; margin-left: 3px; }
+.coverage-tag { font-size: 11px; color: var(--muted); }
+.claim-status { font-size: 11.5px; padding: 1px 6px; border-radius: 4px; margin-left: 5px; }
+.claim-status.valid { background: var(--ok-soft); color: var(--ok); }
+.claim-status.unverified { background: var(--warn-soft); color: var(--warn); }
+.claim-status.stale { background: var(--conflict-soft); color: var(--conflict); }
+
+/* ── switch ────────────────────────── */
+.switch-panel {
+  display: flex; flex-direction: column; gap: 16px;
+  border: 1px solid var(--line); border-radius: 9px; padding: 15px 17px;
+}
+.switch-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 9px; }
+.switch-buttons { display: flex; flex-direction: column; gap: 7px; }
+.switch-btn {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 7px; padding: 8px 12px; font-size: 13px; color: var(--ink-2);
+  text-align: left; width: 100%;
+}
+.switch-btn:hover { border-color: var(--ink-2); }
+.switch-btn[aria-pressed="true"] {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+}
+.inline-input { display: flex; gap: 7px; }
+.inline-input input {
+  flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px;
+  padding: 7px 11px; font: inherit; font-size: 13px; outline: 0;
+}
+.inline-input input:focus { border-color: var(--accent); }
+.ignored-note {
+  margin: 9px 0 0; font-size: 12.5px; color: var(--warn);
+  background: var(--warn-soft); border-radius: 6px; padding: 9px 11px; line-height: 1.6;
+}
+
+.change-summary { margin: 18px 0 14px; display: flex; flex-direction: column; gap: 9px; }
+.change-block { border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; }
+.change-block .k {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); margin-bottom: 5px;
+}
+.change-block .v { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.change-block .v b { color: var(--ink); }
+
+.diff-cards { display: flex; flex-direction: column; gap: 9px; }
+.diff-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.diff-item.untouched { opacity: .58; }
+.diff-head { display: flex; flex-direction: column; gap: 7px; margin-bottom: 7px; }
+.diff-head .claim { font-weight: 550; font-size: 13.5px; line-height: 1.55; }
+.transition { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.transition .arrow { color: var(--muted); }
+.explain-line { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.explain-line .reason { color: var(--muted); font-size: 12px; display: block; margin-top: 3px; }
+.untouched-tag { font-size: 11px; color: var(--muted); }
+.diff-note { color: var(--muted); font-size: 12.5px; margin: 0 0 11px; line-height: 1.62; }
+.diff-note b { color: var(--ink-2); }
+
+/* ── next ──────────────────────────── */
+.next-task {
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 9px; padding: 17px 19px;
+}
+.next-task .task-title { font-weight: 620; font-size: 15px; margin-bottom: 7px; line-height: 1.5; }
+.next-task .task-body { font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+.next-task ul { margin: 11px 0 0; padding-left: 19px; font-size: 13px; color: var(--ink-2); }
+.next-task li { margin-bottom: 6px; line-height: 1.62; }
+.caveat {
+  margin-top: 15px; font-size: 12.5px; color: var(--muted);
+  background: var(--line-2); border-radius: 8px; padding: 12px 14px; line-height: 1.65;
+}
+
+/* ── responsive ────────────────────── */
+@media (max-width: 860px) {
+  /* 100vw 包含滚动条宽度，窄屏会横向溢出；用 100% 贴合实际可用宽度 */
+  :root { --drawer-w: 100%; }
+  .zh-topbar { padding: 10px 15px; gap: 12px; }
+  .zh-search { display: none; }
+  .zh-main { padding: 14px 13px 60px; }
+  .zh-question { padding: 18px 17px 16px; }
+  .zh-q-title { font-size: 19px; }
+  .zh-answer { padding: 16px 17px; }
+  .drawer-body { padding: 0 16px 20px; }
+  .drawer-top, .steps, .drawer-foot { padding-left: 16px; padding-right: 16px; }
+  .card-top { flex-direction: column; gap: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 关掉动画时必须同时写死终态：
+     animation:none 会让 `both` 保留的终态失效，
+     抽屉会停在入场位移上，造成右侧溢出。 */
+  .stage, .drawer, .drawer-mask { animation: none; }
+  .drawer { transform: none; opacity: 1; }
+  .drawer-mask { opacity: 1; }
+  .stage { transform: none; opacity: 1; }
+  * { transition: none !important; }
+}
+
+/* ── 全部建议（折叠） ──────────────────── */
+/* 展开后高达数千像素，默认收起以保证行动按钮留在首屏内 */
+.all-paths {
+  margin-top: 22px; border-top: 1px solid var(--line-2); padding-top: 16px;
+}
+.all-paths > summary {
+  cursor: pointer; font-size: 13px; color: var(--ink-2);
+  list-style: none; font-weight: 520; padding: 4px 0;
+}
+.all-paths > summary::-webkit-details-marker { display: none; }
+.all-paths > summary::before { content: '＋　'; color: var(--muted); }
+.all-paths[open] > summary::before { content: '－　'; }
+.all-paths > summary:hover { color: var(--ink); }
+.all-paths > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.all-paths .path-list { margin-top: 12px; }
+
+
+/* ── 生成包标识 ────────────────────────── */
+/* 生成包必须和人工校对的包在视觉上可区分，
+   否则用户无法判断眼前的字段表是谁定的。 */
+.pack-btn.is-generated { border-style: dashed; }
+.pack-btn.is-generated .gen-dot {
+  font-size: 10px; margin-left: 5px; padding: 1px 5px;
+  border-radius: 3px; background: var(--warn-soft); color: var(--warn);
+  vertical-align: 1px;
+}
+.pack-btn.is-generated[aria-pressed="true"] .gen-dot {
+  background: #fff; color: var(--accent);
+}
+.pack-sep {
+  align-self: center; font-size: 11.5px; color: var(--muted);
+  margin: 0 2px 0 6px; white-space: nowrap;
+}
+.gen-banner {
+  background: var(--warn-soft); border: 1px solid #f2ddb8;
+  border-left: 3px solid var(--warn); border-radius: 8px;
+  padding: 11px 14px; margin-bottom: 14px;
+  font-size: 13px; color: #6b4400; line-height: 1.65;
+}
+.gen-banner strong { color: var(--warn); display: block; margin-bottom: 3px; }
+.gen-banner .gen-note { display: block; margin-top: 5px; font-size: 12px; opacity: .85; }
+
+/* 现场生成进度条 */
+.live-gen { background: #eef4ff; border-color: #c0d4f8; border-left-color: #3b82f6; color: #1e3a6e; }
+.live-gen strong { color: #1d4ed8; }
+.live-gen-track {
+  height: 4px; background: #c0d4f8; border-radius: 2px;
+  margin: 8px 0 6px; overflow: hidden;
+}
+.live-gen-bar {
+  height: 100%; width: 0%; background: #3b82f6;
+  border-radius: 2px; transition: width 0.4s ease;
+}
+.live-gen-text { font-size: 12px; opacity: .85; }
+
+</style>
+</head>
+<body>
+<!-- 模拟的知乎问题页外壳。这是产品的真实形态设想：
+     附在已有问题页的流量上，而不是让用户专门打开一个工具站。 -->
+<div class="zh-shell">
+  <div class="zh-topbar">
+    <div class="zh-logo">知乎</div>
+    <div class="zh-search" aria-hidden="true">搜索你感兴趣的内容</div>
+    <div class="zh-demo-tag">组件演示</div>
+  </div>
+
+  <div class="zh-main">
+    <article class="zh-question">
+      <div class="zh-q-switch" id="packSwitch" role="group" aria-label="切换演示场景"></div>
+
+      <div class="gen-banner" id="genBanner" hidden></div>
+
+      <!-- 现场生成进度条：URL 带 ?q= 时显示，完成后隐藏 -->
+      <div class="gen-banner live-gen" id="liveGen" hidden>
+        <strong>正在为这个问题现场生成检查器…</strong>
+        <div class="live-gen-track"><div class="live-gen-bar" id="liveGenBar"></div></div>
+        <div class="live-gen-text" id="liveGenText">准备中…</div>
+      </div>
+
+      <h1 class="zh-q-title" id="qTitle">—</h1>
+      <div class="zh-q-meta" id="qMeta">—</div>
+      <p class="zh-q-body" id="qBody">—</p>
+    </article>
+
+    <div class="zh-answers" id="answerList"></div>
+  </div>
+</div>
+
+<!-- 侧边抽屉：点答案下方入口条后滑出，不打断阅读 -->
+<div class="drawer-mask" id="drawerMask" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="建议前提检查" role="dialog" aria-modal="true">
+
+  <header class="drawer-top">
+    <div class="drawer-title">
+      <span class="mark">◑</span>
+      <span id="drawerTitle">这条回答适合你吗</span>
+    </div>
+    <div class="drawer-actions">
+      <button class="ghost" id="restartBtn" type="button">重来</button>
+      <button class="icon-btn" id="closeDrawer" type="button" aria-label="关闭">✕</button>
+    </div>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="流程进度"></nav>
+
+  <div class="drawer-body">
+
+    <!-- ① 建议路径概览 -->
+    <section class="stage" id="stage-overview">
+      <div class="conflict-pair" id="conflictPair"></div>
+
+      <div class="blindspot" id="blindspot" hidden></div>
+
+      <div class="stage-actions">
+        <button class="primary" id="toProbe" type="button">回答几个问题 →</button>
+      </div>
+
+      <!-- 全部建议默认收起：展开后有十几条、几千像素高，
+           会把行动按钮推到屏幕外面去。 -->
+      <details class="all-paths">
+        <summary>先看看全部 <span id="cardCount">0</span> 条建议</summary>
+        <div class="path-list" id="pathList"></div>
+      </details>
+    </section>
+
+    <!-- ② 关键条件追问 -->
+    <section class="stage" id="stage-probe" hidden>
+      <div class="section-head">
+        <h3>只问真正影响判断的几件事</h3>
+        <p class="sub">不确定的留空，会标成「待核实」，不替你猜。</p>
+      </div>
+      <form id="probeForm" class="probe-form"></form>
+      <div class="stage-actions">
+        <button class="primary" id="toCards" type="button">看逐条结果 →</button>
+      </div>
+    </section>
+
+    <!-- ③ 适配卡 -->
+    <section class="stage" id="stage-cards" hidden>
+      <div class="section-head">
+        <h3>逐条核对结果</h3>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="cards" id="cardList"></div>
+      <div class="stage-actions">
+        <button class="primary" id="toSwitch" type="button">换个条件试试 →</button>
+      </div>
+    </section>
+
+    <!-- ④ 条件切换 -->
+    <section class="stage" id="stage-switch" hidden>
+      <div class="section-head">
+        <h3>改一个条件，看判断怎么变</h3>
+        <p class="sub">这是试算，不会改掉你前面的回答。</p>
+      </div>
+
+      <div class="switch-panel">
+        <div class="switch-group">
+          <div class="switch-label">改动一个相关条件</div>
+          <div class="switch-buttons" id="switchButtons"></div>
+        </div>
+        <div class="switch-group">
+          <label class="switch-label" for="irrelevantInput">或者随便说点别的，试试会不会改判</label>
+          <div class="inline-input">
+            <input id="irrelevantInput" type="text" placeholder="例如：我比较喜欢南方城市" />
+            <button class="ghost" id="irrelevantBtn" type="button">提交</button>
+          </div>
+          <p class="ignored-note" id="ignoredNote" hidden></p>
+        </div>
+      </div>
+
+      <div class="change-summary" id="changeSummary" hidden></div>
+      <div class="diff-cards" id="diffCards"></div>
+
+      <div class="stage-actions">
+        <button class="primary" id="toNext" type="button">下一步该验证什么 →</button>
+      </div>
+    </section>
+
+    <!-- ⑤ 下一步 -->
+    <section class="stage" id="stage-next" hidden>
+      <div class="section-head">
+        <h3>下一步验证</h3>
+        <p class="sub">与其继续翻回答，不如去做一件能改变判断的事。</p>
+      </div>
+      <div class="next-task" id="nextTask"></div>
+      <div class="caveat" id="caveat"></div>
+      <div class="stage-actions">
+        <button class="ghost" id="restartBtn2" type="button">回到开头</button>
+        <button class="ghost" id="closeDrawer2" type="button">回到问题页</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="drawer-foot">
+    <!-- 这行由 renderMockPage 按包类型改写：
+         手写包才是"经人工校对"，现场生成包必须说明是规则抽取。 -->
+    <p id="footNote">材料来自知乎公开内容，均附原文链接。本工具只做前提核对，不替你做决定。</p>
+  </footer>
+</aside>
+
+<script>
+"use strict";
+(function () {
+
+// ══ 内联数据（构建期固化，运行时不发任何请求） ══════════════
+const INLINE_DATA = {
+  study: {
+  "meta": {
+    "packId": "study",
+    "packName": "辞职读研",
+    "question": "工作几年后，要不要辞职读研",
+    "generatedAt": "2026-12-04T20:04:37.602Z",
+    "corpusCount": 29,
+    "cardCount": 17,
+    "note": "所有卡片由真实知乎内容抽取而来，均附原文链接；抽取结果经人工逐条校对。",
+    "sampleKinds": {
+      "success": 4,
+      "failure": 3,
+      "mechanism": 9,
+      "marketing": 1
+    }
+  },
+  "cards": [
+    {
+      "id": "study-01",
+      "claim": "别问\"读研和工作哪个更值\"，先给自己的工作做五维度打分；三个以上维度不满意时，读研作为跳板的价值才成立",
+      "source": {
+        "url": "https://www.zhihu.com/question/405883269/answer/1974879845105296284?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年哪个更值?",
+        "author": "zhang-zhu-12",
+        "corpusId": "-5341887549951557919"
+      },
+      "authorSelfStated": "作者自述：其博士师弟从山东普通二本一路读到北师大博士并留校任教",
+      "evidence": [
+        {
+          "text": "把你现在的工作或打算从事的工作，从行业前景、单位平台、岗位匹配、收入水平和地域发展这五个维度打分。如果其中有三个以上让你不满意，光靠换工作很难解决根本问题，这时候读研作为跳板的价值就特别大。"
+        },
+        {
+          "text": "读研的第一重价值是门槛跨越。在高校、科研院所、大型国企这类单位，学历是硬门槛。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "current_track_has_growth",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "两到四年收入断档",
+        "错过行业发展黄金期"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "我在互联网大厂的朋友，工作三年后辞职读研镀金，两年后毕业发现求职反而更困难，有更多工作经验的同事却跳槽去了更好的公司。",
+        "corpusIndex": 0
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "方法论",
+      "sourceTextLength": 1038
+    },
+    {
+      "id": "study-02",
+      "claim": "比较两个选项前先做三件事：核对真实岗位 JD、拆开项目看课程与毕业去向、评估当前工作的成长曲线",
+      "source": {
+        "url": "https://www.zhihu.com/question/463621272/answer/2099082860225357379?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年,会有哪些差距?您觉得哪个更值得?",
+        "author": "ruobingshen",
+        "corpusId": "5995187154523622953"
+      },
+      "authorSelfStated": "作者自述：读过美国运筹相关硕士，做过科研和工业研发",
+      "evidence": [
+        {
+          "text": "写下你想去的三类岗位，找一批真实招聘信息，看硕士到底是硬门槛、常见偏好，还是基本不影响筛选。别用\"大家都说要读研\"代替岗位要求。"
+        },
+        {
+          "text": "问自己一个具体问题：三年后，我能不能拿出一项本科阶段和现在都拿不出的能力或作品？如果答案说不清楚，先别为学位想象中的价值付钱。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "credential",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "硕士在多数岗位是\"常见偏好\"而非\"硬门槛\"，需按岗位逐条核对",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "方法论",
+      "sourceTextLength": 714
+    },
+    {
+      "id": "study-03",
+      "claim": "先按赛道分流：重经验/作品集的岗位，三年扎实工作经验常常比脱产读研更值钱；卡学历的岗位才考虑全日制",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "重经验/作品集/业绩赛道，比如教育产品、运营、市场、销售、项目管理、大部分中小企业职能岗等：能力和过往项目优先级＞学历，很多时候 3 年扎实工作经验，比脱产 2-3 年读研更值钱。"
+        },
+        {
+          "text": "千万不要为了\"弥补本科自卑\"去读研，一定要带着明确目的读。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "2–3 年没有工资",
+        "社保断缴、工龄清零"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "读完后如果行业下行，学历溢价达不到预期；考研失利会同时丢失现有工作。",
+        "corpusIndex": 2
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "路径分流",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-04",
+      "claim": "如果不愿承担两三年空窗，可走非全日制：保留收入与工龄，代价是学费更高、部分校招与选调场景认可度不如全日制",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职硕士（非全），保留工作收入、不断工龄，缺点是学费更高、含金量在部分校招/选调场景不如全日制；适合人群：当前赛道有积累、不想承担 2-3 年空窗，目标是中小企业、非研发岗。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "学费高于全日制",
+        "部分头部企业校招、核心岗简历关仍受限"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "部分头部企业校招与选调生岗位不认可非全日制",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-05",
+      "claim": "辞职全职读研只适合三种情况同时成立：目标赛道有明确学历硬门槛、能扛住三年以上无收入、有明确目的而非弥补自卑",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2085674598918517610?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "yang-guang-jing-mei",
+        "corpusId": "-4227094761686579283"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "辞职全职备考全职读研，适合目标赛道明确有学历硬门槛，能扛住3年以上无收入压力的人。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "3 年以上无收入",
+        "考研失利同时丢失现有工作"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "路径分流",
+      "sourceTextLength": 877
+    },
+    {
+      "id": "study-06",
+      "claim": "当经验开始\"过期\"——能解决 80% 熟悉问题但说不清系统架构——辞职读 MEM 是保住现有收入水平的手段",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2070881736179945507?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作5年、年薪30万,我还是决定辞职读研",
+        "author": "su-zhou-mbajiao-yu-zhong-xin",
+        "corpusId": "3814637411169746929"
+      },
+      "authorSelfStated": "作者自述：工作 5 年、年薪 30 万，辞职读 MEM",
+      "evidence": [
+        {
+          "text": "凭经验能解决80%的问题，剩下20%——那些涉及系统架构、项目全链路管理、跨部门协同的部分——我完全靠\"感觉\"在撑。"
+        },
+        {
+          "text": "那一刻我突然意识到：经验是有保质期的。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "current_track_has_growth",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "in",
+          "value": [
+            "switch_field",
+            "credential"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "学费加生活费三四十万",
+        "机会成本接近一百万"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "2026 年招聘市场上核心岗位普遍要求\"硕士及以上\"",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "成功案例",
+      "sourceTextLength": 673
+    },
+    {
+      "id": "study-07",
+      "claim": "工作三四年去读研是最佳阶段：已经清楚自己缺什么，毕业还不到三十，离 35 岁门槛还有五年",
+      "source": {
+        "url": "https://www.zhihu.com/question/2097423694226257898/answer/2097493953532768455?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作多年后还有必要读研吗?",
+        "author": "innoluo-16",
+        "corpusId": "3545813580185175692"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "你工作了三四年，工作是什么、要什么你都明白，更清楚自己缺什么，这比盲目去读研好太多了。"
+        },
+        {
+          "text": "现在去读, 毕业也才三十不到, 离35岁的坎还有五年。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "国内就业普遍存在 35 岁门槛",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "summary_only",
+      "sampleKind": "success",
+      "topic": "时机",
+      "sourceTextLength": 309
+    },
+    {
+      "id": "study-08",
+      "claim": "学历的价值在进入社会后只会越来越低；担心跳槽被学历卡住，多数时候是过度担心，真正被考核的是能否快速解决问题",
+      "source": {
+        "url": "https://www.zhihu.com/question/2084251056536606139/answer/2086026273680254250?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作三年后仍因学历普通而自卑,该继续读研还是先提升工作能力?",
+        "author": "ke-ai-xiao-pang-42",
+        "corpusId": "9166651855087985495"
+      },
+      "authorSelfStated": "作者自述：985 本科、博士学历，同事中有专升本读到博士的人",
+      "evidence": [
+        {
+          "text": "学历这个东西只不过是刚毕业时通往社会找工作的一个敲门砖，进入社会后其价值只会越来越低。"
+        },
+        {
+          "text": "在目前经济大环境下，最重要的就是经验，能不能快速上手，能不能及时解决问题，能不能胜任岗位，能不能创造价值。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "interest",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者本人读到博士，也承认\"最值钱的时候就是刚毕业时\"，此后要靠论文、帽子、横向进款重新证明自己。",
+        "corpusIndex": 5
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "反读研",
+      "sourceTextLength": 546
+    },
+    {
+      "id": "study-09",
+      "claim": "读研保障的是下限，不是上限；如果要转行，学历只是其中一个筹码，还必须证明专业能力",
+      "source": {
+        "url": "https://www.zhihu.com/question/405883269/answer/3136243857?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作 3 年和读研 3 年哪个更值?",
+        "author": "liu-zi-han-98-31",
+        "corpusId": "869289552195693573"
+      },
+      "authorSelfStated": "作者自述：末流 985 材料专业毕业，工作几年后考入北京双非读研，目标转研发项目管理",
+      "evidence": [
+        {
+          "text": "读研保障的是你的下限，在你毕业时保障比本科找工作不至于差太多。"
+        },
+        {
+          "text": "光是学历提升没有太多用，我还需要证明我有专业能力。后来硕士毕业血淋淋的现实也告诉我，光靠学历会死的很惨，甚至不如读研之前的工作。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "goal_type",
+          "op": "in",
+          "value": [
+            "credential",
+            "switch_field"
+          ],
+          "necessity": "soft"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "读研期间无收入",
+        "转行需要额外证明专业能力"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "成功案例",
+      "sourceTextLength": 910
+    },
+    {
+      "id": "study-10",
+      "claim": "工作近十年后辞职读全日制，多数情况只是换一种方式延迟面对现实；只有目标赛道有刚性门槛、或需要系统性重建能力时才成立",
+      "source": {
+        "url": "https://www.zhihu.com/question/1948710733148827711/answer/1989598320373548141?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作多年后,是否还有必要为了学历提升而辞职深造?",
+        "author": "chaoyehui",
+        "corpusId": "-1011040853613175367"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "工作近十年后，辞职读全日制硕士，只有在极少数情况下是升级，在更多情况下只是换一种方式延迟面对现实。"
+        },
+        {
+          "text": "他们不是因为读了研、读了博才成为高管或专家，而是在更早的年代进入了更宽松的上升通道。"
+        },
+        {
+          "text": "你想用学历解决的，可能是结构性问题，而不是能力问题。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "target_role_requires_degree",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "职业叙事断裂",
+        "两年空窗后面临\"为什么中断\"的追问"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": {
+        "text": "作者也承认例外：目标赛道有刚性门槛（科研、高端技术、强监管行业）时，读全日制是理性选择。",
+        "corpusIndex": 7
+      },
+      "factualClaims": [
+        {
+          "text": "部分行业硕士已从加分项变为入场券",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "反读研",
+      "sourceTextLength": 864
+    },
+    {
+      "id": "study-11",
+      "claim": "辞职脱产备考需要的自制力和心态，比在职备考高得多；缺这两样，脱产的效果可能不如边工作边考",
+      "source": {
+        "url": "https://www.zhihu.com/question/447231224/answer/2297922955?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "如何看待裸辞半年考研失败,这一段经历?",
+        "author": "jia-meng-liang",
+        "corpusId": "3630832338803824551"
+      },
+      "authorSelfStated": "作者自述：重庆大学电气 20 级，工作半年后裸辞考研，报考上海交大",
+      "evidence": [
+        {
+          "text": "辞职备考是一个很需要自制力和心态的事情，特别是在没有好的学习氛围和学习习惯下。"
+        },
+        {
+          "text": "由于本人自觉性与优秀的人有差距，在出租屋学习对我来说是很困难的一件事。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "can_accept_exam_risk",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "裸辞半年无收入",
+        "与家人就报考目标产生冲突",
+        "长期独处、无社交"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者最终坚持完成考试，但自述\"感觉自己现在的学习情况是考不上的\"。",
+        "corpusIndex": 11
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1047
+    },
+    {
+      "id": "study-12",
+      "claim": "备考近两年、脱产半年仍复试被刷，是这类选择的真实概率分布的一部分；把失败后的备选路径提前想好，比只算成功账更重要",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/535776198?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "28岁,我裸辞考研失败",
+        "author": "kangshishi",
+        "corpusId": "-5244802077470469793"
+      },
+      "authorSelfStated": "作者自述：28 岁，工作多年后裸辞考研，复试被刷后转向出国",
+      "evidence": [
+        {
+          "text": "第一年一边工作一边学习，第二年因为压力太大，十月份的时候辞职脱产考研，好不容易挤进复试，最后却还是失败了。"
+        },
+        {
+          "text": "家人一开始是不支持我辞职考研的，一来考研报录比太低，而我的目标清华美院竞争又非常大。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "can_accept_exam_risk",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "income_interruptible",
+          "op": "in",
+          "value": [
+            "yes",
+            "partial"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "近两年备考时间",
+        "脱产半年收入",
+        "复试失败后的心理落差"
+      ],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "清华美院等热门院校报录比极低，竞争强度远超平均",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1072
+    },
+    {
+      "id": "study-13",
+      "claim": "在卡年龄且讲究师承的行业，辞职读研可能连原岗位都回不去：35 岁门槛叠加资质变化，会让人落入高不成低不就",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/692606433?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "医生辞职读研后,反而找不到工作了?",
+        "author": "yi-xue-li-86",
+        "corpusId": "6975962046799517049"
+      },
+      "authorSelfStated": "转述案例：某医技 2014–2020 年在专科三甲医院工作，辞职读研后求职受阻",
+      "evidence": [
+        {
+          "text": "毕业后他开始在本地找工作，但没想到人家都是导师（科主任）自己的学生，把坑早就占了。好不容易面试了，但35岁是个坎儿，由于年龄太大，导致找工作没人要。"
+        },
+        {
+          "text": "他想回原来的医院继续干老本行，但由于他学的是临床专业，现在招聘的都是医学影像学，他资质不够，连原来的岗位都回不去了！"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "industry_age_sensitive",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "三年读研时间",
+        "35 岁求职门槛",
+        "原岗位招聘条件已变化"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "部分医院招聘岗位从本科提升至研究生要求",
+          "status": "unverified"
+        },
+        {
+          "text": "2023 年全国招收研究生 130.17 万人，研究生供给增加",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1025
+    },
+    {
+      "id": "study-14",
+      "claim": "先分清考研是为了晋升刚需、转行试水还是学历情结；如果是晋升刚需，边工作边读非全的回本速度通常快于辞职全日制",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/1913651869219272020?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "30岁辞职考研|我算了笔账,发现亏大了…💸→💡",
+        "author": "50-11-28-87-9",
+        "corpusId": "-2107248352767044028"
+      },
+      "authorSelfStated": "作者自述：30 岁，在辞职考研前改为在职读研",
+      "evidence": [
+        {
+          "text": "晋升刚需：我们公司技术岗升总监必须硕士学历，非全MEM学费8万，读完涨薪20%，2年就能回本。"
+        },
+        {
+          "text": "转行试水：同事裸辞考教育学硕士，结果发现公立学校更看重教学经验，现在35岁还在私立学校代课。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "income_interruptible",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "goal_type",
+          "op": "eq",
+          "value": "credential",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "非全学费年均高于全日制约 30%",
+        "备考加读研至少三年"
+      ],
+      "tradeoffAxis": "income",
+      "counterexample": {
+        "text": "作者举的反例：同事裸辞读教育学硕士，结果公立学校更看重教学经验，35 岁仍在私立学校代课。",
+        "corpusIndex": 17
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "算成本",
+      "sourceTextLength": 424
+    },
+    {
+      "id": "study-15",
+      "claim": "非全日制与同等学力在职研究生不是一回事：前者双证、学信网可查、属学历教育；后者只有学位证加结业证，不能用于要求硕士学历的岗位",
+      "source": {
+        "url": "https://www.zhihu.com/question/431487099/answer/3065081204?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "已经工作了,想在职混研究生文凭,在职研究生怎么样?",
+        "author": "marsaaa",
+        "corpusId": "7056488318405871671"
+      },
+      "authorSelfStated": "作者自述：浙江大学经济学学硕背景",
+      "evidence": [
+        {
+          "text": "非全日制研究生毕业拿双证：即学历证+学位证。非全有学历证，因此非全教育属于学历教育。"
+        },
+        {
+          "text": "在职研究生毕业拿单证：即学位证。在职研究生无学历证，仅有结业证，因此在职教育不是学历教育。"
+        },
+        {
+          "text": "招聘条件上凡是写着学历要求硕士研究生及以上的，在职研究生均达不到该要求。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "degree_type_acceptable",
+          "op": "in",
+          "value": [
+            "parttime",
+            "any"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "同等学力申硕只发学位证与结业证，不改变学历",
+          "status": "valid"
+        },
+        {
+          "text": "非全日制研究生可报考要求硕士学历的公务员与事业单位岗位",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 1041
+    },
+    {
+      "id": "study-16",
+      "claim": "判断一个学历值不值，看获得它的难度：申请制入学的同等学力与统考非全，在招聘市场上的待遇并不相同",
+      "source": {
+        "url": "https://www.zhihu.com/question/648464530/answer/3469245778?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "为什么说双证非全日制在职研究生很坑?",
+        "author": "guo-an-77-15",
+        "corpusId": "-2675431143995787070"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职研究生通常指同等学力申硕，大专毕业两年就可以申请，不用考试，基本符合条件交钱就能上。"
+        },
+        {
+          "text": "一个东西的价值跟获得它的难程度成正比。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "同等学力申硕申请制入学，无需参加全国统考",
+          "status": "valid"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "非全日制",
+      "sourceTextLength": 820
+    },
+    {
+      "id": "study-17",
+      "claim": "在职研究生证书国家认可、与统招具有同等法律效力，适合升职加薪、评职称与跨专业发展",
+      "source": {
+        "url": "https://www.zhihu.com/question/538542397/answer/45613978747?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "在职研究生大公司认可不?",
+        "author": "xi-an-shuo-bo-jiao-yu",
+        "corpusId": "-7666144053625438749"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "在职研究生含金量和认可度较高，证书被国家承认，与统招研究生证书具有相同法律效力。"
+        },
+        {
+          "text": "无需统考申请制入学，不用和成千上万的应往届生共同参加统考。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [
+        "文章由招生/教育机构账号发布，未披露作者身份与利益关系",
+        "\"同等法律效力\"未区分学位证与学历证，与本语料中其他来源的说明存在冲突"
+      ],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "在职研究生证书与统招研究生证书具有相同法律效力",
+          "status": "stale"
+        }
+      ],
+      "coverage": "summary_only",
+      "sampleKind": "marketing",
+      "topic": "营销内容",
+      "sourceTextLength": 855
+    }
+  ]
+},
+  housing: {
+  "meta": {
+    "packId": "housing",
+    "packName": "工作城市买房",
+    "question": "要不要在工作的城市买房",
+    "generatedAt": "2026-12-04T20:04:37.605Z",
+    "corpusCount": 30,
+    "cardCount": 14,
+    "note": "所有卡片由真实知乎内容抽取而来，均附原文链接；抽取结果经人工逐条校对。",
+    "sampleKinds": {
+      "success": 1,
+      "failure": 4,
+      "mechanism": 8,
+      "marketing": 1
+    }
+  },
+  "cards": [
+    {
+      "id": "housing-01",
+      "claim": "真正压垮人的往往不是月供太高，而是首付给太多把现金花光了；要算的是现金安全，不只是资产安全",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2104232804003463414?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "你多给的首付,替银行挡了灾,给自己埋了祸",
+        "author": "hong-shan-min-8",
+        "corpusId": "-1662824988469652669"
+      },
+      "authorSelfStated": "作者自述：在广深从事买房与贷款咨询",
+      "evidence": [
+        {
+          "text": "他这次唯一的失误，是首付给太高。掏出去快八十万，把手上的现金花光了。现金一少，贷款是少了，月供是轻了，但你留在手上的钱也没了。"
+        },
+        {
+          "text": "月供是慢慢流出去的血，现金是一次性失掉的血。流得慢，你还有时间反应；一下子失掉，你连反应的机会都没有。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "cash_left_after_down",
+          "op": "in",
+          "value": [
+            "over_12m",
+            "6_12m"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "提高贷款比例会增加总利息支出"
+      ],
+      "tradeoffAxis": "cashflow",
+      "counterexample": {
+        "text": "作者自己的案例里，当事人月入六七万、手上三套房，照样在还了第一个月月供后就慌到想断供——高收入并不豁免现金风险。",
+        "corpusIndex": 11
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "现金账",
+      "sourceTextLength": 1024
+    },
+    {
+      "id": "housing-02",
+      "claim": "\"月供还得起就行\"是个危险的标准：首付门槛降低的代价藏在月供里，买得起的人变多了但压力在增加",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2084948650359255491?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "广州房价跌了,我反而更怕买房人说:“月供还得起就行”",
+        "author": "he-sai-na",
+        "corpusId": "-8245404644206276991"
+      },
+      "authorSelfStated": "作者自述：帮 400 多位粉丝在广州处理买房贷款问题",
+      "evidence": [
+        {
+          "text": "过去买一套300万的房子，首付90万，加上税费杂费，基本要100万现金打底。现在首付的门槛低了，50万现金就能买得到。但代价藏在月供里。多贷100万，月供从过去的6500，悄悄涨到现在的一万出头。"
+        },
+        {
+          "text": "月供一万出头，只要家庭收入高于这个数一倍，以银行的标准来看，客观上就是安全的。可对于买到房子的小伙伴来讲，买房之后的日子过得踏不踏实，就是另外一回事了。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "monthly_payment_ratio",
+          "op": "in",
+          "value": [
+            "under_30",
+            "30_50"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "job_stability",
+          "op": "neq",
+          "value": "volatile",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "二三十年的固定支出",
+        "为省月供可能买到过远的房子",
+        "担心失业而错失跳槽机会"
+      ],
+      "tradeoffAxis": "cashflow",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "银行按\"月收入覆盖月供两倍\"认定安全，该标准不考虑家庭主观承压能力",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "月供账",
+      "sourceTextLength": 1038
+    },
+    {
+      "id": "housing-03",
+      "claim": "租买之争的真正差别在时间维度：买方起点高、租方斜率大，两条净资产曲线会在某一年交叉，找到那个临界点才有意义",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2095968386387810105?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "租买临界",
+        "author": "yuyu-xu-47",
+        "corpusId": "3076701169044955483"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "买房是先掏一大笔首付，慢慢把贷款还成本金，房价按年涨；租房是把首付拿去理财，每月省下的差额也投进去。两条净资产曲线：一条起点高，一条斜率大。"
+        },
+        {
+          "text": "默认这套：300 万的房子、35% 首付、3.1% 利率、30 年、月租 6000、房价年涨 2%、理财 3%。两条线在第 23.3 年交叉。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "city_settled",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "2% 的卖出成本",
+        "需要长期持有才能跨过交叉点"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": {
+        "text": "按该模型的默认参数，交叉点在第 23.3 年——如果持有年限短于这个数，租房一侧的净资产反而更高。",
+        "corpusIndex": 21
+      },
+      "factualClaims": [
+        {
+          "text": "交叉点高度依赖房价涨幅与理财收益率假设，参数一变结论可能反转",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "租买临界",
+      "sourceTextLength": 306
+    },
+    {
+      "id": "housing-04",
+      "claim": "租售比有用但没有万能分界线：\"超过多少万就该租\"不成立；同样价格不同租金，比较结果可能完全相反",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2094919765622003437?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "200万的房子,2500元就能租:算完这笔账,我更倾向先租房",
+        "author": "qwertyzd",
+        "corpusId": "-8288063253048084546"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "\"超过100万元就应该租\"并不成立。同样是200万元，月租2500元，毛租金回报率为1.5%；月租5000元，就是3%。买入价一样，比较结果却可能差很多。"
+        },
+        {
+          "text": "如果城市还没选定，工作可能变动，买完房手里的现金就所剩无几，而同等条件租金又明显低于购房资金成本，我会倾向先租。"
+        },
+        {
+          "text": "还有一个容易忽略的地方：租售比上升，可能是房价下降快于租金下降，并不一定代表房东收到的租金更多。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "rent_to_price_ratio",
+          "op": "neq",
+          "value": "unknown",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "租房面临搬家、涨租、房东提前收房",
+        "无法随心装修",
+        "子女入学规则可能不同"
+      ],
+      "tradeoffAxis": "flexibility",
+      "counterexample": {
+        "text": "作者也给出了相反条件：如果确定长期住、重视装修自由和居住稳定、首付月供不影响正常生活，为这些价值买单同样说得通。",
+        "corpusIndex": 24
+      },
+      "factualClaims": [
+        {
+          "text": "截至 2026 年 4 月，50 城租金房价比均值为 2.27%（中指研究院）",
+          "status": "valid",
+          "link": "https://www.zhihu.com/"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "租售比",
+      "sourceTextLength": 959
+    },
+    {
+      "id": "housing-05",
+      "claim": "用回本年限做粗判：20 年内回本值得买，25 年勉强考虑，30 年以上除非刚需不必考虑",
+      "source": {
+        "url": "https://www.zhihu.com/question/2047585900960522444/answer/2057519131809916345?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "同地段租房每月 1500 元,租 70 年约 126 万,普通人还要不要买 100 多万的房?",
+        "author": "zhang-chen-ling",
+        "corpusId": "708724347996372424"
+      },
+      "authorSelfStated": "作者自述：回老家看过带装修总价 36 万、月租 1500–1800 的二手回迁房",
+      "evidence": [
+        {
+          "text": "靠租金25年才能回本的，勉强可以考虑一下。靠租金30年以上才回本的，除非非买不可的刚需，否则不用考虑。"
+        },
+        {
+          "text": "100多万是很大一笔钱，普通人买要贷款。把资金使用成本算上，120w的房子到手可能在150w以上。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "rent_to_price_ratio",
+          "op": "in",
+          "value": [
+            "over_3",
+            "2_3"
+          ],
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "贷款资金使用成本会抬高实际总价"
+      ],
+      "tradeoffAxis": "cashflow",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "回本年限",
+      "sourceTextLength": 320
+    },
+    {
+      "id": "housing-06",
+      "claim": "在收入不稳、存款微薄的情况下靠借钱凑首付买房，最终可能断供被法拍；焦虑驱动的买入会放大所有风险",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2103252630193567201?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "被房贷压垮后我清醒了",
+        "author": "69-53-2-72-23",
+        "corpusId": "-8809027883340711571"
+      },
+      "authorSelfStated": "作者自述：冲动买房后断供，房产进入法拍流程",
+      "evidence": [
+        {
+          "text": "我忽略了自己普通的收入、不稳定的工作、微薄的存款，一心只想拥有一套属于自己的房子。我掏空了自己所有积蓄，又四处借钱、透支信用，凑够了首付。"
+        },
+        {
+          "text": "行业下行、收入缩水，原本勉强够支撑的工资，瞬间捉襟见肘。我开始拆东墙补西墙，借钱还贷、透支额度。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "job_stability",
+          "op": "eq",
+          "value": "stable",
+          "necessity": "hard"
+        },
+        {
+          "field": "cash_left_after_down",
+          "op": "neq",
+          "value": "almost_none",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "断供后房产被法拍",
+        "长期不敢社交、不敢生病、不敢换工作"
+      ],
+      "tradeoffAxis": "cashflow",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 845
+    },
+    {
+      "id": "housing-07",
+      "claim": "售楼处的紧迫感制造会让人在未算清账的情况下交定金；定金极难退回，冷静后的后悔代价很高",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2097386968732717482?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "真心劝所有准备买房的人,千万别头脑发热交定金!!",
+        "author": "uvndzav",
+        "corpusId": "509960688144944397"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "这个楼层就剩最后一套了、今天优惠最大、明天就要涨价了、再不订就被别人抢走了。普通人待在那种环境里，真的很容易被带着走。"
+        },
+        {
+          "text": "回到家安静下来，躺在床上根本睡不着。就开始忍不住算账，算首付多少钱、月供每个月要还多少、还二三十年是啥概念。越算越慌。"
+        },
+        {
+          "text": "签了字就是你个人违约，定金一律不退，公司规定，谁来都没用。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [],
+      "costs": [
+        "几万元定金可能无法退回",
+        "反复交涉的时间与心理成本"
+      ],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "认购书签署后定金是否可退，取决于合同条款与当地司法实践，并非一律不退",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1042
+    },
+    {
+      "id": "housing-08",
+      "claim": "买自己住得起、用得上的房子：全款买一套偏一点的房，换来的是不用还贷的松弛感",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2103422589465008045?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "买房,一定要买自己住得起、用得上的房子",
+        "author": "wo-yao-gei",
+        "corpusId": "7144516242713266002"
+      },
+      "authorSelfStated": "作者自述：2018 年在广州城中村租房，2021 年攒下近二十万后购房",
+      "evidence": [
+        {
+          "text": "此刻，我拥有一套自己住得起、用得上的房子，我感到很幸福。虽然只是96平三房，虽然偏了点，但每个月不用还贷的日子，我体会到了一个家真正的松弛感。"
+        },
+        {
+          "text": "这一次，我比三年前清醒许多：绝不碰首付贷，月供不能有太大压力，排除肇庆、清远这类远郊楼盘，房子买来要能尽快入住。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "monthly_payment_ratio",
+          "op": "eq",
+          "value": "under_30",
+          "necessity": "hard"
+        },
+        {
+          "field": "housing_need",
+          "op": "in",
+          "value": [
+            "settle",
+            "school"
+          ],
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "位置偏，通勤时间长"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": {
+        "text": "作者自己回顾 2018 年看过的远郊盘：当年若头脑一热靠首付贷买入，如今二手单价从八千多跌到三千多，\"肠子都要悔青\"。",
+        "corpusIndex": 12
+      },
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "success",
+      "topic": "成功案例",
+      "sourceTextLength": 1028
+    },
+    {
+      "id": "housing-09",
+      "claim": "购房后的后悔可能严重影响心理状态，这部分代价在决策时几乎不会被计入",
+      "source": {
+        "url": "https://www.zhihu.com/question/320329959/answer/41728779444?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "本人对购房的决定感到后悔,长期感到抑郁,几乎无心上班,自我逐渐封闭,我该怎么办?",
+        "author": "ren-yun-67-3",
+        "corpusId": "-6035282029930800349"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "本人对购房的决定感到后悔，长期感到抑郁，几乎无心上班，自我逐渐封闭。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [
+        "原文未说明具体的首付比例、月供占比与收入情况，无法核对其适用前提"
+      ],
+      "costs": [
+        "长期心理压力"
+      ],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 450
+    },
+    {
+      "id": "housing-10",
+      "claim": "工作不稳定时，在打工地还是县城买房取决于你是否确定留下，而不是哪边房价便宜",
+      "source": {
+        "url": "https://www.zhihu.com/question/2094306924242248549/answer/2094908783667499370?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "工作不稳定,在县城买房好,还是打工地买房好?",
+        "author": "li-tian-hui-11",
+        "corpusId": "8995721189782143516"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "工作不稳定,在县城买房好,还是打工地买房好?"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "city_settled",
+          "op": "neq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "job_stability",
+          "op": "neq",
+          "value": "volatile",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "flexibility",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "summary_only",
+      "sampleKind": "mechanism",
+      "topic": "城市选择",
+      "sourceTextLength": 346
+    },
+    {
+      "id": "housing-11",
+      "claim": "对买房的执着里混入了大量非居住因素（落户、学位、婚恋、安全感），把这些拆开才知道房子解决的是哪一个",
+      "source": {
+        "url": "https://www.zhihu.com/question/1977726435545346620/answer/2103570652749902788?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "为什么中国人都执着于买房而不是租房?",
+        "author": "shui-mo-se-95",
+        "corpusId": "3260824103250489394"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "为什么中国人都执着于买房而不是租房?"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "housing_need",
+          "op": "neq",
+          "value": "pressure",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "动机拆解",
+      "sourceTextLength": 1019
+    },
+    {
+      "id": "housing-12",
+      "claim": "月供扛不住时存在与银行协商的空间，但这属于事后补救，不能当成买入时的安全垫",
+      "source": {
+        "url": "https://www.zhihu.com/question/1994713212017407214/answer/2100593375481222783?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "房贷扛不住了咋办?能和银行商量让步吗?",
+        "author": "xnbgmgem",
+        "corpusId": "5812440808625519308"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "房贷扛不住了咋办?能和银行商量让步吗?"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [
+        "原文未说明协商成功的条件、比例与适用银行，无法作为可依赖的前提"
+      ],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "房贷展期或调整还款方案的可行性因银行与政策而异",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "事后补救",
+      "sourceTextLength": 806
+    },
+    {
+      "id": "housing-13",
+      "claim": "救市政策（万亿收储、房贷贴息）将改变租售比这一资产定价锚，支撑房价企稳",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2111975298279412950?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "救市小作文,可信度几成?",
+        "author": "",
+        "corpusId": "-566360776254160556"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "4000亿房贷贴息：低可信度（20%-40%）。贴息这个事，炒作一段时间了。"
+        },
+        {
+          "text": "瑞银判断房地产2027年止跌回稳就是因为租售比与贷款利率达到平衡。"
+        }
+      ],
+      "preconditions": [],
+      "unmappedPreconditions": [
+        "政策预测类内容，作者自评可信度仅 20%–40%，不构成可核对的适用前提",
+        "引用的机构判断（瑞银 2027 年止跌回稳）未给出原始报告链接，无法溯源"
+      ],
+      "costs": [],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "2026 年将出现万亿级房产收储资金",
+          "status": "stale"
+        },
+        {
+          "text": "瑞银预测房地产 2027 年止跌回稳",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "marketing",
+      "topic": "政策预测",
+      "sourceTextLength": 1044
+    },
+    {
+      "id": "housing-14",
+      "claim": "高首付在房价下行期可能直接蒸发：700 万的房跌到 400 万，300 万首付等于换成了持续承压的资产",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2036746181951411152?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "经济下行,第一次感受到房贷的恐怖,你看完也会有同感吗?",
+        "author": "ban-ruo-51-74",
+        "corpusId": "2271531353350523200"
+      },
+      "authorSelfStated": "转述案例：朋友 2022 年购入市中心 700 万房产",
+      "evidence": [
+        {
+          "text": "朋友是在22年的时候，硬着头皮上了一套市中心700万+的房子。当时首付300万+，贷款400万。结果这两年下来，房子已经跌到400万左右。"
+        },
+        {
+          "text": "真正可怕的地方，不在于它是不是\"发票上看起来合理\"，而在于它会悄无声息地吃掉你每个月的现金流。"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "monthly_payment_ratio",
+          "op": "in",
+          "value": [
+            "under_30",
+            "30_50"
+          ],
+          "necessity": "hard"
+        },
+        {
+          "field": "housing_need",
+          "op": "neq",
+          "value": "invest",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "首付可能随房价下行而大幅缩水",
+        "月供持续占用现金流"
+      ],
+      "tradeoffAxis": "cashflow",
+      "counterexample": null,
+      "factualClaims": [
+        {
+          "text": "该案例中房产两年内从 700 万跌至约 400 万，属个案不代表普遍幅度",
+          "status": "unverified"
+        }
+      ],
+      "coverage": "full_text",
+      "sampleKind": "failure",
+      "topic": "失败案例",
+      "sourceTextLength": 1034
+    }
+  ]
+}
+};
+
+// 现场生成的领域包（构建时固化，运行时零请求）
+const INLINE_GENERATED = {"bigtech":{"meta":{"packId":"bigtech","question":"要不要去大厂工作","source":"deterministic","generatedAt":"2026-12-04T12:16:06.065Z","cardCount":8,"fieldCount":9,"timing":{"retrieveMs":695,"extractMs":4,"clusterMs":2,"mapMs":0,"totalMs":703},"note":"前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"},"pack":{"id":"bigtech","name":"要不要去大厂工作","question":"要不要去大厂工作","source":"deterministic","generatedAt":"2026-12-04T12:16:06.065Z","mockPage":{"questionTitle":"要不要去大厂工作？","questionMeta":"8 条材料 · 自动生成","questionBody":"这是针对「要不要去大厂工作」现场检索并生成的检查器。前提由规则抽取，共 9 个判定条件。"},"fields":[{"key":"external_trend","kind":"context","label":"外部环境走向","question":"这个方向未来几年的环境，你怎么判断？","options":[{"value":"good","label":"在变好"},{"value":"bad","label":"在变差"},{"value":"unknown","label":"看不准"}],"support":5},{"key":"value_stability","kind":"value","label":"对稳定的看重程度","question":"稳定和可能性，你更想要哪个？","options":[{"value":"stability","label":"稳定更重要"},{"value":"upside","label":"要有向上空间"},{"value":"balanced","label":"都想要一些"}],"support":3},{"key":"eligibility","kind":"fact","label":"是否符合硬性资格","question":"年龄、学历、专业这些硬条件，你符合吗？","options":[{"value":"yes","label":"都符合"},{"value":"partial","label":"有一项不太符合"},{"value":"unverified","label":"还没查过"}],"support":3},{"key":"time_cost","kind":"resource","label":"愿意投入的时间","question":"你愿意为这件事投入多长时间？","options":[{"value":"long","label":"两三年也可以"},{"value":"short","label":"最多一年"},{"value":"none","label":"不想长期投入"}],"support":2},{"key":"failure_tolerance","kind":"resource","label":"能否接受失败","question":"如果没成，你能接受这个结果吗？","options":[{"value":"yes","label":"能，想清楚了"},{"value":"no","label":"不能，代价太大"}],"support":2},{"key":"value_autonomy","kind":"value","label":"对自主度的需求","question":"你能接受按部就班、听安排的工作方式吗？","options":[{"value":"fine","label":"可以接受"},{"value":"hard","label":"很难接受"}],"support":1},{"key":"money_runway","kind":"resource","label":"能否承受收入中断","question":"如果一段时间没有收入，你能撑住吗？","options":[{"value":"yes","label":"能，有积蓄或支持"},{"value":"partial","label":"能撑一阵，但紧张"},{"value":"no","label":"不能，需要持续收入"}],"support":1},{"key":"current_track","kind":"fact","label":"现状是否还有出路","question":"保持现状，情况会变好吗？","options":[{"value":"yes","label":"会，还有空间"},{"value":"no","label":"不会，基本到顶"},{"value":"unknown","label":"说不清"}],"support":1},{"key":"competition","kind":"context","label":"竞争激烈程度","question":"你了解这件事现在有多难吗？","options":[{"value":"high","label":"非常激烈"},{"value":"medium","label":"一般"},{"value":"unknown","label":"不清楚"}],"support":1}],"coreFields":["external_trend","value_stability","eligibility"],"switches":[{"label":"如果「是否符合硬性资格」变成「有一项不太符合」","patch":{"eligibility":"partial"}},{"label":"如果「愿意投入的时间」变成「最多一年」","patch":{"time_cost":"short"}},{"label":"如果「能否接受失败」变成「不能，代价太大」","patch":{"failure_tolerance":"no"}}],"nextTasks":[{"matchField":"eligibility","title":"去核实「是否符合硬性资格」的真实情况","body":"这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。","steps":["找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准","把查到的结果和你现在的假设对一下，看差多少","如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"]},{"matchField":null,"title":"把最影响判断的那个条件先查清楚","body":"与其继续翻\"要不要去大厂工作\"的各种说法，不如去确认一件能改变结论的事。","steps":["从上面标为\"尚待核实\"的条件里挑一个最关键的","找可核查的一手资料或当事人确认它","回来重新走一遍，看哪些建议的状态变了"]}],"caveat":"这个检查器是针对「要不要去大厂工作」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"},"cards":[{"id":"bigtech-01","claim":"稳定象征的自由受限，如果你选择了央国企，你需要在初出社会的时候就选定自己未来会度过一生的地方，进入央国企之后再跳槽会比较","source":{"url":"https://zhuanlan.zhihu.com/p/2105349180222857376?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"央国企还是大厂,我是怎么考虑的?","author":"pbknf","corpusId":"2907411744747829881"},"authorSelfStated":"作者自述：我是一个更看重钱的时间性的人，很多同学在计算薪酬的时候，","evidence":[{"text":"我是一个更看重钱的时间性的人，很多同学在计算薪酬的时候，喜欢直接拿薪酬 * 职业寿命的长度来计算预期收益，但世界是非线性的，用线性的逻辑去拟合非线性的世界，注定是靠不住的。因此我在钱这方面，选择了大厂。此外，选择大厂，也给了我另外一种可能性，那就是我可以通过快速积攒原始资本，以及享受时间复利的方式，早早进入一种不需要为生活而贩卖时间的状态。\n这不代表我不会工作或者就此退休，而是我可以自由选择自己喜欢的工作状态和内容，并且完全有可能是在我"}],"preconditions":[{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"value_autonomy","op":"eq","value":"fine","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":1053},{"id":"bigtech-02","claim":"真正值得从大厂兑换的，是三种不太容易消散的资产","source":{"url":"https://www.zhihu.com/question/827750075/answer/2072119408743522923?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"很多程序员都清楚,大厂干不长久为什么还要去呢?","author":"10-27-52-1-65","corpusId":"7125620774931574679"},"authorSelfStated":null,"evidence":[{"text":"这个问题下面的高赞，基本都在算账。攒钱速度是月薪五千的十倍、双飞轮策略、三年攒一百三十五万、第一个一百万是小镇做题家的底牌，账都算得很细，而且有些账算得确实漂亮。但这些算账默认了一个前提：大厂这十年能平稳走完。可事实是，大厂干不长久不是偶然，是这个行业的商业模式决定的。想清楚这一点，去不去大厂的问题就变成了另一个问题：你打算从这十年里兑换什么。\n这问题底下还有个有意思的现象，越是刚工作的人越觉得去大厂是为了钱，越是干了十几年的人越不这么"}],"preconditions":[{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"money_runway","op":"eq","value":"yes","necessity":"hard"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"}],"unmappedPreconditions":[],"costs":["大厂的问题和不去的代价是两码事，很多人因为怕前者，把","这不是哪家公司心狠，是行业整体的成本结构在变"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":1051},{"id":"bigtech-03","claim":"四、但大厂仍然值得去","source":{"url":"https://zhuanlan.zhihu.com/p/2038034186913723207?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"应届生去大厂还是小厂?先把大厂的账算清楚","author":"yue-ye-22","corpusId":"-5573569605870757212"},"authorSelfStated":"作者自述：我在劝退大厂","evidence":[{"text":"在大厂眼里，你是一张\"校招批次2026\"的扑克牌。\n翻到你是红心A，留下。\n翻到你是梅花3，扔掉。\n\n\n三、更要命的事：AI已经在吃人了\n\n这话不夸张。\n\n\n2026年Q1全球科技行业裁员45000人，其中9200人裁员原因直接标注为\"AI替代\"。\n不是\"业务调整\"，不是\"组织优化\"，是\"AI替代\"。\n\n\n阿里巴巴一年内员工从19.4万降到12.8万，砍了34%。\n不是没钱——阿里2025年净利润涨了。\n是不需要那么多人了。\nCEO吴泳"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"}],"unmappedPreconditions":[],"costs":["CEO吴泳铭的原话是\"Token的流动性比人的成本更","翻译成大白话：AI调用一次的成本是人的十分之一甚至更"],"tradeoffAxis":null,"counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":1042},{"id":"bigtech-04","claim":"有人提出了一个\"72小时测试\"：如果明天离开这个工牌、这个系统、这些现成的资源，你能不能在72小时内向市场证明自己的价值","source":{"url":"https://zhuanlan.zhihu.com/p/2065031896308962130?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"大厂员工从来不是中产,只是高薪耗材!","author":"song-shan-jiao-xia-zou-zou","corpusId":"-5264876205251097349"},"authorSelfStated":null,"evidence":[{"text":"这不叫卸磨杀驴，这叫把驴杀了做成阿胶，还要把驴叫声录下来当闹钟。\n\n\n五、大厂背书失效：从免死金牌到负分\n\n曾几何时，大厂工牌是就业市场的\"免死金牌\"。\nP7、P8的光环意味着能力认证、行业资源、高薪预期。\n\n\n2026年，这张牌过期了。\n\n\n调研数据显示，中小企业对大厂离职员工的录用意愿，较去年下降了14%。\n一位前大厂P8在社交媒体上分享：在大厂干了8年，从P4一路升到P8，带过几十人团队，经手项目流水过亿。\n原以为市场会抢着要，结"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":1034},{"id":"bigtech-05","claim":"所以我的建议很简单：如果你现在有机会进互联网大厂，而且不是一个太边缘、太螺丝钉、完全没有成长性的岗位，那就进去","source":{"url":"https://www.zhihu.com/question/1978781831131338077/answer/2044906039473067202?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"现在入职互联网大厂,真的还值得吗?","author":"davidZ1994","corpusId":"-3781985877747322063"},"authorSelfStated":null,"evidence":[{"text":"大厂至少还有一个好处：它把很多问题放大给你看。你会看到组织怎么运转，资源怎么分配，部门之间怎么博弈，产品怎么迭代，商业化怎么落地，市场怎么被教育，客户怎么被说服，一个看似简单的功能背后到底有多少利益和逻辑在推。这些东西，哪怕你以后不留在互联网，也会成为你的底层训练。\n因为今天已经没有哪个行业可以真正脱离互联网了。消费品要做电商和内容，教育要做线上化和私域，金融要做数字化，旅游要做平台分发，制造业要做数据化和出海，奢侈品也要做社媒、CRM"}],"preconditions":[{"field":"external_trend","op":"eq","value":"good","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"growth","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":1032},{"id":"bigtech-06","claim":"小厂的全能打杂经历，如果公司没名气，HR有可能会认定你什么都碰，但没有深耕，没有拿得出手的成果，是“样样通、样样都不精通","source":{"url":"https://www.zhihu.com/question/2104662232210714858/answer/2105223592715739977?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"为什么年轻人都挤破头皮去大厂当螺丝钉,而不是去中小企业全面锻炼自己的能力?","author":"angela-28-96-8","corpusId":"8525075575365866551"},"authorSelfStated":null,"evidence":[{"text":"因为大厂是“有缺点的保底选项”，绝大多数小厂是“赌运气的盲盒”。\n成年人的世界，没有两全其美，只有权衡利弊。\n大厂的坑是标准化的坑，分工割裂、内卷、流程繁琐、晋升卡人、螺丝钉化、跨部门拉扯，这些缺点你入职前大概就能预判。\n忍受了这些缺点，得到的又是什么呢？\n1. 标准化的工作范式和对成熟体系了解\n大厂不是让你单纯重复搬砖，哪怕你只负责一小块，你也能看到规范的需求评审、版本流程、数据复盘、跨部门协作、风险管控、文档规范、应急预案。\n小厂很"}],"preconditions":[{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"current_track","op":"eq","value":"no","necessity":"hard"},{"field":"competition","op":"eq","value":"medium","necessity":"soft"}],"unmappedPreconditions":[],"costs":["3. 下限保护，风险更低"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":780},{"id":"bigtech-07","claim":"你心里很清楚：大厂未必能干一辈子，35岁也许有风险，但它给你的，是普通公司给不了的现金流和成长机会","source":{"url":"https://zhuanlan.zhihu.com/p/2111628068586641004?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"大家都清楚“大厂干不长久”,可为什么都还要抢着去呢?","author":"","corpusId":"-9015460225912628215"},"authorSelfStated":null,"evidence":[{"text":"你心里很清楚：大厂未必能干一辈子，35岁也许有风险，但它给你的，是普通公司给不了的现金流和成长机会。很多人一提大厂就开始恐吓：“35岁必被裁”“不稳定”“不如体制内”。这些话有没有道理？有，但问题是，它只讲了风险，没算收益。简单算个账，假设你25岁硕士毕业进一线互联网大厂，不是天才，也不是混子，正常升级，但不一路起飞，到35岁被辞退，大概能赚多少钱？\n\n很多人在网上议论纷纷，觉得这不算很多钱，但我要告诉你，从现实出发的话：大多数月薪1万"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"},{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"}],"unmappedPreconditions":[],"costs":["有，但问题是，它只讲了风险，没算收益"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":701},{"id":"bigtech-08","claim":"不是短见，这可能是一种更适合当前市场的一种打法","source":{"url":"https://www.zhihu.com/question/2104662232210714858/answer/2105678087203598872?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"为什么年轻人都挤破头皮去大厂当螺丝钉,而不是去中小企业全面锻炼自己的能力?","author":"37-14-64-12","corpusId":"9005106004911718"},"authorSelfStated":null,"evidence":[{"text":"不是短见，这可能是一种更适合当前市场的一种打法。大厂做螺丝钉，简历上可以得到一个“可迁移的标签”；中小企业做事，简历上写的最多的是不可迁移的经验。两者相较，年轻人更倾向于前者。\n毕竟，咱这一生都在为履历做贡献。\n去大厂当螺丝钉，我们可以只做某一块的工作，只要你不想升职，大多数时候做个执行的触手就好。\n而去中小企业，有可能你一人要兼多职，你还会变成最强大脑，除了要为别人擦屁股，还得天天陪着瞎指挥的领导胡闹。\n在同样要背业绩、背生活压力的情"}],"preconditions":[{"field":"external_trend","op":"eq","value":"good","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":611}]},"civil":{"meta":{"packId":"civil","question":"要不要考公务员","source":"deterministic","generatedAt":"2026-12-04T12:16:05.260Z","cardCount":8,"fieldCount":10,"timing":{"retrieveMs":724,"extractMs":10,"clusterMs":1,"mapMs":0,"totalMs":741},"note":"前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"},"pack":{"id":"civil","name":"要不要考公务员","question":"要不要考公务员","source":"deterministic","generatedAt":"2026-12-04T12:16:05.260Z","mockPage":{"questionTitle":"要不要考公务员？","questionMeta":"8 条材料 · 自动生成","questionBody":"这是针对「要不要考公务员」现场检索并生成的检查器。前提由规则抽取，共 10 个判定条件。"},"fields":[{"key":"failure_tolerance","kind":"resource","label":"能否接受失败","question":"如果没成，你能接受这个结果吗？","options":[{"value":"yes","label":"能，想清楚了"},{"value":"no","label":"不能，代价太大"}],"support":5},{"key":"value_stability","kind":"value","label":"对稳定的看重程度","question":"稳定和可能性，你更想要哪个？","options":[{"value":"stability","label":"稳定更重要"},{"value":"upside","label":"要有向上空间"},{"value":"balanced","label":"都想要一些"}],"support":5},{"key":"family_pressure","kind":"context","label":"家人的意见","question":"家人对这个选择是什么态度？","options":[{"value":"support","label":"支持"},{"value":"oppose","label":"反对"},{"value":"neutral","label":"不干预"}],"support":4},{"key":"eligibility","kind":"fact","label":"是否符合硬性资格","question":"年龄、学历、专业这些硬条件，你符合吗？","options":[{"value":"yes","label":"都符合"},{"value":"partial","label":"有一项不太符合"},{"value":"unverified","label":"还没查过"}],"support":3},{"key":"external_trend","kind":"context","label":"外部环境走向","question":"这个方向未来几年的环境，你怎么判断？","options":[{"value":"good","label":"在变好"},{"value":"bad","label":"在变差"},{"value":"unknown","label":"看不准"}],"support":3},{"key":"value_autonomy","kind":"value","label":"对自主度的需求","question":"你能接受按部就班、听安排的工作方式吗？","options":[{"value":"fine","label":"可以接受"},{"value":"hard","label":"很难接受"}],"support":3},{"key":"time_cost","kind":"resource","label":"愿意投入的时间","question":"你愿意为这件事投入多长时间？","options":[{"value":"long","label":"两三年也可以"},{"value":"short","label":"最多一年"},{"value":"none","label":"不想长期投入"}],"support":3},{"key":"income_expectation","kind":"value","label":"收入预期","question":"你对收入的期待是什么？","options":[{"value":"enough","label":"够生活就行"},{"value":"high","label":"希望明显提升"}],"support":2},{"key":"competition","kind":"context","label":"竞争激烈程度","question":"你了解这件事现在有多难吗？","options":[{"value":"high","label":"非常激烈"},{"value":"medium","label":"一般"},{"value":"unknown","label":"不清楚"}],"support":1},{"key":"money_runway","kind":"resource","label":"能否承受收入中断","question":"如果一段时间没有收入，你能撑住吗？","options":[{"value":"yes","label":"能，有积蓄或支持"},{"value":"partial","label":"能撑一阵，但紧张"},{"value":"no","label":"不能，需要持续收入"}],"support":1}],"coreFields":["failure_tolerance","value_stability","family_pressure"],"switches":[{"label":"如果「能否接受失败」变成「不能，代价太大」","patch":{"failure_tolerance":"no"}},{"label":"如果「是否符合硬性资格」变成「有一项不太符合」","patch":{"eligibility":"partial"}},{"label":"如果「愿意投入的时间」变成「最多一年」","patch":{"time_cost":"short"}}],"nextTasks":[{"matchField":"eligibility","title":"去核实「是否符合硬性资格」的真实情况","body":"这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。","steps":["找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准","把查到的结果和你现在的假设对一下，看差多少","如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"]},{"matchField":null,"title":"把最影响判断的那个条件先查清楚","body":"与其继续翻\"要不要考公务员\"的各种说法，不如去确认一件能改变结论的事。","steps":["从上面标为\"尚待核实\"的条件里挑一个最关键的","找可核查的一手资料或当事人确认它","回来重新走一遍，看哪些建议的状态变了"]}],"caveat":"这个检查器是针对「要不要考公务员」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"},"cards":[{"id":"civil-01","claim":"还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对体制内工作缺乏合理的认知","source":{"url":"https://www.zhihu.com/question/597367348/answer/3029186911?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"考公有什么鲜为人知但很重要的真相?","author":"caijusanren","corpusId":"-8299244277358108012"},"authorSelfStated":null,"evidence":[{"text":"很多考生其实搞不清楚自己为什么要考公务员，考公务员的目的是什么。总之，脑子里就是一个念头：我要考公，我要上岸，完全不考虑考上之后的工作和生活是不是自己想要的，就是单纯的为了上岸而上岸。\n还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对体制内工作缺乏合理的认知。\n尤其近几年经济下行，市场萧条，公考有些热过头了，很多考生在就业压力之下，夹杂着焦虑、狂热的情绪，脑子一热，稀里糊涂就上了岸，结果上"}],"preconditions":[{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1094},{"id":"civil-02","claim":"如果你想要的是赚大钱、快速实现财富自由，是在职场上步步高升、叱咤风云，那公务员这份工作，绝对不适合你","source":{"url":"https://www.zhihu.com/question/1936487178315236072/answer/2015768399024768397?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"30岁放弃1.2万月薪去考公务员,值得吗?","author":"wu-xiao-rong-25-85","corpusId":"8734626270474280080"},"authorSelfStated":"作者自述：我在乡镇干了十几年，熬过无数个迎检的通宵，冒过暴雨去防汛","evidence":[{"text":"他们的问题，从来不是选错了工作，而是从一开始就没搞清楚，自己想要的到底是什么。\n如果你想要的是赚大钱、快速实现财富自由，是在职场上步步高升、叱咤风云，那公务员这份工作，绝对不适合你。体制内的绝大多数人，一辈子都是个普通科员，尤其是乡镇基层，能熬到副科级，就已经超过了 90% 的人。它不会让你大富大贵，不会让你实现阶层跨越，只能给你一份安稳、一份体面。\n但如果你想要的，是一份不用担心中年失业的安稳，是不用看老板脸色、不用被随意压榨的工作环"}],"preconditions":[{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"},{"field":"value_autonomy","op":"eq","value":"fine","necessity":"soft"}],"unmappedPreconditions":[],"costs":["这 3 种情况，我劝你千万别放弃 1.2 万月薪考公","3. 你为了上岸而上岸，闭着眼睛瞎报岗位，根本不了解"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1073},{"id":"civil-03","claim":"考公只要成功，别违法违纪，基本就是一劳永逸，无非混的好些或是基层工作人员","source":{"url":"https://www.zhihu.com/question/2096662794431116806/answer/2107038107963082229?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"父母一直劝我考公务员,但我对体制内不了解,到底要不要考?","author":"wang-dong-bo-68","corpusId":"-3954442765845211761"},"authorSelfStated":null,"evidence":[{"text":"学习能力，真去社会上几年，你原有的应试能力必然大幅缩水，有句话叫“我这辈子最有文化的时刻就是高考”，大学毕业后也一样，大学通常是人一生当文化水平和应试能力最后一个巅峰\n年龄，这个也很重要。研究生毕业，应该也有二十六岁左右了，当然大多数岗位现在的招收上限是35岁，但有些特殊岗位对年龄限制很大，有28岁的，也有30岁的，如果你社会阅荡几年再回头考公，你的时间窗口很可能就已经关闭了\n第三个因素，是你对待风险的态度，或者说你更倾向于稳定还是更想"}],"preconditions":[{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"},{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"income_expectation","op":"eq","value":"enough","necessity":"soft"}],"unmappedPreconditions":[],"costs":["第三个因素，是你对待风险的态度，或者说你更倾向于稳定"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"marketing","topic":"自动生成","sourceTextLength":1067},{"id":"civil-04","claim":"或者对体制内的晋升难度存在错误估计，盲目迷信自己的社会关系和孩子的能力，认为只要考进来，后续的事情都好说","source":{"url":"https://www.zhihu.com/question/545596115/answer/2691610389?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"应届生公考小白,想问下考公有哪些会踩到的坑?怎么才能不踩这些坑呢?","author":"caijusanren","corpusId":"8460098970297377936"},"authorSelfStated":null,"evidence":[{"text":"还有一些孩子听从父母的建议回家考公务员，但是，很多父母囿于自身的文化层次、知识水平和视野，往往对于现在 体制内工作缺乏合理的认知，甚至对公务员有一种盲目的迷信，片面认为只要是公务员就一定比体制外好。或者对体制内的晋升难度存在错误估计，盲目迷信自己的社会关系和孩子的能力，认为只要考进来，后续的事情都好说。\n以上这些问题，部分往届生也存在，但没有应届生这么严重。\n方向错了，走得越远错得越深。\n公务员这份工作最大的好处就是稳定，最大的缺点也是"}],"preconditions":[{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"},{"field":"competition","op":"eq","value":"medium","necessity":"soft"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"},{"field":"value_autonomy","op":"eq","value":"fine","necessity":"soft"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"marketing","topic":"自动生成","sourceTextLength":1026},{"id":"civil-05","claim":"很多人会拿父辈当年的福利对比，觉得现在编制红利变少、竞争又卷，好像不值得考","source":{"url":"https://www.zhihu.com/question/1913358885923845781/answer/2108210862662211378?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"现在考公考编还有意义吗?","author":"gao-shuai-shuai","corpusId":"2726334045284353776"},"authorSelfStated":null,"evidence":[{"text":"对大多数普通人来说，考公考编依然很有意义\n很多人会拿父辈当年的福利对比，觉得现在编制红利变少、竞争又卷，好像不值得考。但要分清：父辈那批是时代超额红利，现在的编制，褪去了灰色福利、额外补贴，留下来的是标准化、可持续、普通人很难在市场上买到的底层保障。恰恰是这种 “去掉水分之后的稳定”，对绝大多数普通人，价值反而更实在。\n绝大多数普通人，没有家底托底、没有稀缺硬核技术、没有创业资源、没有随时能拿到高薪 offer 的能力，在就业市场里天然"}],"preconditions":[{"field":"income_expectation","op":"eq","value":"enough","necessity":"soft"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"money_runway","op":"eq","value":"yes","necessity":"hard"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"}],"unmappedPreconditions":[],"costs":["私企的高薪往往伴随极强的年龄压力、行业周期、裁员风险","当然基层有考核、问责、机构改革的压力，但它给了你一个"],"tradeoffAxis":"stability","counterexample":{"text":"恰恰是这种 “去掉水分之后的稳定”，对绝大多数普通人，价值反而更实在","corpusIndex":4},"factualClaims":[],"coverage":"full_text","sampleKind":"marketing","topic":"自动生成","sourceTextLength":923},{"id":"civil-06","claim":"但如果你不服管，而且没背景，没有制衡领导的砝码，那就等着穿小鞋、被打压吧","source":{"url":"https://zhuanlan.zhihu.com/p/2082008062009808763?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"年轻人,我劝你别那么执着考公考编","author":"mou-mou-39-87-42","corpusId":"-883973498276318645"},"authorSelfStated":"作者自述：我在体制内已经几年了，但还是不适应，很多次冒出想辞职的念","evidence":[{"text":"体制内跟社会不同的地方在于，它是一个相对隔绝封闭的系统，对人的要求和社会要求的不同。社会上的职业需要你产生经济价值，需要你生产销售多少东西、满足别人什么需求等等，但体制内的岗位不同，体制内的岗位不产生任何经济和市场价值，甚至有时候没有任何价值。体制内的岗位有两个作用，一是维持体制这架庞大机器运转，不，是空转，二是服务“领导”。\n体制内要求你服从。你可以什么都不会，但是态度要好。你态度好了，领导认为你服从他的权威，你变相给他提供了情绪价值"}],"preconditions":[{"field":"value_autonomy","op":"eq","value":"fine","necessity":"soft"},{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":null,"counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":899},{"id":"civil-07","claim":"你说的没错，丁香结年年都有，结，是解不完的","source":{"url":"https://www.zhihu.com/question/2034589029073674407/answer/2098418702714660354?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"考公的尽头真的是「上岸」吗?","author":"vm097z","corpusId":"-2439808364230487276"},"authorSelfStated":null,"evidence":[{"text":"你说的没错，丁香结年年都有，结，是解不完的；人生中的问题也是解不完的。\n所以，千万不要把考公当成人生的救赎，你幻想着上岸有了编制就万事大吉、高枕无忧的时候，这个编制也会深深地捆绑你、桎梏你。\n我大学毕业考编进入体制内，人到中年又因家庭辞了编制，近两年勇闯自媒体以来，在各个平台上刷到不少年轻朋友的帖子，也加入了一些群的讨论，有一些朋友关于编制的话题让我想到许多。\n有人全职考公四五年，不工作、不社交、甚至不谈对象，不上不下，不考不甘心，考又"}],"preconditions":[{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":868},{"id":"civil-08","claim":"当然，如果真的想要公务员上岸，作为一个常败者，我一样会劝说，要不，就报一个班训练一下吧","source":{"url":"https://www.zhihu.com/question/14801321486/answer/2109242051569115962?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"公考每次都能进面试,要不要放弃考公,考了好几年了?","author":"yi-zhen-feng-de-jie-ju","corpusId":"-5824988813501400149"},"authorSelfStated":"作者自述：我考试十多次，第一有四次，但都没有上岸","evidence":[{"text":"有些事放下也未必不行。\n我还未毕业就开始考试，毕业五年，入编县直部门下属事业单位，直到如今。\n其间公务员考试起码考了十次以上，并没有没有入面的遭遇，但我还是没有考上公务员。\n第一次，公安民警，入面，体侧，心理测评都弄了，但因为身高问题，放弃体检。\n人本身就矮一大截，体检也是浪费表情，算是第一次深入了解考试入编的情况。\n此后，我参加的各种企业、事业、公务员考试起码四五十次，不入面的很少。\n有一次考金融系统，好家伙，考题是经济学，和平时准备"}],"preconditions":[{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"}],"unmappedPreconditions":[],"costs":["第一次，公安民警，入面，体侧，心理测评都弄了，但因为","同事们都劝我报个面试办培训，说可以系统训练，我也心动"],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":852}]},"phd":{"meta":{"packId":"phd","question":"要不要读博","source":"deterministic","generatedAt":"2026-12-04T12:17:57.296Z","cardCount":8,"fieldCount":11,"timing":{"retrieveMs":1108,"extractMs":6,"clusterMs":1,"mapMs":2,"totalMs":1123},"note":"前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"},"pack":{"id":"phd","name":"要不要读博","question":"要不要读博","source":"deterministic","generatedAt":"2026-12-04T12:17:57.296Z","mockPage":{"questionTitle":"要不要读博？","questionMeta":"8 条材料 · 自动生成","questionBody":"这是针对「要不要读博」现场检索并生成的检查器。前提由规则抽取，共 11 个判定条件。"},"fields":[{"key":"eligibility","kind":"fact","label":"是否符合硬性资格","question":"年龄、学历、专业这些硬条件，你符合吗？","options":[{"value":"yes","label":"都符合"},{"value":"partial","label":"有一项不太符合"},{"value":"unverified","label":"还没查过"}],"support":5},{"key":"external_trend","kind":"context","label":"外部环境走向","question":"这个方向未来几年的环境，你怎么判断？","options":[{"value":"good","label":"在变好"},{"value":"bad","label":"在变差"},{"value":"unknown","label":"看不准"}],"support":4},{"key":"time_cost","kind":"resource","label":"愿意投入的时间","question":"你愿意为这件事投入多长时间？","options":[{"value":"long","label":"两三年也可以"},{"value":"short","label":"最多一年"},{"value":"none","label":"不想长期投入"}],"support":3},{"key":"money_runway","kind":"resource","label":"能否承受收入中断","question":"如果一段时间没有收入，你能撑住吗？","options":[{"value":"yes","label":"能，有积蓄或支持"},{"value":"partial","label":"能撑一阵，但紧张"},{"value":"no","label":"不能，需要持续收入"}],"support":2},{"key":"family_pressure","kind":"context","label":"家人的意见","question":"家人对这个选择是什么态度？","options":[{"value":"support","label":"支持"},{"value":"oppose","label":"反对"},{"value":"neutral","label":"不干预"}],"support":2},{"key":"competition","kind":"context","label":"竞争激烈程度","question":"你了解这件事现在有多难吗？","options":[{"value":"high","label":"非常激烈"},{"value":"medium","label":"一般"},{"value":"unknown","label":"不清楚"}],"support":2},{"key":"failure_tolerance","kind":"resource","label":"能否接受失败","question":"如果没成，你能接受这个结果吗？","options":[{"value":"yes","label":"能，想清楚了"},{"value":"no","label":"不能，代价太大"}],"support":2},{"key":"info_verified","kind":"fact","label":"是否核实过真实情况","question":"你问过真正在做这件事的人吗？","options":[{"value":"yes","label":"问过，了解"},{"value":"no","label":"还没有"}],"support":2},{"key":"value_stability","kind":"value","label":"对稳定的看重程度","question":"稳定和可能性，你更想要哪个？","options":[{"value":"stability","label":"稳定更重要"},{"value":"upside","label":"要有向上空间"},{"value":"balanced","label":"都想要一些"}],"support":1},{"key":"income_expectation","kind":"value","label":"收入预期","question":"你对收入的期待是什么？","options":[{"value":"enough","label":"够生活就行"},{"value":"high","label":"希望明显提升"}],"support":1},{"key":"value_autonomy","kind":"value","label":"对自主度的需求","question":"你能接受按部就班、听安排的工作方式吗？","options":[{"value":"fine","label":"可以接受"},{"value":"hard","label":"很难接受"}],"support":1}],"coreFields":["eligibility","external_trend","time_cost"],"switches":[{"label":"如果「是否符合硬性资格」变成「有一项不太符合」","patch":{"eligibility":"partial"}},{"label":"如果「愿意投入的时间」变成「最多一年」","patch":{"time_cost":"short"}},{"label":"如果「能否承受收入中断」变成「能撑一阵，但紧张」","patch":{"money_runway":"partial"}}],"nextTasks":[{"matchField":"eligibility","title":"去核实「是否符合硬性资格」的真实情况","body":"这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。","steps":["找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准","把查到的结果和你现在的假设对一下，看差多少","如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"]},{"matchField":null,"title":"把最影响判断的那个条件先查清楚","body":"与其继续翻\"要不要读博\"的各种说法，不如去确认一件能改变结论的事。","steps":["从上面标为\"尚待核实\"的条件里挑一个最关键的","找可核查的一手资料或当事人确认它","回来重新走一遍，看哪些建议的状态变了"]}],"caveat":"这个检查器是针对「要不要读博」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"},"cards":[{"id":"phd-01","claim":"出现以下任意一种情况，我都不建议你读博：","source":{"url":"https://www.zhihu.com/question/2103547320075810105/answer/2106151917604823055?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"现在真的不推荐读博吗?","author":"gtzntju","corpusId":"3545775075526844120"},"authorSelfStated":null,"evidence":[{"text":"⭕️ 高危信号：出现这些情况慎读\n出现以下任意一种情况，我都不建议你读博：\n・有抑郁症、焦虑症等心理疾病病史，尤其是需要药物控制的；\n・抗压能力极差，遇到一点挫折就情绪崩溃、自我否定；\n・遇事容易钻牛角尖，走极端，不会自我调节；\n・性格极度敏感内向，完全不会沟通，遇到问题只会自己憋着。\n⭕️ 心理韧性的简易自测\n你可以回想一下自己过去的经历： 遇到重大挫折（比如考研失败、失恋、重要比赛失利）的时候，你多久能恢复过来？是很快调整状态重新出"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"money_runway","op":"eq","value":"yes","necessity":"hard"},{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"}],"unmappedPreconditions":[],"costs":["恢复越快、处事越灵活的人，越适合读博；恢复越慢、越容","2.4 经济门槛：家庭支撑与试错成本测算"],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1081},{"id":"phd-02","claim":"所以如果你正在考虑直博，我的建议是：比任何人都要更认真地想清楚","source":{"url":"https://www.zhihu.com/question/1933196659485054502/answer/2026311029705942188?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"现在读博还是一个好选择吗?","author":"gao-ying-32-98","corpusId":"-8939662003120674177"},"authorSelfStated":null,"evidence":[{"text":"比如想进高校，博士学位是硬性门槛。比如想做某个领域的高端研发，博士训练是必要的。比如在某些体制内单位，博士学历对应更高的起点。\n这种人最理性。他们读博不是因为热爱科研，也不是因为逃避就业，是因为他们想去的地方需要这张入场券。\n对这种人的建议是：在读博之前，先确认那个”目标”还成立。\n比如你想进高校：现在高校的竞争格局和五年前完全不同了，你确定你了解当前的行情吗？你确定你的方向、你的学校、你的导师，能给你足够的竞争力吗？\n比如你想去企业做"}],"preconditions":[{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"family_pressure","op":"eq","value":"support","necessity":"soft"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"competition","op":"eq","value":"medium","necessity":"soft"}],"unmappedPreconditions":[],"costs":["不要为一个已经变了的目标，付出五年的代价","因为你的试错成本是最高的"],"tradeoffAxis":"growth","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1029},{"id":"phd-03","claim":"这批小鼠是从国内的公司订的，如果是小鼠的问题，说明供应商给的可能是有缺陷的产品","source":{"url":"https://zhuanlan.zhihu.com/p/2109490027608667022?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"我读博为什么会失败01","author":"7pyazea5","corpusId":"-2140912754742726485"},"authorSelfStated":"作者自述：我在德国读完了医学博士，拿到了学位，但五年里（四年博士加","evidence":[{"text":"背景\n我在德国读完了医学博士，拿到了学位，但五年里（四年博士加一年博后）没有发表过研究型论文，课题既不是我之前做过的方向，也不是我想做的方向，读完之后，我对继续做学术也彻底没了念头。按学术标准，这是一个失败的博士。德国博士的毕业门槛没有国内高，写完论文、通过答辩就能拿学位，所以我毕业了。但能毕业不等于这段经历是成功的。这个系列想认真复盘一件事：我到底是怎么把这五年读失败的。\n-------------------------------"}],"preconditions":[{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"info_verified","op":"eq","value":"yes","necessity":"hard"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":null,"counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1026},{"id":"phd-04","claim":"所以我想做一个整合，从多个层面无死角讲透“要不要读博”这件事，全文约2万字，全是干货，建议收藏慢慢读","source":{"url":"https://www.zhihu.com/question/2059919374962648097/answer/2062965958818402413?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"好迷茫,应不应该读博啊?","author":"gtzntju","corpusId":"-5499107196190180282"},"authorSelfStated":null,"evidence":[{"text":"我最近整理了我从2021年到2026年的知乎回答，我发现类似的问题我回答过50多条！所以我想做一个整合，从多个层面无死角讲透“要不要读博”这件事，全文约2万字，全是干货，建议收藏慢慢读！\n1. 读博决策的底层认知\n绝大多数人纠结读博的第一步就错了：陷在情绪和幻想里做决定，既不了解真实的读博市场，也没认清读博的本质。这一章先捅破所有窗户纸，建立正确的决策前提。\n1.1 大众对读博的三大认知误区\n误区是决策的第一道坑。很多人读博后悔，从一开"}],"preconditions":[{"field":"external_trend","op":"eq","value":"good","necessity":"soft"},{"field":"info_verified","op":"eq","value":"yes","necessity":"hard"},{"field":"failure_tolerance","op":"eq","value":"yes","necessity":"hard"},{"field":"value_stability","op":"eq","value":"stability","necessity":"soft"}],"unmappedPreconditions":[],"costs":["但在那之前，选导师依然是读博的第一风险点"],"tradeoffAxis":"stability","counterexample":{"text":"功利读博反而是最稳妥的：目标清晰、预期落地，不容易被 “学术理想” 绑架，不会被导师画大饼忽悠，一门心思奔着毕业去，反而不容易走弯路","corpusIndex":3},"factualClaims":[],"coverage":"full_text","sampleKind":"failure","topic":"自动生成","sourceTextLength":1018},{"id":"phd-05","claim":"因此，博士扩招值得警惕的地方在于：博士学位的稀缺性可能下降，单靠学历获得优势的空间正在缩小","source":{"url":"https://zhuanlan.zhihu.com/p/2111494911979677402?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"学历越来越贬值,现在读博还有必要吗?","author":"","corpusId":"-7582215677256271122"},"authorSelfStated":null,"evidence":[{"text":"但今天，这种回报变得不再确定。疫情之后，经济恢复和行业调整并不同步，企业招聘更加看重成本与实际产出。与此同时，毕业生人数增加，硕士逐渐普遍，部分岗位便提高了学历要求。原本本科可以应聘的岗位，开始优先考虑硕士；硕士有竞争力的岗位，也可能出现博士申请者。\n于是，学历竞争形成循环：当越来越多人提高学历，学历本身就更难成为优势；当岗位数量没有同步增加，竞争便从“有没有学历”转向学校、专业、经历、能力和成果。学历仍然重要，却越来越像筛选简历的门槛"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"competition","op":"eq","value":"medium","necessity":"soft"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"},{"field":"external_trend","op":"eq","value":"good","necessity":"soft"}],"unmappedPreconditions":[],"costs":["疫情之后，经济恢复和行业调整并不同步，企业招聘更加看","如果只是把读博当作延迟就业的方式，期待几年后环境自然"],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"marketing","topic":"自动生成","sourceTextLength":1013},{"id":"phd-06","claim":"当时完全没想着发论文，对毕业条件也不了解，科研更是动都没动，写代码也快乐，娱乐更快乐，恰饭睡觉都快乐，简直就是快乐上天了","source":{"url":"https://www.zhihu.com/question/2059919374962648097/answer/2104489824627462850?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"好迷茫,应不应该读博啊?","author":"ke-ai-xiao-pang-42","corpusId":"-6547599050645094615"},"authorSelfStated":"作者自述：我是今年毕业进来就有点费劲了，倒不是我的读博时间太长，而","evidence":[{"text":"当时完全没想着发论文，对毕业条件也不了解，科研更是动都没动，写代码也快乐，娱乐更快乐，恰饭睡觉都快乐，简直就是快乐上天了。\n后来有两个师弟一起硕博连读，在有一次唠嗑的时候，师弟和我说被我的快乐所感染了，觉得读博是一件很快乐的事情。后来为什么师弟跟我抱怨被我误导了呢，因为我们一起写论文的时候都是非常苦恼，抓心挠肝，现在想想我把他们带进坑里了，还培养出了战友情，挺有意思的哈哈。\n我举这个例子是想说明：读博是要看师兄师姐的情况，也要结合自己的"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"}],"unmappedPreconditions":[],"costs":[],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":891},{"id":"phd-07","claim":"如果你最后的决定是读，那建议你把节奏改一下，别裸辞直接脱产考","source":{"url":"https://www.zhihu.com/question/2098088031228006535/answer/2102386005697470651?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"31岁化工方向辞职读博值得吗?","author":"bo-yi-kao-bo","corpusId":"-6937432195065079634"},"authorSelfStated":null,"evidence":[{"text":"第三本是方向账，这本最关键，也最容易被忽略。化工读博出来，路主要有三条。一条是进企业研发，涂料、精细化工、新能源材料、锂电、半导体材料这些行业都招博士，博士进去一般直接从高级研发或者项目负责人起步，比硕士快三到五年。第二条是设计院和研究院，稳定，但很多岗位硕士就够，博士的溢价不明显。第三条是高校和科研院所，这条对年龄和成果要求最硬。所以你要先去查你目标行业里，博士和硕士在岗位上到底差在哪，是起薪、晋升速度，还是根本进不去某些岗位。如果答"}],"preconditions":[{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"time_cost","op":"eq","value":"long","necessity":"hard"}],"unmappedPreconditions":[],"costs":["如果是不想待了，先试着换工作，换城市、换岗位，成本比"],"tradeoffAxis":"stability","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":855},{"id":"phd-08","claim":"应该说读博的收益是不确定的，而读博的成本是确定高昂的","source":{"url":"https://www.zhihu.com/question/562539993/answer/2110771967238460102?utm_medium=openapi_platform&utm_source=b38f6831b176","title":"从长远来看读博的收益是巨大的,为什么读博的人却很少?","author":"","corpusId":"-1445959945990558244"},"authorSelfStated":null,"evidence":[{"text":"是谁得出这个结论的？\n应该说读博的收益是不确定的，而读博的成本是确定高昂的。所以读博人少才是对的。\n以前学历值钱的时候都没有人敢说读博的收益是巨大的。\n造导弹的，不如卖茶叶蛋的这句话听说过吗？大家印象里的科研工作者的形象是不是特别的接地气。因为在我国体制内的普通科研工作者的收入就是比上不比下有余的状态，跟富裕是不沾边的。\n常见的科研岗就是研究院、高校，但是这些都是体制内，按照体制内的标准拿钱。这些年随着房地产的爆发，体质内的收入是出现了"}],"preconditions":[{"field":"income_expectation","op":"eq","value":"enough","necessity":"soft"},{"field":"money_runway","op":"eq","value":"yes","necessity":"hard"},{"field":"eligibility","op":"eq","value":"yes","necessity":"hard"},{"field":"value_autonomy","op":"eq","value":"fine","necessity":"soft"}],"unmappedPreconditions":[],"costs":["应该说读博的收益是不确定的，而读博的成本是确定高昂的"],"tradeoffAxis":"income","counterexample":null,"factualClaims":[],"coverage":"full_text","sampleKind":"mechanism","topic":"自动生成","sourceTextLength":623}]}};
+
+// ══ src/core/types.js ═══════════════════════════════════════
+/**
+ * 通用内核：类型与常量
+ *
+ * 这一层与具体领域无关。无论是读研、买房还是考公，
+ * 建议的成立前提都可以归到下面四个类别里：
+ *
+ *   resource  资源约束 —— 钱、时间、机会，违反即不可行
+ *   fact      处境事实 —— 有真伪，可核查，可能已变化
+ *   value     价值排序 —— 没有对错，只有取舍
+ *   context   外部条件 —— 政策、行业、市场，个人无法改变
+ *
+ * 判定引擎只认这四类，不认字段名。字段表由领域包提供。
+ */
+
+/** 前提的四个类别 */
+const KIND = {
+  RESOURCE: 'resource',
+  FACT: 'fact',
+  VALUE: 'value',
+  CONTEXT: 'context',
+};
+
+const KIND_LABEL = {
+  [KIND.RESOURCE]: '资源约束',
+  [KIND.FACT]: '处境事实',
+  [KIND.VALUE]: '价值排序',
+  [KIND.CONTEXT]: '外部条件',
+};
+
+/**
+ * 判定行为由 kind 决定，而不是由领域决定：
+ *   resource / fact / context 可以参与冲突判定
+ *   value 只影响取舍呈现，不单独构成"冲突"
+ *   display 仅展示，不参与任何判定（天然的"改无关信息不改判"屏障）
+ */
+const JUDGEABLE_KINDS = new Set([KIND.RESOURCE, KIND.FACT, KIND.CONTEXT, KIND.VALUE]);
+const DISPLAY_ONLY = 'display';
+
+/** 卡片状态。三态，无百分比。 */
+const STATUS = {
+  PARTIAL: 'partial',
+  CONFLICT: 'conflict',
+  INSUFFICIENT: 'insufficient',
+};
+
+const STATUS_LABEL = {
+  [STATUS.PARTIAL]: '部分可借鉴',
+  [STATUS.CONFLICT]: '关键前提冲突',
+  [STATUS.INSUFFICIENT]: '证据不足待核实',
+};
+
+const OPS = new Set(['eq', 'neq', 'in', 'gte', 'lte']);
+const NECESSITY = new Set(['hard', 'soft']);
+
+/** 样本类型，用于盲区提示 */
+const SAMPLE = {
+  SUCCESS: 'success',
+  FAILURE: 'failure',
+  MECHANISM: 'mechanism',
+  MARKETING: 'marketing',
+};
+
+// ══ src/core/judge.js ═══════════════════════════════════════
+/**
+ * 判定内核（纯函数，零网络、零模型、零领域知识）
+ *
+ * 与旧版的唯一区别：字段表不再是模块内的全局单例，而是作为参数传入。
+ * 同一套判定逻辑因此可以服务任意领域包。
+ *
+ * 这个文件不允许 import 任何 fetch / 模型客户端 / 具体领域包。
+ */
+
+
+/** 从领域包构造字段索引 */
+function buildFieldIndex(pack) {
+  return Object.fromEntries(pack.fields.map((f) => [f.key, f]));
+}
+
+/** 单条前提求值：satisfied | conflicted | unknown */
+function evalPrecondition(pre, profile) {
+  const raw = profile[pre.field];
+
+  if (raw === undefined || raw === null || raw === '') {
+    return { result: 'unknown', reason: 'unanswered' };
+  }
+
+  const actual = typeof raw === 'number' ? raw : String(raw);
+
+  switch (pre.op) {
+    case 'eq':
+      return actual === pre.value ? { result: 'satisfied' } : { result: 'conflicted', actual };
+    case 'neq':
+      return actual !== pre.value ? { result: 'satisfied' } : { result: 'conflicted', actual };
+    case 'in': {
+      const list = Array.isArray(pre.value) ? pre.value : [pre.value];
+      return list.includes(actual) ? { result: 'satisfied' } : { result: 'conflicted', actual };
+    }
+    case 'gte':
+      return Number(actual) >= Number(pre.value) ? { result: 'satisfied' } : { result: 'conflicted', actual };
+    case 'lte':
+      return Number(actual) <= Number(pre.value) ? { result: 'satisfied' } : { result: 'conflicted', actual };
+    default:
+      return { result: 'unknown', reason: 'unknown_op' };
+  }
+}
+
+/**
+ * 卡片状态。优先级固定，无权重、无百分比、无阈值。
+ *
+ *   任一 hard 前提冲突   → 关键前提冲突
+ *   否则任一 hard 未作答 → 证据不足待核实
+ *   否则                 → 部分可借鉴
+ */
+function status(card, profile) {
+  if (card.unmappedPreconditions && card.unmappedPreconditions.length > 0) {
+    return STATUS.INSUFFICIENT;
+  }
+
+  const evals = card.preconditions.map((p) => ({
+    pre: p,
+    ...evalPrecondition(p, profile),
+  }));
+
+  if (evals.some((e) => e.pre.necessity === 'hard' && e.result === 'conflicted')) {
+    return STATUS.CONFLICT;
+  }
+  if (evals.some((e) => e.pre.necessity === 'hard' && e.result === 'unknown')) {
+    return STATUS.INSUFFICIENT;
+  }
+  return STATUS.PARTIAL;
+}
+
+/** 这条建议依赖哪些字段（display 类字段被排除） */
+function dependsOn(card, fieldIndex) {
+  const set = new Set();
+  for (const p of card.preconditions) {
+    const meta = fieldIndex[p.field];
+    if (!meta) continue;
+    if (meta.kind === DISPLAY_ONLY) continue;
+    if (!JUDGEABLE_KINDS.has(meta.kind)) continue;
+    set.add(p.field);
+  }
+  return set;
+}
+
+/** 找出两份画像之间真正变化的字段 */
+function changedFields(prev, next) {
+  const keys = new Set([...Object.keys(prev || {}), ...Object.keys(next || {})]);
+  const out = [];
+  for (const k of keys) {
+    const a = prev ? prev[k] : undefined;
+    const b = next ? next[k] : undefined;
+    if (String(a ?? '') !== String(b ?? '')) out.push(k);
+  }
+  return out;
+}
+
+/**
+ * 条件切换求值。
+ *
+ * touched=false 的卡片不做任何重算、不进表达层，
+ * 直接复用缓存 —— "改无关信息不改判"由这一行保证。
+ */
+function diffProfile(cards, prevProfile, nextProfile, fieldIndex, renderCache) {
+  const changed = changedFields(prevProfile, nextProfile);
+
+  return cards.map((card) => {
+    const deps = dependsOn(card, fieldIndex);
+    const hit = changed.filter((f) => deps.has(f));
+
+    if (hit.length === 0) {
+      const s = status(card, prevProfile);
+      return {
+        card,
+        touched: false,
+        status: s,
+        statusNext: s,
+        hit: [],
+        render: renderCache ? renderCache[card.id] : null,
+      };
+    }
+
+    const from = status(card, prevProfile);
+    const to = status(card, nextProfile);
+    const flipped = card.preconditions
+      .filter((p) => hit.includes(p.field))
+      .map((p) => {
+        const before = evalPrecondition(p, prevProfile);
+        const after = evalPrecondition(p, nextProfile);
+        return { field: p.field, necessity: p.necessity, before, after, changed: before.result !== after.result };
+      })
+      .filter((x) => x.changed);
+
+    return { card, touched: true, status: from, statusNext: to, hit, flipped };
+  });
+}
+
+/** 四类变化的确定性映射，全部从数据算出，不让模型归类 */
+function classifyChanges(cards, prevProfile, nextProfile, fieldIndex) {
+  const diffs = diffProfile(cards, prevProfile, nextProfile, fieldIndex, null);
+  const changed = changedFields(prevProfile, nextProfile);
+
+  const lostBasis = diffs.filter((d) => d.touched && d.statusNext === STATUS.CONFLICT);
+
+  const costRemains = diffs.filter(
+    (d) => !d.touched
+      && Array.isArray(d.card.costs) && d.card.costs.length > 0
+      && d.status !== STATUS.CONFLICT,
+  );
+
+  // 取舍更重要：改动的是 value 类字段，且存在 tradeoffAxis 相反的两条卡同时可借鉴
+  const changedValue = changed.filter((f) => fieldIndex[f] && fieldIndex[f].kind === 'value');
+  let tradeoffSharper = [];
+  if (changedValue.length > 0) {
+    const partial = diffs.filter((d) => d.statusNext === STATUS.PARTIAL && d.card.tradeoffAxis);
+    if (new Set(partial.map((d) => d.card.tradeoffAxis)).size >= 2) tradeoffSharper = partial;
+  }
+
+  const stillUncertain = diffs.filter(
+    (d) => d.statusNext === STATUS.INSUFFICIENT
+      || (d.card.factualClaims || []).some((c) => c.status === 'unverified'),
+  );
+
+  return { diffs, lostBasis, costRemains, tradeoffSharper, stillUncertain, changed };
+}
+
+/**
+ * D12：越顺从用户的卡片，反例越不许收起来。
+ * 只有"关键前提冲突"才允许收起 —— 该建议前提已不成立，
+ * 其反例不再构成对用户倾向的挑战。信息不足时必须展示。
+ */
+function mustShowCounterexample(card, profile) {
+  if (!card.counterexample) return false;
+  return status(card, profile) !== STATUS.CONFLICT;
+}
+
+/** 反例是否需要额外强调（用户正倾向于它时） */
+function counterexampleIsUrgent(card, profile) {
+  return mustShowCounterexample(card, profile) && status(card, profile) === STATUS.PARTIAL;
+}
+
+/** 盲区提示（D10）：材料分布一边倒时提示样本缺失 */
+function corpusBlindSpots(cards) {
+  const spots = [];
+  const total = cards.length;
+  if (total === 0) return spots;
+
+  const count = (k) => cards.filter((c) => c.sampleKind === k).length;
+  const successes = count('success');
+  const failures = count('failure');
+  const marketing = count('marketing');
+
+  if (failures === 0) {
+    spots.push({
+      kind: 'missing_failure',
+      text: `当前 ${total} 条材料没有一条是"做了但没换来预期"的经历。高赞不等于普遍规律，这条盲区会影响你对成功率的判断。`,
+    });
+  } else if (failures / total < 0.2) {
+    spots.push({
+      kind: 'few_failure',
+      text: `${total} 条材料里只有 ${failures} 条失败或退出经历。成功者的叙述天然缺少"如果重来"的反面证据。`,
+    });
+  }
+
+  if (successes > 0 && successes === total) {
+    spots.push({
+      kind: 'all_success',
+      text: '全部材料都是成功案例。这类样本无法回答"有多少人失败了"。',
+    });
+  }
+
+  // 营销内容混入是比样本比例更值得提醒的盲区：
+  // 它不是"视角偏了"，而是发布者与结论之间存在利益关系。
+  if (marketing > 0) {
+    spots.push({
+      kind: 'has_marketing',
+      text: `${total} 条材料里有 ${marketing} 条来自招生、中介或推广类账号。这类内容已标为"证据不足"不参与判断，但它们在真实搜索结果里排得很靠前。`,
+    });
+  }
+
+  return spots;
+}
+
+// ══ src/core/render.js ══════════════════════════════════════
+const statusOf = status;  // 还原 import 别名
+
+/**
+ * 表达层（通用）：把已经算好的状态写成人话。
+ *
+ * 只读 status，不改 status。字段名称与问法来自领域包，措辞模板是通用的。
+ */
+
+
+
+function optionLabel(fieldIndex, field, value) {
+  const meta = fieldIndex[field];
+  if (!meta) return String(value);
+  if (meta.kind === 'number' || meta.input === 'number') return `${value}${meta.unit || ''}`;
+  const opt = (meta.options || []).find((o) => o.value === value);
+  return opt ? opt.label : String(value);
+}
+
+function preText(fieldIndex, pre) {
+  const meta = fieldIndex[pre.field];
+  const name = meta ? meta.label : pre.field;
+  const vals = Array.isArray(pre.value) ? pre.value : [pre.value];
+  const shown = vals.map((v) => optionLabel(fieldIndex, pre.field, v)).join(' 或 ');
+  const opWord = pre.op === 'eq' ? '需要'
+    : pre.op === 'neq' ? '不能是'
+    : pre.op === 'in' ? '需要是'
+    : pre.op === 'gte' ? '至少为'
+    : pre.op === 'lte' ? '不超过'
+    : '需要满足';
+  return `「${name}」${opWord}「${shown}」`;
+}
+
+/** 生成一张卡片的可读结构。也用于测试的逐字节比较。 */
+function renderCard(card, profile, fieldIndex) {
+  const s = statusOf(card, profile);
+
+  const evals = card.preconditions.map((p) => {
+    const meta = fieldIndex[p.field];
+    return {
+      field: p.field,
+      fieldLabel: meta ? meta.label : p.field,
+      kind: meta ? meta.kind : 'unknown',
+      kindLabel: meta ? (KIND_LABEL[meta.kind] || meta.kind) : '未知',
+      necessity: p.necessity,
+      ...evalPrecondition(p, profile),
+      text: preText(fieldIndex, p),
+    };
+  });
+
+  const conflicted = evals.filter((e) => e.result === 'conflicted');
+  const unknown = evals.filter((e) => e.result === 'unknown');
+  const satisfied = evals.filter((e) => e.result === 'satisfied');
+
+  let headline = '';
+  if (s === STATUS.CONFLICT) {
+    headline = `这条建议的前提与你的处境冲突：${conflicted.map((e) => e.text).join('；')}`;
+  } else if (s === STATUS.INSUFFICIENT) {
+    if (card.unmappedPreconditions?.length) {
+      headline = '这条材料的适用前提无法完整核对，先按"证据不足"处理';
+    } else if (unknown.length) {
+      headline = `还缺 ${unknown.length} 项信息才能判断：${unknown.map((e) => e.fieldLabel).join('、')}`;
+    } else {
+      headline = '证据不足，暂不下判断';
+    }
+  } else {
+    headline = satisfied.length
+      ? `与你的处境不冲突：${satisfied.map((e) => e.fieldLabel).join('、')}都匹配`
+      : '没有可判定的前提，按部分可借鉴处理';
+  }
+
+  return {
+    id: card.id,
+    claim: card.claim,
+    status: s,
+    statusLabel: STATUS_LABEL[s],
+    headline,
+    evidence: card.evidence.map((e) => e.text),
+    satisfied: satisfied.map((e) => ({ label: e.fieldLabel, kindLabel: e.kindLabel })),
+    conflicted: conflicted.map((e) => ({ label: e.fieldLabel, text: e.text, kindLabel: e.kindLabel })),
+    unknown: unknown.map((e) => ({ label: e.fieldLabel, kindLabel: e.kindLabel })),
+    costs: card.costs,
+    tradeoffAxis: card.tradeoffAxis,
+    counterexampleVisible: mustShowCounterexample(card, profile),
+    counterexampleUrgent: counterexampleIsUrgent(card, profile),
+    counterexampleText: card.counterexample ? card.counterexample.text : null,
+    factualClaims: card.factualClaims,
+    coverage: card.coverage,
+    source: card.source,
+    authorSelfStated: card.authorSelfStated,
+    unmappedPreconditions: card.unmappedPreconditions,
+  };
+}
+
+function buildCache(cards, profile, fieldIndex) {
+  const cache = {};
+  for (const c of cards) cache[c.id] = renderCard(c, profile, fieldIndex);
+  return cache;
+}
+
+/** 条件切换的解释句。输入是已经算好的 diff，这里只负责措辞。 */
+function explainChange(diff, fieldIndex) {
+  if (!diff.touched) return null;
+
+  const flipped = diff.flipped.map((f) => {
+    const meta = fieldIndex[f.field];
+    const name = meta ? meta.label : f.field;
+    const word = (r) => (r === 'satisfied' ? '满足' : r === 'conflicted' ? '不满足' : '未知');
+    return `「${name}」从${word(f.before.result)}变为${word(f.after.result)}`;
+  });
+
+  return {
+    head: `${STATUS_LABEL[diff.status]} → ${STATUS_LABEL[diff.statusNext]}`,
+    detail: flipped.join('，'),
+    reasoning: `因为你改动了 ${diff.hit.map((f) => fieldIndex[f]?.label || f).join('、')}，而这条建议的成立依赖它。`,
+  };
+}
+
+/**
+ * 未进入判断的输入，要显式告诉用户。
+ * 这不是"模型判断它无关"，而是这段文字从未被写入画像。
+ */
+function explainIgnored(text, cards, fieldIndex) {
+  const matched = cards.some((c) =>
+    c.preconditions.some((p) => {
+      const label = fieldIndex[p.field]?.label;
+      return label && text.includes(label);
+    }));
+
+  return matched
+    ? null
+    : { text, note: '这条信息没有进入判断，因为检索到的建议里没有一条的成立前提依赖它。' };
+}
+
+// ══ src/packs/study.js ══════════════════════════════════════
+/**
+ * 领域包：辞职读研
+ *
+ * 领域包只提供三样东西：字段表、问法、检索配置。
+ * 判定逻辑全部在 core/judge.js，本文件不含任何判断代码。
+ */
+
+
+const STUDY_PACK = {
+  id: 'study',
+  name: '辞职读研',
+  question: '工作几年后，要不要辞职读研',
+
+  /** 站内入口的模拟问题页 */
+  mockPage: {
+    questionTitle: '工作几年后，要不要辞职读研？',
+    questionMeta: '2,841 个回答 · 1,204 万次浏览',
+    questionBody: '工作三年了，岗位基本在重复，想读个研换条路。但辞职就没收入了，家里也不太支持。看了很多回答，越看越拿不定主意。',
+  },
+
+  /** 构建期检索用的三路短词 */
+  queries: [
+    { tag: 'core', q: '工作几年后辞职读研值得吗' },
+    { tag: 'regret', q: '辞职读研 后悔 经验' },
+    { tag: 'mechanism', q: '在职研究生 含金量 认可度' },
+  ],
+
+  /** 核心三问：事实 / 资源 / 价值 各一，覆盖三类分歧 */
+  coreFields: ['target_role_requires_degree', 'income_interruptible', 'goal_type'],
+
+  fields: [
+    {
+      key: 'target_role_requires_degree',
+      kind: KIND.FACT,
+      label: '目标岗位是否硬性要求硕士',
+      question: '你想去的岗位，招聘要求里是不是明确写了「硕士及以上」？',
+      options: [
+        { value: 'yes', label: '明确要求硕士' },
+        { value: 'no', label: '本科即可 / 只是优先' },
+        { value: 'unverified', label: '还没核实过' },
+      ],
+      hint: '这是三类分歧里最容易被误判的一条：很多人把「大家都说要读研」当成了岗位要求。',
+    },
+    {
+      key: 'income_interruptible',
+      kind: KIND.RESOURCE,
+      label: '能否承受一段时间没有工作收入',
+      question: '如果两到三年没有工资，你能撑住吗？',
+      options: [
+        { value: 'yes', label: '能，有积蓄或家庭支持' },
+        { value: 'partial', label: '能撑一部分，但压力大' },
+        { value: 'no', label: '不能，需要持续收入' },
+      ],
+    },
+    {
+      key: 'savings_months',
+      kind: KIND.RESOURCE,
+      label: '现有积蓄可支撑的月数',
+      question: '不算新收入，你手上的钱能支撑几个月？',
+      input: 'number',
+      unit: '个月',
+    },
+    {
+      key: 'goal_type',
+      kind: KIND.VALUE,
+      label: '你希望读研帮你实现什么',
+      question: '你读研主要是为了什么？',
+      options: [
+        { value: 'credential', label: '跨过某个岗位的学历门槛' },
+        { value: 'switch_field', label: '转到另一个行业或职能' },
+        { value: 'interest', label: '主要是个人兴趣和知识' },
+        { value: 'research', label: '走学术或研究路线' },
+      ],
+    },
+    {
+      key: 'can_accept_exam_risk',
+      kind: KIND.RESOURCE,
+      label: '能否接受考研失败的结果',
+      question: '如果考不上，同时失去了现在的工作，你能接受吗？',
+      options: [
+        { value: 'yes', label: '能，想清楚了' },
+        { value: 'no', label: '不能，风险太大' },
+      ],
+    },
+    {
+      key: 'current_track_has_growth',
+      kind: KIND.FACT,
+      label: '当前岗位是否还有成长空间',
+      question: '留在现在的岗位，三年后你会承担更复杂的任务吗？',
+      options: [
+        { value: 'yes', label: '会，还有明显上升空间' },
+        { value: 'no', label: '不会，基本在重复' },
+        { value: 'unknown', label: '说不清' },
+      ],
+    },
+    {
+      key: 'degree_type_acceptable',
+      kind: KIND.VALUE,
+      label: '能否接受非全日制',
+      question: '如果非全日制能保留工作，你愿意考虑吗？',
+      options: [
+        { value: 'fulltime', label: '只考虑全日制' },
+        { value: 'parttime', label: '愿意考虑非全日制' },
+        { value: 'any', label: '都可以，看哪个更划算' },
+      ],
+    },
+    {
+      key: 'industry_age_sensitive',
+      kind: KIND.CONTEXT,
+      label: '所在行业是否卡年龄',
+      question: '你这个行业，35 岁以后还好找工作吗？',
+      options: [
+        { value: 'yes', label: '卡得厉害' },
+        { value: 'no', label: '不太卡' },
+        { value: 'unknown', label: '不清楚' },
+      ],
+    },
+    {
+      key: 'years_worked',
+      kind: DISPLAY_ONLY,
+      label: '已工作年限',
+      question: '你工作几年了？',
+      input: 'number',
+      unit: '年',
+    },
+    {
+      key: 'tradeoff_priority',
+      kind: KIND.VALUE,
+      label: '你更看重什么',
+      question: '如果只能保一个，你更想保哪个？',
+      options: [
+        { value: 'income', label: '收入和稳定性' },
+        { value: 'growth', label: '长期成长和上限' },
+        { value: 'interest', label: '做自己想做的事' },
+      ],
+    },
+  ],
+
+  /** 条件切换的预置项 */
+  switches: [
+    { label: '如果你不能中断收入', patch: { income_interruptible: 'no' } },
+    { label: '如果你只考虑全日制', patch: { degree_type_acceptable: 'fulltime' } },
+    { label: '如果你读研主要是出于兴趣', patch: { goal_type: 'interest' } },
+  ],
+
+  /** 下一步验证任务。按画像分支，第一个 match 命中者生效。 */
+  nextTasks: [
+    {
+      match: (p) => p.target_role_requires_degree === 'yes',
+      title: '去确认这个门槛是"招聘要求"还是"实际筛选习惯"',
+      body: 'JD 写了硕士，不等于本科一定过不了简历关。这两件事的差别，决定你要不要付出两三年。',
+      steps: [
+        '找 2–3 位已经在目标岗位工作的人，直接问他们团队最近招的人是什么学历背景',
+        '查这家公司近一年的招聘公告，看学历要求有没有变化',
+        '如果对方说"写是这么写，实际看项目"，那你可能高估了学历的作用',
+      ],
+    },
+    {
+      match: (p) => p.income_interruptible === 'no',
+      title: '去算清楚"不脱产"这条路到底差在哪',
+      body: '如果不能中断收入，全日制就不在选项里了。剩下要确认的是非全日制的实际认可度。',
+      steps: [
+        '找到目标行业里读非全的人，问他们求职时被卡过没有',
+        '核对你想报的项目是否发双证、学信网是否可查（同等学力只发学位证）',
+        '确认你所在单位评职称、晋升时是否认可非全学历',
+      ],
+    },
+    {
+      match: () => true,
+      title: '去核对目标岗位的真实招聘要求',
+      body: '这一件事比继续搜"读研值不值"更能改变你的判断。',
+      steps: [
+        '打开你真正想去的 10 个岗位 JD，逐条看：写的是「硕士及以上」，还是「本科及以上、硕士优先」',
+        '把明确的硬门槛岗位数、只要本科的岗位数分别记下来',
+        '如果硬门槛岗位不到 3 个，"为了跨门槛读研"这个理由就该重新算',
+      ],
+    },
+  ],
+
+  caveat: '这个工具无法判断你该不该读研。它只能告诉你，你看到的那几条建议各自依赖什么前提，以及你现在还缺哪些信息。',
+};
+
+// ══ src/packs/housing.js ════════════════════════════════════
+/**
+ * 领域包：要不要在工作城市买房
+ *
+ * 这个包存在的意义是证明判定内核与领域无关：
+ * 它的字段表与读研包没有一个字段重合，但 core/judge.js 一行代码都不用改。
+ */
+
+
+const HOUSING_PACK = {
+  id: 'housing',
+  name: '工作城市买房',
+  question: '要不要在工作的城市买房',
+
+  mockPage: {
+    questionTitle: '要不要在工作的城市买房？',
+    questionMeta: '1,576 个回答 · 893 万次浏览',
+    questionBody: '在这个城市工作四年了，手上攒了一些首付。身边人都说再不买就更买不起，但工作也不算特别稳定，怕背上月供以后动不了。',
+  },
+
+  queries: [
+    { tag: 'core', q: '要不要在工作城市买房' },
+    { tag: 'regret', q: '买房 后悔 月供 压力大' },
+    { tag: 'mechanism', q: '租房还是买房 租售比 算账' },
+  ],
+
+  coreFields: ['monthly_payment_ratio', 'cash_left_after_down', 'city_settled'],
+
+  fields: [
+    {
+      key: 'monthly_payment_ratio',
+      kind: KIND.RESOURCE,
+      label: '月供占家庭月收入的比例',
+      question: '如果买下来，月供大概占你家庭月收入的多少？',
+      options: [
+        { value: 'under_30', label: '三成以内' },
+        { value: '30_50', label: '三到五成' },
+        { value: 'over_50', label: '超过五成' },
+      ],
+      hint: '多数"月供还得起就行"的说法，只算了每个月，没算手上还剩多少。',
+    },
+    {
+      key: 'cash_left_after_down',
+      kind: KIND.RESOURCE,
+      label: '付完首付后手上剩余现金',
+      question: '交完首付和税费，你手上还能留下几个月的生活开支？',
+      options: [
+        { value: 'over_12m', label: '一年以上' },
+        { value: '6_12m', label: '半年到一年' },
+        { value: 'under_6m', label: '不到半年' },
+        { value: 'almost_none', label: '基本清空' },
+      ],
+      hint: '月供是慢慢流出去的血，现金是一次性失掉的血。',
+    },
+    {
+      key: 'city_settled',
+      kind: KIND.FACT,
+      label: '是否确定长期留在这个城市',
+      question: '未来五到十年，你确定会留在这个城市吗？',
+      options: [
+        { value: 'yes', label: '确定会留下' },
+        { value: 'maybe', label: '大概会，但不确定' },
+        { value: 'no', label: '可能会换城市' },
+      ],
+    },
+    {
+      key: 'job_stability',
+      kind: KIND.FACT,
+      label: '收入稳定性',
+      question: '你的收入来源稳定吗？',
+      options: [
+        { value: 'stable', label: '稳定，体制内或长期合同' },
+        { value: 'normal', label: '一般，正常上班' },
+        { value: 'volatile', label: '不稳定，行业波动大或自由职业' },
+      ],
+    },
+    {
+      key: 'rent_to_price_ratio',
+      kind: KIND.CONTEXT,
+      label: '目标房源的租售比',
+      question: '同小区同户型，月租大概是房价的多少？（年租金÷房价）',
+      options: [
+        { value: 'over_3', label: '3% 以上' },
+        { value: '2_3', label: '2%–3%' },
+        { value: 'under_2', label: '不到 2%' },
+        { value: 'unknown', label: '没算过' },
+      ],
+      hint: '租售比上升也可能是房价跌得比租金快，不一定代表房东收得更多。',
+    },
+    {
+      key: 'purchase_eligible',
+      kind: KIND.CONTEXT,
+      label: '是否符合当地购房资格',
+      question: '你在这个城市符合限购和贷款资格吗？',
+      options: [
+        { value: 'yes', label: '符合' },
+        { value: 'no', label: '不符合' },
+        { value: 'unknown', label: '还没查' },
+      ],
+    },
+    {
+      key: 'family_support',
+      kind: KIND.RESOURCE,
+      label: '是否有家庭资助',
+      question: '首付里有家里出的部分吗？',
+      options: [
+        { value: 'substantial', label: '有，占比不小' },
+        { value: 'some', label: '有一些' },
+        { value: 'none', label: '全靠自己' },
+      ],
+    },
+    {
+      key: 'housing_need',
+      kind: KIND.VALUE,
+      label: '买房主要解决什么',
+      question: '你买房最想解决的是什么？',
+      options: [
+        { value: 'settle', label: '安定感，不想再搬家' },
+        { value: 'school', label: '孩子入学或落户' },
+        { value: 'invest', label: '资产保值增值' },
+        { value: 'pressure', label: '周围人都买了，怕落后' },
+      ],
+    },
+    {
+      key: 'flexibility_value',
+      kind: KIND.VALUE,
+      label: '你更看重什么',
+      question: '如果只能保一个，你更想保哪个？',
+      options: [
+        { value: 'stability', label: '居住稳定和装修自由' },
+        { value: 'flexibility', label: '换城市换工作的余地' },
+        { value: 'cashflow', label: '手上的现金和安全感' },
+      ],
+    },
+    {
+      key: 'age',
+      kind: DISPLAY_ONLY,
+      label: '年龄',
+      question: '你今年多大？',
+      input: 'number',
+      unit: '岁',
+    },
+  ],
+
+  switches: [
+    { label: '如果付完首付手上就没钱了', patch: { cash_left_after_down: 'almost_none' } },
+    { label: '如果工作可能会换城市', patch: { city_settled: 'no' } },
+    { label: '如果月供超过收入一半', patch: { monthly_payment_ratio: 'over_50' } },
+  ],
+
+  nextTasks: [
+    {
+      match: (p) => p.cash_left_after_down === 'almost_none' || p.cash_left_after_down === 'under_6m',
+      title: '先算一笔"现金账"，不是月供账',
+      body: '多数买房焦虑不是月供太高，是付完首付手上没钱了。这两笔账要分开算。',
+      steps: [
+        '列出首付 + 契税 + 中介费 + 装修的全部现金支出，看交完还剩多少',
+        '按失业 6 个月测算：这笔余钱够不够覆盖月供加生活开支',
+        '如果不够，考虑降低总价或提高贷款比例，把现金留在手上',
+      ],
+    },
+    {
+      match: (p) => p.city_settled === 'no' || p.city_settled === 'maybe',
+      title: '去确认这个城市的"留下成本"',
+      body: '城市还没定就买房，最大代价不是钱，是失去换城市的余地。',
+      steps: [
+        '算清楚如果三年内要走，这套房的卖出成本是多少（税费＋中介＋可能的价差）',
+        '核对当地租房能不能解决你真正在意的事（落户、学位、稳定性）',
+        '把"先租两年再定"当成一个正式选项来比，而不是退而求其次',
+      ],
+    },
+    {
+      match: () => true,
+      title: '去查同小区同户型的真实租金与成交价',
+      body: '这两个数字放在一起，比争论"该不该买"直观得多。',
+      steps: [
+        '找同小区、相近面积楼层的实际成交价（不是挂牌价）',
+        '找同小区可租到的真实月租（不要拿豪装出租比毛坯出售）',
+        '算年租金÷房价，再和你所在城市的平均水平对一下',
+      ],
+    },
+  ],
+
+  caveat: '这个工具不判断你该不该买房。它只告诉你，你看到的那些建议各自成立在什么条件下，以及你现在还缺哪些数字。',
+};
+
+// ══ src/main.js ═════════════════════════════════════════════
+/**
+ * 单页装配。
+ *
+ * 形态说明：产品的真实设想是附在知乎答案页上的一个组件，
+ * 所以这里用模拟问题页作为外壳，五步流程收在抽屉里，不打断阅读。
+ *
+ * 领域包可切换：同一套判定内核服务不同场景，字段表完全不同。
+ * 本文件没有任何网络请求（除了加载静态 JSON），也没有任何模型调用。
+ */
+
+
+
+
+
+
+// 手写包：字段表经人工校对，质量基准
+const BUILTIN_PACKS = { study: STUDY_PACK, housing: HOUSING_PACK };
+// 生成包：由 scripts/gen_pack.js 现场生成，运行时加载
+let GENERATED_PACKS = {};
+const allPacks = () => ({ ...BUILTIN_PACKS, ...GENERATED_PACKS });
+const STEPS = [
+  { id: 'overview', label: '① 建议概览' },
+  { id: 'probe', label: '② 关键条件' },
+  { id: 'cards', label: '③ 逐条核对' },
+  { id: 'switch', label: '④ 条件切换' },
+  { id: 'next', label: '⑤ 下一步' },
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cut = (s, n) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+// ── 运行状态 ──────────────────────────────────────────────────
+let pack = null;
+let fieldIndex = {};
+let cards = [];
+let profile = {};
+let cache = {};
+let prevProfile = {};
+let stage = 'overview';
+let reached = new Set(['overview']);
+let lastFocus = null;
+
+// ══ 启动 ═════════════════════════════════════════════════════
+async function boot() {
+  bindGlobal();
+  await loadGeneratedIndex();
+  renderPackSwitch();
+
+  // 小窗模式：URL 带 ?q= 时现场生成检查器，不再落在预置场景
+  const q = new URLSearchParams(location.search).get('q');
+  if (q && q.trim()) {
+    await startLiveGenerate(q.trim());
+    return;
+  }
+  await loadPack('study');
+}
+
+/** 现场生成：消费 SSE，落成一个 pack */
+async function startLiveGenerate(question) {
+  const live = $('liveGen');
+  const bar = $('liveGenBar');
+  const text = $('liveGenText');
+  live.hidden = false;
+
+  try {
+    const res = await fetch(`/api/generate?q=${encodeURIComponent(question)}`);
+    if (!res.ok || !res.body) throw new Error(`生成接口 ${res.status}`);
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let done = null;
+
+    for (;;) {
+      const { value, done: fin } = await reader.read();
+      if (fin) break;
+      buf += dec.decode(value, { stream: true });
+      // SSE 帧以空行分隔
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) >= 0) {
+        const frame = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        let ev = 'message', data = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event:')) ev = line.slice(6).trim();
+          else if (line.startsWith('data:')) data += line.slice(5).trim();
+        }
+        if (!data) continue;
+        let msg; try { msg = JSON.parse(data); } catch { continue; }
+
+        if (ev === 'step') {
+          bar.style.width = `${(msg.step / 4) * 100}%`;
+          text.textContent = msg.text;
+        } else if (ev === 'error') {
+          text.innerHTML = `<b>生成失败：</b>${esc(msg.message)}<br>已回退到预置场景。`;
+          bar.style.width = '100%';
+          setTimeout(async () => { live.hidden = true; await loadPack('study'); }, 1200);
+          return;
+        } else if (ev === 'done') {
+          done = msg;
+        }
+      }
+    }
+
+    if (!done || !done.pack || !done.cards?.length) throw new Error('生成结果为空');
+    bar.style.width = '100%';
+    text.textContent = `生成完成：${done.cards.length} 条建议 · ${done.totalMs}ms`;
+    await applyLivePack(done.pack, done.cards);
+    live.hidden = true;
+  } catch (e) {
+    // 单文件 / 无后端环境：没有 /api/generate，回退预置场景
+    text.textContent = `现场生成不可用（${e.message}），已加载预置场景。`;
+    bar.style.width = '100%';
+    setTimeout(async () => { live.hidden = true; await loadPack('study'); }, 1200);
+  }
+}
+
+/** 把现场生成的 pack + cards 装进当前会话 */
+async function applyLivePack(p, cs) {
+  // 预置生成包里可能已有同题目的（如演示用的"要不要考公务员"）。
+  // 不清掉会在场景栏并列出两个同名按钮 —— 真实点击时发现的。
+  for (const [k, v] of Object.entries(GENERATED_PACKS)) {
+    if (k !== p.id && v.question === p.question) delete GENERATED_PACKS[k];
+  }
+
+  GENERATED_PACKS[p.id] = { ...p, _cards: cs, _meta: {
+    cardCount: cs.length,
+    fieldCount: p.fields.length,
+    timing: { totalMs: p.generatedMs },
+    note: '由当前问题现场检索生成',
+  } };
+  pack = GENERATED_PACKS[p.id];
+  fieldIndex = buildFieldIndex(pack);
+  cards = cs;
+  resetSession();
+  renderMockPage();
+  renderOverview();
+  renderProbe();
+  renderPackSwitch();
+}
+
+/**
+ * 加载生成包。失败不阻塞主流程 ——
+ * 手写包是基准，生成包是增量，没有也要能用。
+ */
+async function loadGeneratedIndex() {
+  for (const [id, d] of Object.entries(INLINE_GENERATED)) {
+    GENERATED_PACKS[id] = { ...d.pack, _cards: d.cards, _meta: d.meta };
+  }
+}
+
+async function loadPack(id) {
+  pack = allPacks()[id];
+  if (!pack) throw new Error(`未知领域包 ${id}`);
+  fieldIndex = buildFieldIndex(pack);
+
+  if (pack._cards) {
+    // 生成包：卡片已随索引一起加载
+    cards = pack._cards;
+  } else {
+    cards = INLINE_DATA[id].cards;
+  }
+
+  resetSession();
+  renderMockPage();
+  renderOverview();
+  renderProbe();
+  renderPackSwitch();
+}
+
+function resetSession() {
+  profile = {}; cache = {}; prevProfile = {};
+  reached = new Set(['overview']);
+  show('overview');
+}
+
+// ══ 外壳：模拟知乎问题页 ═════════════════════════════════════
+function renderPackSwitch() {
+  const builtin = Object.values(BUILTIN_PACKS);
+  const generated = Object.values(GENERATED_PACKS);
+
+  const btn = (p, isGen) => `
+    <button class="pack-btn${isGen ? ' is-generated' : ''}" type="button" data-pack="${p.id}"
+      aria-pressed="${pack && p.id === pack.id ? 'true' : 'false'}"
+      title="${isGen ? '由检索结果现场生成' : '字段表经人工校对'}">${esc(p.name)}${isGen ? '<span class="gen-dot">自动</span>' : ''}</button>`;
+
+  $('packSwitch').innerHTML =
+    builtin.map((p) => btn(p, false)).join('')
+    + (generated.length
+      ? `<span class="pack-sep">现场生成</span>${generated.map((p) => btn(p, true)).join('')}`
+      : '');
+}
+
+function renderMockPage() {
+  const m = pack.mockPage;
+  $('qTitle').textContent = m.questionTitle;
+  $('qMeta').textContent = m.questionMeta;
+  $('qBody').textContent = m.questionBody;
+
+  // 生成包必须明示来源与抽取方式，不能让人以为是人工整理的
+  const banner = $('genBanner');
+  if (pack._meta) {
+    const t = pack._meta.timing || {};
+    banner.hidden = false;
+    banner.innerHTML = `
+      <strong>这个检查器是现场生成的</strong>
+      输入「${esc(pack.question)}」后检索 ${pack._meta.cardCount} 条回答，
+      反推出 ${pack._meta.fieldCount} 个判定条件，耗时 ${t.totalMs ?? '—'}ms。
+      <span class="gen-note">${esc(pack._meta.note || '')}</span>`;
+  } else {
+    banner.hidden = true;
+  }
+  $('drawerTitle').textContent = '这条回答适合你吗';
+
+  // 页脚措辞必须跟着包类型走：
+  // 对现场生成的包说"经人工校对"是假话，实测时发现过这个问题。
+  const foot = $('footNote');
+  if (foot) {
+    foot.textContent = pack._meta
+      ? '材料来自知乎公开内容，均附原文链接；前提由规则自动抽取，未经人工校对。本工具只做前提核对，不替你做决定。'
+      : '材料来自知乎公开内容，均附原文链接；抽取结果经人工校对。本工具只做前提核对，不替你做决定。';
+  }
+
+  // 挑两条主张相反的卡片作为答案流
+  const shown = pickContrastPair();
+  $('answerList').innerHTML = shown.map((c) => `
+    <article class="zh-answer">
+      <div class="zh-a-author">
+        <div class="zh-avatar">${esc((c.source.author || '知').slice(0, 1).toUpperCase())}</div>
+        <div>
+   <div class="zh-a-name">@${esc(c.source.author || '匿名用户')}</div>
+   <div class="zh-a-bio">${esc(c.authorSelfStated || '知乎用户')}</div>
+ </div>
+      </div>
+      <div class="zh-a-text">${esc(cut(c.evidence[0]?.text ?? c.claim, 190))}<span class="fold"> 　阅读全文 ▾</span></div>
+      <div class="zh-a-foot">
+        <span>赞同</span><span>评论</span><span>收藏</span>
+      </div>
+      <button class="adapt-entry" type="button" data-entry="${c.id}">
+        <span class="ae-mark">◑</span>
+        <span class="ae-main">这条回答适合你吗？它依赖 ${c.preconditions.length || '若干'} 个前提</span>
+        <span class="ae-sub">核对 →</span>
+      </button>
+    </article>
+  `).join('');
+}
+
+/** 找一对主张相反的卡片：优先 tradeoffAxis 不同、且样本类型不同 */
+function pickContrastPair() {
+  const withAxis = cards.filter((c) => c.tradeoffAxis && c.evidence.length);
+  for (const a of withAxis) {
+    const b = withAxis.find((x) => x.tradeoffAxis !== a.tradeoffAxis && x.sampleKind !== a.sampleKind);
+    if (b) return [a, b];
+  }
+  return cards.slice(0, 2);
+}
+
+// ══ ① 概览 ═══════════════════════════════════════════════════
+function renderOverview() {
+  const [a, b] = pickContrastPair();
+  $('conflictPair').innerHTML = [
+    { c: a, q: '有人说' },
+    { c: b, q: '也有人说' },
+  ].map(({ c, q }) => c ? `
+    <div class="conflict-item">
+      <div class="q">${q}</div>
+      <div class="a">${esc(c.claim)}</div>
+      <div class="who">— @${esc(c.source.author || '匿名用户')}</div>
+    </div>` : '').join('');
+
+  $('cardCount').textContent = String(cards.length);
+
+  $('pathList').innerHTML = cards.map((c) => {
+    const prem = c.preconditions.length
+      ? c.preconditions.map((p) => fieldIndex[p.field]?.label || p.field).join('；')
+      : '（未声明明确前提）';
+    return `
+      <div class="path-item">
+        <div class="claim">${esc(c.claim)}</div>
+        <div class="path-field">
+   <div class="k">最有力依据</div>
+          <div class="v">${esc(cut(c.evidence[0]?.text ?? '', 110))}</div>
+        </div>
+ <div class="path-field">
+   <div class="k">所需前提</div>
+   <div class="v">${esc(prem)}</div>
+        </div>
+        ${c.counterexample ? `
+          <div class="path-field">
+     <div class="k">最难回应的反例</div>
+     <div class="v">${esc(cut(c.counterexample.text, 110))}</div>
+   </div>` : ''}
+        <div class="path-src">
+          <a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.title)} — @${esc(c.source.author || '匿名')}</a>
+          ${c.coverage === 'summary_only' ? '<span class="coverage-tag">（基于摘要分析）</span>' : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  const spots = corpusBlindSpots(cards);
+  const box = $('blindspot');
+  box.hidden = spots.length === 0;
+  box.innerHTML = spots.map((s) => `<div><strong>样本盲区</strong>　${esc(s.text)}</div>`).join('');
+}
+
+// ══ ② 追问 ═══════════════════════════════════════════════════
+function probeItemHTML(f) {
+  const tag = KIND_LABEL[f.kind] || '背景';
+  const head = `
+    <div class="q-row">
+      <span class="q-text">${esc(f.question)}</span>
+      <span class="kind-tag ${f.kind}">${esc(tag)}</span>
+    </div>
+    ${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}`;
+
+  if (f.input === 'number') {
+    return `<div class="probe-item" data-field="${f.key}">${head}
+      <div class="num-input">
+        <input type="number" min="0" max="999" data-num="${f.key}"
+          placeholder="不填即待核实" aria-label="${esc(f.label)}" />
+ <span>${esc(f.unit || '')}</span>
+      </div></div>`;
+  }
+
+  return `<div class="probe-item" data-field="${f.key}" data-kind="${f.kind}">${head}
+    <div class="opts" role="group" aria-label="${esc(f.label)}">
+      ${(f.options || []).map((o) => `
+        <button class="opt" type="button" role="radio" aria-checked="false" aria-pressed="false"
+   data-field="${f.key}" data-value="${esc(o.value)}">${esc(o.label)}</button>`).join('')}
+      <button class="opt opt-skip" type="button" aria-pressed="true"
+        data-field="${f.key}" data-value="">不确定，跳过</button>
+    </div></div>`;
+}
+
+function renderProbe() {
+  // 仅展示字段不进入追问：它们不参与判定，问了也不会影响结果
+  const askable = pack.fields.filter((f) => f.kind !== DISPLAY_ONLY);
+  const core = pack.coreFields.map((k) => askable.find((f) => f.key === k)).filter(Boolean);
+  const extra = askable.filter((f) => !pack.coreFields.includes(f.key));
+
+  $('probeForm').innerHTML = core.map(probeItemHTML).join('')
+    + (extra.length ? `
+      <details class="more-probe">
+        <summary>还有 ${extra.length} 个补充条件（可选，不答按"待核实"处理）</summary>
+        <div class="more-body">${extra.map(probeItemHTML).join('')}</div>
+      </details>` : '');
+}
+
+// ══ ③ 卡片 ═══════════════════════════════════════════════════
+function renderCards() {
+  cache = buildCache(cards, profile, fieldIndex);
+
+  $('legend').innerHTML = Object.values(STATUS).map((s) => {
+    const m = { partial: ['--ok-soft', '--ok'], conflict: ['--conflict-soft', '--conflict'],
+      insufficient: ['--warn-soft', '--warn'] }[s];
+    return `<span style="background:var(${m[0]});color:var(${m[1]})">${STATUS_LABEL[s]}</span>`;
+  }).join('');
+
+  const order = { conflict: 0, partial: 1, insufficient: 2 };
+  const sorted = [...cards].sort((a, b) => order[status(a, profile)] - order[status(b, profile)]);
+  $('cardList').innerHTML = sorted.map((c) => cardHTML(renderCard(c, profile, fieldIndex))).join('');
+}
+
+function chip(x, bad) {
+  return `<span class="chip${bad ? ' bad' : ''}">${esc(x.label || x.text)}<span class="kl">${esc(x.kindLabel || '')}</span></span>`;
+}
+
+function cardHTML(r) {
+  const p = [`
+    <div class="card" data-status="${r.status}" data-id="${r.id}">
+      <div class="card-top">
+        <div class="card-claim">${esc(r.claim)}</div>
+ <span class="status-pill" data-s="${r.status}">${r.statusLabel}</span>
+      </div>
+      <div class="card-headline">${esc(r.headline)}</div>`];
+
+  if (r.satisfied.length) {
+    p.push(`<div class="card-field"><div class="k">可以借鉴的部分</div>
+      <div class="v">${r.satisfied.map((x) => chip(x, false)).join('')}</div></div>`);
+  }
+  if (r.conflicted.length) {
+    p.push(`<div class="card-field"><div class="k">与你冲突的前提</div>
+      <div class="v">${r.conflicted.map((x) => `<span class="chip bad">${esc(x.text)}</span>`).join('')}</div></div>`);
+  }
+  if (r.unknown.length) {
+    p.push(`<div class="card-field"><div class="k">尚待核实</div>
+      <div class="v">${r.unknown.map((x) => chip(x, false)).join('')}</div></div>`);
+  }
+  if (r.unmappedPreconditions?.length) {
+    p.push(`<div class="card-field"><div class="k">无法核对的前提</div>
+      ${r.unmappedPreconditions.map((u) => `<div class="quote">${esc(u)}</div>`).join('')}</div>`);
+  }
+
+  p.push(`<div class="card-field"><div class="k">原文依据</div>
+    ${r.evidence.map((e) => `<div class="quote">${esc(e)}</div>`).join('')}</div>`);
+
+  if (r.costs.length) {
+    p.push(`<div class="card-field"><div class="k">选择它的代价</div>
+      <div class="v">${r.costs.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>`);
+  }
+  if (r.factualClaims.length) {
+    const label = { valid: '仍然有效', stale: '可能已失效，建议核对', unverified: '存疑待核' };
+    p.push(`<div class="card-field"><div class="k">关键事实核查</div>
+      <div class="v">${r.factualClaims.map((f) =>
+ `<div>${esc(f.text)}<span class="claim-status ${f.status}">${label[f.status]}</span></div>`).join('')}</div></div>`);
+  }
+  if (r.counterexampleVisible && r.counterexampleText) {
+    p.push(`<div class="counter">
+      <div class="k">${r.counterexampleUrgent
+        ? '最强反例 · 这条越适合你，越需要看它'
+        : '最强反例 · 判断尚未完成，先看看反面'}</div>
+      <div>${esc(r.counterexampleText)}</div></div>`);
+  }
+  if (r.authorSelfStated) {
+    p.push(`<div class="card-field" style="margin-top:11px">
+      <div class="v" style="font-size:12px;color:var(--muted)">${esc(r.authorSelfStated)}</div></div>`);
+  }
+
+  p.push(`<div class="path-src">
+    <a href="${esc(r.source.url)}" target="_blank" rel="noopener">原文：${esc(r.source.title)}</a>
+    ${r.coverage === 'summary_only' ? '<span class="coverage-tag">（基于摘要分析）</span>' : ''}
+  </div></div>`);
+  return p.join('');
+}
+
+// ══ ④ 条件切换 ═══════════════════════════════════════════════
+function renderSwitch() {
+  prevProfile = { ...profile };
+  $('switchButtons').innerHTML = (pack.switches || []).map((s, i) => `
+    <button class="switch-btn" type="button" aria-pressed="false" data-idx="${i}">${esc(s.label)}</button>
+  `).join('');
+  $('ignoredNote').hidden = true;
+  applySwitch(prevProfile, prevProfile);
+}
+
+function applySwitch(from, to) {
+  const cls = classifyChanges(cards, from, to, fieldIndex);
+  const diffs = diffProfile(cards, from, to, fieldIndex, cache);
+  const touched = diffs.filter((d) => d.touched);
+  const untouched = diffs.filter((d) => !d.touched);
+
+  const sum = $('changeSummary');
+  sum.hidden = false;
+  if (touched.length === 0) {
+    sum.innerHTML = `
+      <div class="change-block">
+        <div class="k">判断结果</div>
+        <div class="v"><b>没有任何一张卡片改判。</b>你提供的信息不属于任何一条建议的成立前提，所以它没有进入判断。</div>
+      </div>
+      <div class="change-block">
+        <div class="k">这意味着什么</div>
+ <div class="v">这个工具不会因为你多说了一句话就顺着你改结论。</div>
+      </div>`;
+  } else {
+    const first = (arr, fn, empty) => (arr.length ? fn(arr) : empty);
+    sum.innerHTML = `
+      <div class="change-block">
+        <div class="k">失去依据（${cls.lostBasis.length}）</div>
+        <div class="v">${first(cls.lostBasis,
+          (a) => a.map((d) => `<b>${esc(cut(d.card.claim, 30))}</b>`).join('<br>'), '暂无')}</div>
+      </div>
+      <div class="change-block">
+        <div class="k">成本仍然存在（${cls.costRemains.length}）</div>
+ <div class="v">${first(cls.costRemains,
+          (a) => `这些建议的前提没变，代价也照旧：${esc(a[0].card.costs[0] ?? '')}`, '暂无')}</div>
+      </div>
+      <div class="change-block">
+        <div class="k">取舍更重要（${cls.tradeoffSharper.length}）</div>
+        <div class="v">${cls.tradeoffSharper.length
+   ? '两个相反方向的建议同时成立，需要你自己排序' : '暂无'}</div>
+      </div>
+      <div class="change-block">
+        <div class="k">仍不确定（${cls.stillUncertain.length}）</div>
+ <div class="v">还有 ${cls.stillUncertain.length} 条卡片的判断依赖尚未核实的事实</div>
+      </div>`;
+  }
+
+  const flipped = touched.filter((d) => d.status !== d.statusNext);
+  const same = touched.filter((d) => d.status === d.statusNext);
+
+  const note = touched.length
+    ? `<p class="diff-note">这是一次<b>试算</b>，不会改掉你前面的回答。
+ ${flipped.length} 条判断发生变化，${same.length} 条前提翻转但结论未变，
+        其余 ${untouched.length} 条<b>完全没有被重新计算</b>。</p>`
+    : `<p class="diff-note">全部 ${untouched.length} 条保持不变，没有一张卡片进入重算流程。</p>`;
+
+  const item = (d) => {
+    const ex = explainChange(d, fieldIndex);
+    const eq = d.status === d.statusNext;
+    return `
+      <div class="diff-item">
+        <div class="diff-head">
+          <span class="claim">${esc(d.card.claim)}</span>
+          <span class="transition">
+     <span class="status-pill" data-s="${d.status}">${STATUS_LABEL[d.status]}</span>
+     <span class="arrow">${eq ? '＝' : '→'}</span>
+            <span class="status-pill" data-s="${d.statusNext}">${STATUS_LABEL[d.statusNext]}</span>
+          </span>
+ </div>
+        <div class="explain-line">${esc(ex.detail)}${eq ? '；但该卡片还有其他前提支撑，结论维持原状' : ''}
+   <span class="reason">${esc(ex.reasoning)}</span></div>
+      </div>`;
+  };
+
+  $('diffCards').innerHTML = note
+    + flipped.map(item).join('') + same.map(item).join('')
+    + untouched.slice(0, 4).map((d) => `
+      <div class="diff-item untouched">
+ <div class="diff-head"><span class="claim">${esc(d.card.claim)}</span>
+   <span class="untouched-tag">未进入重算</span></div>
+      </div>`).join('')
+    + (untouched.length > 4
+      ? `<p class="diff-note">另有 ${untouched.length - 4} 条同样未进入重算。</p>` : '');
+}
+
+// ══ ⑤ 下一步 ═════════════════════════════════════════════════
+function renderNext() {
+  // 两种 nextTasks 形态要都支持：
+  //   手写包用 match(profile) 函数，表达力强；
+  //   生成包是 JSON，只能用 matchField 字段（JSON 里放不了函数）。
+  const hit = (t) => {
+    if (typeof t.match === 'function') return t.match(profile);
+    if (t.matchField === null || t.matchField === undefined) return true;
+    return profile[t.matchField] !== undefined;
+  };
+  const task = pack.nextTasks.find(hit) || pack.nextTasks[pack.nextTasks.length - 1];
+  $('nextTask').innerHTML = `
+    <div class="task-title">${esc(task.title)}</div>
+    <div class="task-body">${esc(task.body)}</div>
+    <ul>${task.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`;
+
+  const unverified = cards.flatMap((c) => c.factualClaims.filter((f) => f.status === 'unverified'));
+  $('caveat').innerHTML = `<b>需要说明的是：</b>${esc(pack.caveat)}决定权始终在你手上。`
+    + (unverified.length
+      ? `<br><br>当前还有 ${unverified.length} 条关键事实未经核实，界面上标为「存疑待核」。` : '');
+}
+
+// ══ 导航 ═════════════════════════════════════════════════════
+function renderSteps() {
+  $('steps').innerHTML = STEPS.map((s) => `
+    <button class="step" type="button" data-step="${s.id}"
+      aria-current="${s.id === stage ? 'true' : 'false'}"
+      data-done="${reached.has(s.id) && s.id !== stage ? '1' : '0'}"
+      ${reached.has(s.id) ? '' : 'disabled'}>${s.label}</button>
+  `).join('');
+}
+
+function show(next) {
+  stage = next;
+  reached.add(next);
+  STEPS.forEach((s) => {
+    const el = $(`stage-${s.id}`);
+    if (el) el.hidden = s.id !== next;
+  });
+  renderSteps();
+  const body = document.querySelector('.drawer-body');
+  if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goto(next) {
+  if (next === 'cards') renderCards();
+  if (next === 'switch') renderSwitch();
+  if (next === 'next') renderNext();
+  show(next);
+}
+
+function openDrawer() {
+  lastFocus = document.activeElement;
+  const d = $('drawer');
+  $('drawerMask').hidden = false;
+  d.hidden = false;
+  // 入场动画用一次性 class 触发；元素从 display:none 恢复时
+  // 直接依赖 animation 会卡在起始帧，必须重新挂载 class。
+  d.classList.remove('is-entering');
+  void d.offsetWidth;     // 强制回流，让动画重新开始
+  d.classList.add('is-entering');
+  // 动画是纯装饰：播完立即摘掉 class，让元素回到基础规则的终态。
+  // 某些环境（无头浏览器、省电模式）动画时钟不推进，
+  // 不兜底就会永远停在起始位移上，导致抽屉偏移、右侧溢出。
+  const drop = () => d.classList.remove('is-entering');
+  d.addEventListener('animationend', drop, { once: true });
+  setTimeout(drop, 400);
+  document.body.style.overflow = 'hidden';
+  $('closeDrawer').focus();
+}
+
+function closeDrawer() {
+  $('drawerMask').hidden = true;
+  $('drawer').classList.remove('is-entering');
+  $('drawer').hidden = true;
+  document.body.style.overflow = '';
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+}
+
+// ══ 事件（全部用委托，绑定一次） ═══════════════════════════════
+function bindGlobal() {
+  // 领域包切换
+  $('packSwitch').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.pack-btn');
+    if (!btn || btn.dataset.pack === pack?.id) return;
+    await loadPack(btn.dataset.pack);
+  });
+
+  // 答案页入口条
+  $('answerList').addEventListener('click', (e) => {
+    if (!e.target.closest('.adapt-entry')) return;
+    openDrawer();
+  });
+
+  $('drawerMask').addEventListener('click', closeDrawer);
+  $('closeDrawer').addEventListener('click', closeDrawer);
+  $('closeDrawer2').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer();
+  });
+
+  // 步骤导航：只能回到已到达的步骤
+  $('steps').addEventListener('click', (e) => {
+    const b = e.target.closest('.step');
+    if (!b || b.disabled) return;
+    goto(b.dataset.step);
+  });
+
+  $('toProbe').addEventListener('click', () => goto('probe'));
+  $('toCards').addEventListener('click', () => goto('cards'));
+  $('toSwitch').addEventListener('click', () => goto('switch'));
+  $('toNext').addEventListener('click', () => goto('next'));
+
+  const restart = () => { resetSession(); renderProbe(); };
+  $('restartBtn').addEventListener('click', restart);
+  $('restartBtn2').addEventListener('click', restart);
+
+  // 追问表单
+  const form = $('probeForm');
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('.opt');
+    if (!btn) return;
+    const f = btn.dataset.field;
+    form.querySelectorAll(`.opt[data-field="${f}"]`).forEach((b) => {
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-checked', 'false');
+    });
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-checked', 'true');
+    if (btn.dataset.value === '') delete profile[f];
+    else profile[f] = btn.dataset.value;
+  });
+  form.addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-num]');
+    if (!inp) return;
+    const k = inp.dataset.num;
+    if (inp.value === '') delete profile[k];
+    else profile[k] = Number(inp.value);
+  });
+
+  // 条件切换
+  $('switchButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('.switch-btn');
+    if (!btn) return;
+    $('switchButtons').querySelectorAll('.switch-btn')
+      .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    applySwitch(prevProfile, { ...prevProfile, ...pack.switches[Number(btn.dataset.idx)].patch });
+  });
+
+  const submitIrrelevant = () => {
+    const v = $('irrelevantInput').value.trim();
+    if (!v) return;
+    // 关键：这段文字根本不写进 profile。
+    // "不改判"不是模型自觉，而是这里没有写入路径。
+    const ignored = explainIgnored(v, cards, fieldIndex);
+    const note = $('ignoredNote');
+    note.hidden = false;
+    note.innerHTML = ignored
+      ? `「${esc(v)}」<br>${esc(ignored.note)}`
+      : `「${esc(v)}」提到了某个已有前提字段，请改用上方的条件按钮。`;
+
+    $('switchButtons').querySelectorAll('.switch-btn')
+      .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    applySwitch(prevProfile, prevProfile);
+  };
+  $('irrelevantBtn').addEventListener('click', submitIrrelevant);
+  $('irrelevantInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitIrrelevant(); }
+  });
+}
+
+boot();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "experience-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "这条回答适合你吗 —— 把建议拆成可核查的前提",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {}
+}

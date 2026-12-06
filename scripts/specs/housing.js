@@ -1,0 +1,320 @@
+/**
+ * 买房场景的抽取结果（对 data/corpus_housing_raw.json 的结构化抽取）
+ *
+ * 抽取由 LLM 完成、人工逐条校对；每条 corpusIndex 指向原始语料。
+ * 本文件只有数据，没有判断逻辑。
+ *
+ * 这个包的字段与读研包完全不重合，用于验证判定内核与领域无关。
+ */
+
+export default [
+  {
+    corpusIndex: 11,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '真正压垮人的往往不是月供太高，而是首付给太多把现金花光了；要算的是现金安全，不只是资产安全',
+    evidence: [
+      { text: '他这次唯一的失误，是首付给太高。掏出去快八十万，把手上的现金花光了。现金一少，贷款是少了，月供是轻了，但你留在手上的钱也没了。' },
+      { text: '月供是慢慢流出去的血，现金是一次性失掉的血。流得慢，你还有时间反应；一下子失掉，你连反应的机会都没有。' },
+    ],
+    preconditions: [
+      { field: 'cash_left_after_down', op: 'in', value: ['over_12m', '6_12m'], necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['提高贷款比例会增加总利息支出'],
+    tradeoffAxis: 'cashflow',
+    counterexample: {
+      text: '作者自己的案例里，当事人月入六七万、手上三套房，照样在还了第一个月月供后就慌到想断供——高收入并不豁免现金风险。',
+      corpusIndex: 11,
+    },
+    factualClaims: [],
+    authorSelfStated: '作者自述：在广深从事买房与贷款咨询',
+    topic: '现金账',
+  },
+  {
+    corpusIndex: 16,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '"月供还得起就行"是个危险的标准：首付门槛降低的代价藏在月供里，买得起的人变多了但压力在增加',
+    evidence: [
+      { text: '过去买一套300万的房子，首付90万，加上税费杂费，基本要100万现金打底。现在首付的门槛低了，50万现金就能买得到。但代价藏在月供里。多贷100万，月供从过去的6500，悄悄涨到现在的一万出头。' },
+      { text: '月供一万出头，只要家庭收入高于这个数一倍，以银行的标准来看，客观上就是安全的。可对于买到房子的小伙伴来讲，买房之后的日子过得踏不踏实，就是另外一回事了。' },
+    ],
+    preconditions: [
+      { field: 'monthly_payment_ratio', op: 'in', value: ['under_30', '30_50'], necessity: 'hard' },
+      { field: 'job_stability', op: 'neq', value: 'volatile', necessity: 'soft' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['二三十年的固定支出', '为省月供可能买到过远的房子', '担心失业而错失跳槽机会'],
+    tradeoffAxis: 'cashflow',
+    counterexample: null,
+    factualClaims: [
+      { text: '银行按"月收入覆盖月供两倍"认定安全，该标准不考虑家庭主观承压能力', status: 'unverified' },
+    ],
+    authorSelfStated: '作者自述：帮 400 多位粉丝在广州处理买房贷款问题',
+    topic: '月供账',
+  },
+  {
+    corpusIndex: 21,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '租买之争的真正差别在时间维度：买方起点高、租方斜率大，两条净资产曲线会在某一年交叉，找到那个临界点才有意义',
+    evidence: [
+      { text: '买房是先掏一大笔首付，慢慢把贷款还成本金，房价按年涨；租房是把首付拿去理财，每月省下的差额也投进去。两条净资产曲线：一条起点高，一条斜率大。' },
+      { text: '默认这套：300 万的房子、35% 首付、3.1% 利率、30 年、月租 6000、房价年涨 2%、理财 3%。两条线在第 23.3 年交叉。' },
+    ],
+    preconditions: [
+      { field: 'city_settled', op: 'eq', value: 'yes', necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['2% 的卖出成本', '需要长期持有才能跨过交叉点'],
+    tradeoffAxis: 'stability',
+    counterexample: {
+      text: '按该模型的默认参数，交叉点在第 23.3 年——如果持有年限短于这个数，租房一侧的净资产反而更高。',
+      corpusIndex: 21,
+    },
+    factualClaims: [
+      { text: '交叉点高度依赖房价涨幅与理财收益率假设，参数一变结论可能反转', status: 'unverified' },
+    ],
+    authorSelfStated: null,
+    topic: '租买临界',
+  },
+  {
+    corpusIndex: 24,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '租售比有用但没有万能分界线："超过多少万就该租"不成立；同样价格不同租金，比较结果可能完全相反',
+    evidence: [
+      { text: '"超过100万元就应该租"并不成立。同样是200万元，月租2500元，毛租金回报率为1.5%；月租5000元，就是3%。买入价一样，比较结果却可能差很多。' },
+      { text: '如果城市还没选定，工作可能变动，买完房手里的现金就所剩无几，而同等条件租金又明显低于购房资金成本，我会倾向先租。' },
+      { text: '还有一个容易忽略的地方：租售比上升，可能是房价下降快于租金下降，并不一定代表房东收到的租金更多。' },
+    ],
+    preconditions: [
+      { field: 'rent_to_price_ratio', op: 'neq', value: 'unknown', necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['租房面临搬家、涨租、房东提前收房', '无法随心装修', '子女入学规则可能不同'],
+    tradeoffAxis: 'flexibility',
+    counterexample: {
+      text: '作者也给出了相反条件：如果确定长期住、重视装修自由和居住稳定、首付月供不影响正常生活，为这些价值买单同样说得通。',
+      corpusIndex: 24,
+    },
+    factualClaims: [
+      { text: '截至 2026 年 4 月，50 城租金房价比均值为 2.27%（中指研究院）', status: 'valid', link: 'https://www.zhihu.com/' },
+    ],
+    authorSelfStated: null,
+    topic: '租售比',
+  },
+  {
+    corpusIndex: 27,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '用回本年限做粗判：20 年内回本值得买，25 年勉强考虑，30 年以上除非刚需不必考虑',
+    evidence: [
+      { text: '靠租金25年才能回本的，勉强可以考虑一下。靠租金30年以上才回本的，除非非买不可的刚需，否则不用考虑。' },
+      { text: '100多万是很大一笔钱，普通人买要贷款。把资金使用成本算上，120w的房子到手可能在150w以上。' },
+    ],
+    preconditions: [
+      { field: 'rent_to_price_ratio', op: 'in', value: ['over_3', '2_3'], necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['贷款资金使用成本会抬高实际总价'],
+    tradeoffAxis: 'cashflow',
+    counterexample: null,
+    factualClaims: [],
+    authorSelfStated: '作者自述：回老家看过带装修总价 36 万、月租 1500–1800 的二手回迁房',
+    topic: '回本年限',
+  },
+  {
+    corpusIndex: 15,
+    sampleKind: 'failure',
+    coverage: 'full_text',
+    claim: '在收入不稳、存款微薄的情况下靠借钱凑首付买房，最终可能断供被法拍；焦虑驱动的买入会放大所有风险',
+    evidence: [
+      { text: '我忽略了自己普通的收入、不稳定的工作、微薄的存款，一心只想拥有一套属于自己的房子。我掏空了自己所有积蓄，又四处借钱、透支信用，凑够了首付。' },
+      { text: '行业下行、收入缩水，原本勉强够支撑的工资，瞬间捉襟见肘。我开始拆东墙补西墙，借钱还贷、透支额度。' },
+    ],
+    preconditions: [
+      { field: 'job_stability', op: 'eq', value: 'stable', necessity: 'hard' },
+      { field: 'cash_left_after_down', op: 'neq', value: 'almost_none', necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['断供后房产被法拍', '长期不敢社交、不敢生病、不敢换工作'],
+    tradeoffAxis: 'cashflow',
+    counterexample: null,
+    factualClaims: [],
+    authorSelfStated: '作者自述：冲动买房后断供，房产进入法拍流程',
+    topic: '失败案例',
+  },
+  {
+    corpusIndex: 17,
+    sampleKind: 'failure',
+    coverage: 'full_text',
+    claim: '售楼处的紧迫感制造会让人在未算清账的情况下交定金；定金极难退回，冷静后的后悔代价很高',
+    evidence: [
+      { text: '这个楼层就剩最后一套了、今天优惠最大、明天就要涨价了、再不订就被别人抢走了。普通人待在那种环境里，真的很容易被带着走。' },
+      { text: '回到家安静下来，躺在床上根本睡不着。就开始忍不住算账，算首付多少钱、月供每个月要还多少、还二三十年是啥概念。越算越慌。' },
+      { text: '签了字就是你个人违约，定金一律不退，公司规定，谁来都没用。' },
+    ],
+    preconditions: [],
+    unmappedPreconditions: [],
+    costs: ['几万元定金可能无法退回', '反复交涉的时间与心理成本'],
+    tradeoffAxis: null,
+    counterexample: null,
+    factualClaims: [
+      { text: '认购书签署后定金是否可退，取决于合同条款与当地司法实践，并非一律不退', status: 'unverified' },
+    ],
+    authorSelfStated: null,
+    topic: '失败案例',
+  },
+  {
+    corpusIndex: 12,
+    sampleKind: 'success',
+    coverage: 'full_text',
+    claim: '买自己住得起、用得上的房子：全款买一套偏一点的房，换来的是不用还贷的松弛感',
+    evidence: [
+      { text: '此刻，我拥有一套自己住得起、用得上的房子，我感到很幸福。虽然只是96平三房，虽然偏了点，但每个月不用还贷的日子，我体会到了一个家真正的松弛感。' },
+      { text: '这一次，我比三年前清醒许多：绝不碰首付贷，月供不能有太大压力，排除肇庆、清远这类远郊楼盘，房子买来要能尽快入住。' },
+    ],
+    preconditions: [
+      { field: 'monthly_payment_ratio', op: 'eq', value: 'under_30', necessity: 'hard' },
+      { field: 'housing_need', op: 'in', value: ['settle', 'school'], necessity: 'soft' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['位置偏，通勤时间长'],
+    tradeoffAxis: 'stability',
+    counterexample: {
+      text: '作者自己回顾 2018 年看过的远郊盘：当年若头脑一热靠首付贷买入，如今二手单价从八千多跌到三千多，"肠子都要悔青"。',
+      corpusIndex: 12,
+    },
+    factualClaims: [],
+    authorSelfStated: '作者自述：2018 年在广州城中村租房，2021 年攒下近二十万后购房',
+    topic: '成功案例',
+  },
+  {
+    corpusIndex: 14,
+    sampleKind: 'failure',
+    coverage: 'full_text',
+    claim: '购房后的后悔可能严重影响心理状态，这部分代价在决策时几乎不会被计入',
+    evidence: [
+      { text: '本人对购房的决定感到后悔，长期感到抑郁，几乎无心上班，自我逐渐封闭。' },
+    ],
+    preconditions: [],
+    unmappedPreconditions: [
+      '原文未说明具体的首付比例、月供占比与收入情况，无法核对其适用前提',
+    ],
+    costs: ['长期心理压力'],
+    tradeoffAxis: null,
+    counterexample: null,
+    factualClaims: [],
+    authorSelfStated: null,
+    topic: '失败案例',
+  },
+  {
+    corpusIndex: 4,
+    sampleKind: 'mechanism',
+    coverage: 'summary_only',
+    claim: '工作不稳定时，在打工地还是县城买房取决于你是否确定留下，而不是哪边房价便宜',
+    evidence: [
+      { text: '工作不稳定,在县城买房好,还是打工地买房好?' },
+    ],
+    preconditions: [
+      { field: 'city_settled', op: 'neq', value: 'no', necessity: 'hard' },
+      { field: 'job_stability', op: 'neq', value: 'volatile', necessity: 'soft' },
+    ],
+    unmappedPreconditions: [],
+    costs: [],
+    tradeoffAxis: 'flexibility',
+    counterexample: null,
+    factualClaims: [],
+    authorSelfStated: null,
+    topic: '城市选择',
+  },
+  {
+    corpusIndex: 22,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '对买房的执着里混入了大量非居住因素（落户、学位、婚恋、安全感），把这些拆开才知道房子解决的是哪一个',
+    evidence: [
+      { text: '为什么中国人都执着于买房而不是租房?' },
+    ],
+    preconditions: [
+      { field: 'housing_need', op: 'neq', value: 'pressure', necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: [],
+    tradeoffAxis: 'stability',
+    counterexample: null,
+    factualClaims: [],
+    authorSelfStated: null,
+    topic: '动机拆解',
+  },
+  {
+    corpusIndex: 10,
+    sampleKind: 'mechanism',
+    coverage: 'full_text',
+    claim: '月供扛不住时存在与银行协商的空间，但这属于事后补救，不能当成买入时的安全垫',
+    evidence: [
+      { text: '房贷扛不住了咋办?能和银行商量让步吗?' },
+    ],
+    preconditions: [],
+    unmappedPreconditions: [
+      '原文未说明协商成功的条件、比例与适用银行，无法作为可依赖的前提',
+    ],
+    costs: [],
+    tradeoffAxis: null,
+    counterexample: null,
+    factualClaims: [
+      { text: '房贷展期或调整还款方案的可行性因银行与政策而异', status: 'unverified' },
+    ],
+    authorSelfStated: null,
+    topic: '事后补救',
+  },
+  {
+    corpusIndex: 23,
+    sampleKind: 'marketing',
+    coverage: 'full_text',
+    claim: '救市政策（万亿收储、房贷贴息）将改变租售比这一资产定价锚，支撑房价企稳',
+    evidence: [
+      { text: '4000亿房贷贴息：低可信度（20%-40%）。贴息这个事，炒作一段时间了。' },
+      { text: '瑞银判断房地产2027年止跌回稳就是因为租售比与贷款利率达到平衡。' },
+    ],
+    preconditions: [],
+    unmappedPreconditions: [
+      '政策预测类内容，作者自评可信度仅 20%–40%，不构成可核对的适用前提',
+      '引用的机构判断（瑞银 2027 年止跌回稳）未给出原始报告链接，无法溯源',
+    ],
+    costs: [],
+    tradeoffAxis: null,
+    counterexample: null,
+    factualClaims: [
+      { text: '2026 年将出现万亿级房产收储资金', status: 'stale' },
+      { text: '瑞银预测房地产 2027 年止跌回稳', status: 'unverified' },
+    ],
+    authorSelfStated: null,
+    topic: '政策预测',
+  },
+  {
+    corpusIndex: 19,
+    sampleKind: 'failure',
+    coverage: 'full_text',
+    claim: '高首付在房价下行期可能直接蒸发：700 万的房跌到 400 万，300 万首付等于换成了持续承压的资产',
+    evidence: [
+      { text: '朋友是在22年的时候，硬着头皮上了一套市中心700万+的房子。当时首付300万+，贷款400万。结果这两年下来，房子已经跌到400万左右。' },
+      { text: '真正可怕的地方，不在于它是不是"发票上看起来合理"，而在于它会悄无声息地吃掉你每个月的现金流。' },
+    ],
+    preconditions: [
+      { field: 'monthly_payment_ratio', op: 'in', value: ['under_30', '30_50'], necessity: 'hard' },
+      { field: 'housing_need', op: 'neq', value: 'invest', necessity: 'hard' },
+    ],
+    unmappedPreconditions: [],
+    costs: ['首付可能随房价下行而大幅缩水', '月供持续占用现金流'],
+    tradeoffAxis: 'cashflow',
+    counterexample: null,
+    factualClaims: [
+      { text: '该案例中房产两年内从 700 万跌至约 400 万，属个案不代表普遍幅度', status: 'unverified' },
+    ],
+    authorSelfStated: '转述案例：朋友 2022 年购入市中心 700 万房产',
+    topic: '失败案例',
+  },
+];

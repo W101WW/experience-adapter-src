@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>这条回答适合你吗 · 建议前提检查</title>
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+
+<!-- 模拟的知乎问题页外壳。这是产品的真实形态设想：
+     附在已有问题页的流量上，而不是让用户专门打开一个工具站。 -->
+<div class="zh-shell">
+  <div class="zh-topbar">
+    <div class="zh-logo">知乎</div>
+    <div class="zh-search" aria-hidden="true">搜索你感兴趣的内容</div>
+    <div class="zh-demo-tag">组件演示</div>
+  </div>
+
+  <div class="zh-main">
+    <article class="zh-question">
+      <div class="zh-q-switch" id="packSwitch" role="group" aria-label="切换演示场景"></div>
+
+      <div class="gen-banner" id="genBanner" hidden></div>
+
+      <!-- 现场生成进度条：URL 带 ?q= 时显示，完成后隐藏 -->
+      <div class="gen-banner live-gen" id="liveGen" hidden>
+        <strong>正在为这个问题现场生成检查器…</strong>
+        <div class="live-gen-track"><div class="live-gen-bar" id="liveGenBar"></div></div>
+        <div class="live-gen-text" id="liveGenText">准备中…</div>
+      </div>
+
+      <h1 class="zh-q-title" id="qTitle">—</h1>
+      <div class="zh-q-meta" id="qMeta">—</div>
+      <p class="zh-q-body" id="qBody">—</p>
+    </article>
+
+    <div class="zh-answers" id="answerList"></div>
+  </div>
+</div>
+
+<!-- 侧边抽屉：点答案下方入口条后滑出，不打断阅读 -->
+<div class="drawer-mask" id="drawerMask" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="建议前提检查" role="dialog" aria-modal="true">
+
+  <header class="drawer-top">
+    <div class="drawer-title">
+      <span class="mark">◑</span>
+      <span id="drawerTitle">这条回答适合你吗</span>
+    </div>
+    <div class="drawer-actions">
+      <button class="ghost" id="restartBtn" type="button">重来</button>
+      <button class="icon-btn" id="closeDrawer" type="button" aria-label="关闭">✕</button>
+    </div>
+  </header>
+
+  <nav class="steps" id="steps" aria-label="流程进度"></nav>
+
+  <div class="drawer-body">
+
+    <!-- ① 建议路径概览 -->
+    <section class="stage" id="stage-overview">
+      <div class="conflict-pair" id="conflictPair"></div>
+
+      <div class="blindspot" id="blindspot" hidden></div>
+
+      <div class="stage-actions">
+        <button class="primary" id="toProbe" type="button">回答几个问题 →</button>
+      </div>
+
+      <!-- 全部建议默认收起：展开后有十几条、几千像素高，
+           会把行动按钮推到屏幕外面去。 -->
+      <details class="all-paths">
+        <summary>先看看全部 <span id="cardCount">0</span> 条建议</summary>
+        <div class="path-list" id="pathList"></div>
+      </details>
+    </section>
+
+    <!-- ② 关键条件追问 -->
+    <section class="stage" id="stage-probe" hidden>
+      <div class="section-head">
+        <h3>只问真正影响判断的几件事</h3>
+        <p class="sub">不确定的留空，会标成「待核实」，不替你猜。</p>
+      </div>
+      <form id="probeForm" class="probe-form"></form>
+      <div class="stage-actions">
+        <button class="primary" id="toCards" type="button">看逐条结果 →</button>
+      </div>
+    </section>
+
+    <!-- ③ 适配卡 -->
+    <section class="stage" id="stage-cards" hidden>
+      <div class="section-head">
+        <h3>逐条核对结果</h3>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="cards" id="cardList"></div>
+      <div class="stage-actions">
+        <button class="primary" id="toSwitch" type="button">换个条件试试 →</button>
+      </div>
+    </section>
+
+    <!-- ④ 条件切换 -->
+    <section class="stage" id="stage-switch" hidden>
+      <div class="section-head">
+        <h3>改一个条件，看判断怎么变</h3>
+        <p class="sub">这是试算，不会改掉你前面的回答。</p>
+      </div>
+
+      <div class="switch-panel">
+        <div class="switch-group">
+          <div class="switch-label">改动一个相关条件</div>
+          <div class="switch-buttons" id="switchButtons"></div>
+        </div>
+        <div class="switch-group">
+          <label class="switch-label" for="irrelevantInput">或者随便说点别的，试试会不会改判</label>
+          <div class="inline-input">
+            <input id="irrelevantInput" type="text" placeholder="例如：我比较喜欢南方城市" />
+            <button class="ghost" id="irrelevantBtn" type="button">提交</button>
+          </div>
+          <p class="ignored-note" id="ignoredNote" hidden></p>
+        </div>
+      </div>
+
+      <div class="change-summary" id="changeSummary" hidden></div>
+      <div class="diff-cards" id="diffCards"></div>
+
+      <div class="stage-actions">
+        <button class="primary" id="toNext" type="button">下一步该验证什么 →</button>
+      </div>
+    </section>
+
+    <!-- ⑤ 下一步 -->
+    <section class="stage" id="stage-next" hidden>
+      <div class="section-head">
+        <h3>下一步验证</h3>
+        <p class="sub">与其继续翻回答，不如去做一件能改变判断的事。</p>
+      </div>
+      <div class="next-task" id="nextTask"></div>
+      <div class="caveat" id="caveat"></div>
+      <div class="stage-actions">
+        <button class="ghost" id="restartBtn2" type="button">回到开头</button>
+        <button class="ghost" id="closeDrawer2" type="button">回到问题页</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="drawer-foot">
+    <!-- 这行由 renderMockPage 按包类型改写：
+         手写包才是"经人工校对"，现场生成包必须说明是规则抽取。 -->
+    <p id="footNote">材料来自知乎公开内容，均附原文链接。本工具只做前提核对，不替你做决定。</p>
+  </footer>
+</aside>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

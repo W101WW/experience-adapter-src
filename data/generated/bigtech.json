@@ -1,0 +1,603 @@
+{
+  "meta": {
+    "packId": "bigtech",
+    "question": "要不要去大厂工作",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:16:06.065Z",
+    "cardCount": 8,
+    "fieldCount": 9,
+    "timing": {
+      "retrieveMs": 695,
+      "extractMs": 4,
+      "clusterMs": 2,
+      "mapMs": 0,
+      "totalMs": 703
+    },
+    "note": "前提由确定性规则抽取（未配置模型 key），不等同于模型理解。"
+  },
+  "pack": {
+    "id": "bigtech",
+    "name": "要不要去大厂工作",
+    "question": "要不要去大厂工作",
+    "source": "deterministic",
+    "generatedAt": "2026-12-04T12:16:06.065Z",
+    "mockPage": {
+      "questionTitle": "要不要去大厂工作？",
+      "questionMeta": "8 条材料 · 自动生成",
+      "questionBody": "这是针对「要不要去大厂工作」现场检索并生成的检查器。前提由规则抽取，共 9 个判定条件。"
+    },
+    "fields": [
+      {
+        "key": "external_trend",
+        "kind": "context",
+        "label": "外部环境走向",
+        "question": "这个方向未来几年的环境，你怎么判断？",
+        "options": [
+          {
+            "value": "good",
+            "label": "在变好"
+          },
+          {
+            "value": "bad",
+            "label": "在变差"
+          },
+          {
+            "value": "unknown",
+            "label": "看不准"
+          }
+        ],
+        "support": 5
+      },
+      {
+        "key": "value_stability",
+        "kind": "value",
+        "label": "对稳定的看重程度",
+        "question": "稳定和可能性，你更想要哪个？",
+        "options": [
+          {
+            "value": "stability",
+            "label": "稳定更重要"
+          },
+          {
+            "value": "upside",
+            "label": "要有向上空间"
+          },
+          {
+            "value": "balanced",
+            "label": "都想要一些"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "eligibility",
+        "kind": "fact",
+        "label": "是否符合硬性资格",
+        "question": "年龄、学历、专业这些硬条件，你符合吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "都符合"
+          },
+          {
+            "value": "partial",
+            "label": "有一项不太符合"
+          },
+          {
+            "value": "unverified",
+            "label": "还没查过"
+          }
+        ],
+        "support": 3
+      },
+      {
+        "key": "time_cost",
+        "kind": "resource",
+        "label": "愿意投入的时间",
+        "question": "你愿意为这件事投入多长时间？",
+        "options": [
+          {
+            "value": "long",
+            "label": "两三年也可以"
+          },
+          {
+            "value": "short",
+            "label": "最多一年"
+          },
+          {
+            "value": "none",
+            "label": "不想长期投入"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "failure_tolerance",
+        "kind": "resource",
+        "label": "能否接受失败",
+        "question": "如果没成，你能接受这个结果吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，想清楚了"
+          },
+          {
+            "value": "no",
+            "label": "不能，代价太大"
+          }
+        ],
+        "support": 2
+      },
+      {
+        "key": "value_autonomy",
+        "kind": "value",
+        "label": "对自主度的需求",
+        "question": "你能接受按部就班、听安排的工作方式吗？",
+        "options": [
+          {
+            "value": "fine",
+            "label": "可以接受"
+          },
+          {
+            "value": "hard",
+            "label": "很难接受"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "money_runway",
+        "kind": "resource",
+        "label": "能否承受收入中断",
+        "question": "如果一段时间没有收入，你能撑住吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "能，有积蓄或支持"
+          },
+          {
+            "value": "partial",
+            "label": "能撑一阵，但紧张"
+          },
+          {
+            "value": "no",
+            "label": "不能，需要持续收入"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "current_track",
+        "kind": "fact",
+        "label": "现状是否还有出路",
+        "question": "保持现状，情况会变好吗？",
+        "options": [
+          {
+            "value": "yes",
+            "label": "会，还有空间"
+          },
+          {
+            "value": "no",
+            "label": "不会，基本到顶"
+          },
+          {
+            "value": "unknown",
+            "label": "说不清"
+          }
+        ],
+        "support": 1
+      },
+      {
+        "key": "competition",
+        "kind": "context",
+        "label": "竞争激烈程度",
+        "question": "你了解这件事现在有多难吗？",
+        "options": [
+          {
+            "value": "high",
+            "label": "非常激烈"
+          },
+          {
+            "value": "medium",
+            "label": "一般"
+          },
+          {
+            "value": "unknown",
+            "label": "不清楚"
+          }
+        ],
+        "support": 1
+      }
+    ],
+    "coreFields": [
+      "external_trend",
+      "value_stability",
+      "eligibility"
+    ],
+    "switches": [
+      {
+        "label": "如果「是否符合硬性资格」变成「有一项不太符合」",
+        "patch": {
+          "eligibility": "partial"
+        }
+      },
+      {
+        "label": "如果「愿意投入的时间」变成「最多一年」",
+        "patch": {
+          "time_cost": "short"
+        }
+      },
+      {
+        "label": "如果「能否接受失败」变成「不能，代价太大」",
+        "patch": {
+          "failure_tolerance": "no"
+        }
+      }
+    ],
+    "nextTasks": [
+      {
+        "matchField": "eligibility",
+        "title": "去核实「是否符合硬性资格」的真实情况",
+        "body": "这一项是可以查证的事实，它的真伪直接改变上面多条建议的适用性。",
+        "steps": [
+          "找 2–3 个一手来源，确认「是否符合硬性资格」当前的实际标准",
+          "把查到的结果和你现在的假设对一下，看差多少",
+          "如果差距很大，上面标为\"部分可借鉴\"的建议需要重新核对"
+        ]
+      },
+      {
+        "matchField": null,
+        "title": "把最影响判断的那个条件先查清楚",
+        "body": "与其继续翻\"要不要去大厂工作\"的各种说法，不如去确认一件能改变结论的事。",
+        "steps": [
+          "从上面标为\"尚待核实\"的条件里挑一个最关键的",
+          "找可核查的一手资料或当事人确认它",
+          "回来重新走一遍，看哪些建议的状态变了"
+        ]
+      }
+    ],
+    "caveat": "这个检查器是针对「要不要去大厂工作」自动生成的，字段表由检索到的 8 条回答反推而来。它只做前提核对，不替你做决定。"
+  },
+  "cards": [
+    {
+      "id": "bigtech-01",
+      "claim": "稳定象征的自由受限，如果你选择了央国企，你需要在初出社会的时候就选定自己未来会度过一生的地方，进入央国企之后再跳槽会比较",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2105349180222857376?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "央国企还是大厂,我是怎么考虑的?",
+        "author": "pbknf",
+        "corpusId": "2907411744747829881"
+      },
+      "authorSelfStated": "作者自述：我是一个更看重钱的时间性的人，很多同学在计算薪酬的时候，",
+      "evidence": [
+        {
+          "text": "我是一个更看重钱的时间性的人，很多同学在计算薪酬的时候，喜欢直接拿薪酬 * 职业寿命的长度来计算预期收益，但世界是非线性的，用线性的逻辑去拟合非线性的世界，注定是靠不住的。因此我在钱这方面，选择了大厂。此外，选择大厂，也给了我另外一种可能性，那就是我可以通过快速积攒原始资本，以及享受时间复利的方式，早早进入一种不需要为生活而贩卖时间的状态。\n这不代表我不会工作或者就此退休，而是我可以自由选择自己喜欢的工作状态和内容，并且完全有可能是在我"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "value_autonomy",
+          "op": "eq",
+          "value": "fine",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 1053
+    },
+    {
+      "id": "bigtech-02",
+      "claim": "真正值得从大厂兑换的，是三种不太容易消散的资产",
+      "source": {
+        "url": "https://www.zhihu.com/question/827750075/answer/2072119408743522923?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "很多程序员都清楚,大厂干不长久为什么还要去呢?",
+        "author": "10-27-52-1-65",
+        "corpusId": "7125620774931574679"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "这个问题下面的高赞，基本都在算账。攒钱速度是月薪五千的十倍、双飞轮策略、三年攒一百三十五万、第一个一百万是小镇做题家的底牌，账都算得很细，而且有些账算得确实漂亮。但这些算账默认了一个前提：大厂这十年能平稳走完。可事实是，大厂干不长久不是偶然，是这个行业的商业模式决定的。想清楚这一点，去不去大厂的问题就变成了另一个问题：你打算从这十年里兑换什么。\n这问题底下还有个有意思的现象，越是刚工作的人越觉得去大厂是为了钱，越是干了十几年的人越不这么"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        },
+        {
+          "field": "money_runway",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "大厂的问题和不去的代价是两码事，很多人因为怕前者，把",
+        "这不是哪家公司心狠，是行业整体的成本结构在变"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 1051
+    },
+    {
+      "id": "bigtech-03",
+      "claim": "四、但大厂仍然值得去",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2038034186913723207?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "应届生去大厂还是小厂?先把大厂的账算清楚",
+        "author": "yue-ye-22",
+        "corpusId": "-5573569605870757212"
+      },
+      "authorSelfStated": "作者自述：我在劝退大厂",
+      "evidence": [
+        {
+          "text": "在大厂眼里，你是一张\"校招批次2026\"的扑克牌。\n翻到你是红心A，留下。\n翻到你是梅花3，扔掉。\n\n\n三、更要命的事：AI已经在吃人了\n\n这话不夸张。\n\n\n2026年Q1全球科技行业裁员45000人，其中9200人裁员原因直接标注为\"AI替代\"。\n不是\"业务调整\"，不是\"组织优化\"，是\"AI替代\"。\n\n\n阿里巴巴一年内员工从19.4万降到12.8万，砍了34%。\n不是没钱——阿里2025年净利润涨了。\n是不需要那么多人了。\nCEO吴泳"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        },
+        {
+          "field": "time_cost",
+          "op": "eq",
+          "value": "long",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "CEO吴泳铭的原话是\"Token的流动性比人的成本更",
+        "翻译成大白话：AI调用一次的成本是人的十分之一甚至更"
+      ],
+      "tradeoffAxis": null,
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 1042
+    },
+    {
+      "id": "bigtech-04",
+      "claim": "有人提出了一个\"72小时测试\"：如果明天离开这个工牌、这个系统、这些现成的资源，你能不能在72小时内向市场证明自己的价值",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2065031896308962130?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "大厂员工从来不是中产,只是高薪耗材!",
+        "author": "song-shan-jiao-xia-zou-zou",
+        "corpusId": "-5264876205251097349"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "这不叫卸磨杀驴，这叫把驴杀了做成阿胶，还要把驴叫声录下来当闹钟。\n\n\n五、大厂背书失效：从免死金牌到负分\n\n曾几何时，大厂工牌是就业市场的\"免死金牌\"。\nP7、P8的光环意味着能力认证、行业资源、高薪预期。\n\n\n2026年，这张牌过期了。\n\n\n调研数据显示，中小企业对大厂离职员工的录用意愿，较去年下降了14%。\n一位前大厂P8在社交媒体上分享：在大厂干了8年，从P4一路升到P8，带过几十人团队，经手项目流水过亿。\n原以为市场会抢着要，结"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 1034
+    },
+    {
+      "id": "bigtech-05",
+      "claim": "所以我的建议很简单：如果你现在有机会进互联网大厂，而且不是一个太边缘、太螺丝钉、完全没有成长性的岗位，那就进去",
+      "source": {
+        "url": "https://www.zhihu.com/question/1978781831131338077/answer/2044906039473067202?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "现在入职互联网大厂,真的还值得吗?",
+        "author": "davidZ1994",
+        "corpusId": "-3781985877747322063"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "大厂至少还有一个好处：它把很多问题放大给你看。你会看到组织怎么运转，资源怎么分配，部门之间怎么博弈，产品怎么迭代，商业化怎么落地，市场怎么被教育，客户怎么被说服，一个看似简单的功能背后到底有多少利益和逻辑在推。这些东西，哪怕你以后不留在互联网，也会成为你的底层训练。\n因为今天已经没有哪个行业可以真正脱离互联网了。消费品要做电商和内容，教育要做线上化和私域，金融要做数字化，旅游要做平台分发，制造业要做数据化和出海，奢侈品也要做社媒、CRM"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "growth",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 1032
+    },
+    {
+      "id": "bigtech-06",
+      "claim": "小厂的全能打杂经历，如果公司没名气，HR有可能会认定你什么都碰，但没有深耕，没有拿得出手的成果，是“样样通、样样都不精通",
+      "source": {
+        "url": "https://www.zhihu.com/question/2104662232210714858/answer/2105223592715739977?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "为什么年轻人都挤破头皮去大厂当螺丝钉,而不是去中小企业全面锻炼自己的能力?",
+        "author": "angela-28-96-8",
+        "corpusId": "8525075575365866551"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "因为大厂是“有缺点的保底选项”，绝大多数小厂是“赌运气的盲盒”。\n成年人的世界，没有两全其美，只有权衡利弊。\n大厂的坑是标准化的坑，分工割裂、内卷、流程繁琐、晋升卡人、螺丝钉化、跨部门拉扯，这些缺点你入职前大概就能预判。\n忍受了这些缺点，得到的又是什么呢？\n1. 标准化的工作范式和对成熟体系了解\n大厂不是让你单纯重复搬砖，哪怕你只负责一小块，你也能看到规范的需求评审、版本流程、数据复盘、跨部门协作、风险管控、文档规范、应急预案。\n小厂很"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "current_track",
+          "op": "eq",
+          "value": "no",
+          "necessity": "hard"
+        },
+        {
+          "field": "competition",
+          "op": "eq",
+          "value": "medium",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "3. 下限保护，风险更低"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 780
+    },
+    {
+      "id": "bigtech-07",
+      "claim": "你心里很清楚：大厂未必能干一辈子，35岁也许有风险，但它给你的，是普通公司给不了的现金流和成长机会",
+      "source": {
+        "url": "https://zhuanlan.zhihu.com/p/2111628068586641004?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "大家都清楚“大厂干不长久”,可为什么都还要抢着去呢?",
+        "author": "",
+        "corpusId": "-9015460225912628215"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "你心里很清楚：大厂未必能干一辈子，35岁也许有风险，但它给你的，是普通公司给不了的现金流和成长机会。很多人一提大厂就开始恐吓：“35岁必被裁”“不稳定”“不如体制内”。这些话有没有道理？有，但问题是，它只讲了风险，没算收益。简单算个账，假设你25岁硕士毕业进一线互联网大厂，不是天才，也不是混子，正常升级，但不一路起飞，到35岁被辞退，大概能赚多少钱？\n\n很多人在网上议论纷纷，觉得这不算很多钱，但我要告诉你，从现实出发的话：大多数月薪1万"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "eligibility",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        },
+        {
+          "field": "value_stability",
+          "op": "eq",
+          "value": "stability",
+          "necessity": "soft"
+        },
+        {
+          "field": "failure_tolerance",
+          "op": "eq",
+          "value": "yes",
+          "necessity": "hard"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [
+        "有，但问题是，它只讲了风险，没算收益"
+      ],
+      "tradeoffAxis": "stability",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 701
+    },
+    {
+      "id": "bigtech-08",
+      "claim": "不是短见，这可能是一种更适合当前市场的一种打法",
+      "source": {
+        "url": "https://www.zhihu.com/question/2104662232210714858/answer/2105678087203598872?utm_medium=openapi_platform&utm_source=b38f6831b176",
+        "title": "为什么年轻人都挤破头皮去大厂当螺丝钉,而不是去中小企业全面锻炼自己的能力?",
+        "author": "37-14-64-12",
+        "corpusId": "9005106004911718"
+      },
+      "authorSelfStated": null,
+      "evidence": [
+        {
+          "text": "不是短见，这可能是一种更适合当前市场的一种打法。大厂做螺丝钉，简历上可以得到一个“可迁移的标签”；中小企业做事，简历上写的最多的是不可迁移的经验。两者相较，年轻人更倾向于前者。\n毕竟，咱这一生都在为履历做贡献。\n去大厂当螺丝钉，我们可以只做某一块的工作，只要你不想升职，大多数时候做个执行的触手就好。\n而去中小企业，有可能你一人要兼多职，你还会变成最强大脑，除了要为别人擦屁股，还得天天陪着瞎指挥的领导胡闹。\n在同样要背业绩、背生活压力的情"
+        }
+      ],
+      "preconditions": [
+        {
+          "field": "external_trend",
+          "op": "eq",
+          "value": "good",
+          "necessity": "soft"
+        }
+      ],
+      "unmappedPreconditions": [],
+      "costs": [],
+      "tradeoffAxis": "income",
+      "counterexample": null,
+      "factualClaims": [],
+      "coverage": "full_text",
+      "sampleKind": "mechanism",
+      "topic": "自动生成",
+      "sourceTextLength": 611
+    }
+  ]
+}
