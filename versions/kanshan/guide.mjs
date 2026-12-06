@@ -1,3 +1,4 @@
+import {PROFILE_LIMIT, profileCandidates, withProfile, fieldsForQuestion, fieldsForOverview, applyClueEdits} from './profile.mjs';
 import {PLAN_LIMIT, readPlan, planSignals, resolvePlan} from './plan.mjs';
 import {findContrasts} from './contrasts.mjs';
 import {FIELDS, FIELD, assess, checkedClues, orderMatches, safe} from './engine.mjs';
@@ -8,7 +9,8 @@ const words={similar:'处境相近',different:'前提不同',unknown:'待核实'
 const guideNotes={similar:'处境相近，不代表要做同一个选择。',different:'前提不同不代表回答有错。这些回答仍留在问题页。',unknown:'没有足够线索时，看山不会把它当作匹配或冲突。'};
 function chip(v){return `<span class="ks-chip ${v}"><i></i>${words[v]}</span>`;}
 export function mountGuide(host,opt){
- const visibleFields=FIELDS.filter(f=>opt.isDemo || !f.demoOnly);
+ const supportedFields=FIELDS;
+ let visibleFields=[], profileChange=null;
  host.innerHTML=DOCK_MARKUP;const el=k=>host.querySelector(`[data-ks="${k}"]`);const dialog=el('dialog'),content=el('content'),orb=el('orb');const disposers=[];const listen=(o,t,f)=>{o.addEventListener(t,f);disposers.push(()=>o.removeEventListener(t,f));};
  host.querySelector('.ks-tabs').hidden = !!opt.settingsOnly;
  el('dock').hidden = !!opt.settingsOnly;
@@ -16,22 +18,27 @@ export function mountGuide(host,opt){
  const live=t=>{el('status').textContent=t;}; const count=s=>rows.filter(r=>r.verdict===s).length; const showDialog=()=>dialog.open;const changeMode=m=>{mode=m;el('mascot').src=opt.asset((m==='idle'||mql.matches)?m+'-still.png':m+'.webp');};
  function pauseHint(){hushed=true;clearTimeout(bubbleTimer);el('bubble').hidden=true;}
  function renderDock(announce=false){if(!source)return;const ready=phase==='ready',n=count('similar');el('dock').dataset.phase=phase;el('podLabel').textContent=ready?'刘看山':'看山在筛选';el('bead').textContent=ready&&n?String(n):'';orb.setAttribute('aria-label',ready?`打开看山适配器，${n} 条处境相近的回答`:'刘看山正在筛选，点击查看进度');
- const ask = !n && source.answers.length > 0;
- host.querySelector('.ks-call').dataset.ksAct = ask ? 'plan' : 'open';
- const title = n ? '快来看看哪些答案适合你吧？' : ask ? planInvite : '还没有可核对的回答';
- el('bubbleTitle').textContent=title;el('bubbleLink').innerHTML=`${n?`有 ${n} 条回答值得先读`:ask?'到我的线索写计划':'查看说明'} ${icon('arrow',14)}`;
+ const noFacts = !!opt.account && !Object.keys(checkedClues(activeRecords)).length && visibleFields.length>0;
+ const unconfirmed = Object.values(activeRecords).filter(r=>r && r.allowed!==true && r.source).length;
+ const hasProfile = ['connected','pasted'].includes(opt.account?.get().status);
+ const ask = !n && visibleFields.length>0;
+ host.querySelector('.ks-call').dataset.ksAct = noFacts ? 'account-clues' : ask ? 'plan' : 'open';
+ const title = n ? '快来看看哪些答案适合你吧？' : noFacts ? (hasProfile && unconfirmed ? `从你的资料认出 ${unconfirmed} 条线索` : '要用你的知乎资料筛选吗？') : ask ? planInvite : '这道题不依赖你的个人处境';
+ el('bubbleTitle').textContent=title;el('bubbleLink').innerHTML=`${n?`有 ${n} 条回答值得先读`:noFacts?(hasProfile&&unconfirmed?'核对原句再打开开关':'查看本题线索'):ask?'到我的线索写计划':'看说明'} ${icon('arrow',14)}`;
  el('bubble').hidden=!(ready&&!hushed&&!showDialog());if(announce&&ready){live(n?`筛选完成，有 ${n} 条回答值得先读。`:'已完成核对，暂无处境相近的回答。');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{if(!el('bubble').matches(':focus-within,:hover'))pauseHint();},16000);}
  }
- function start(src,rc,{quiet=false,instant=false}={}){source=src;records=rc||{};activeRecords=resolvePlan(records,visibleFields);hushed=quiet||showDialog();clearTimeout(scanTimer);clearTimeout(waveTimer);clearTimeout(bubbleTimer);const v=++token;phase='scan';rows=[];pairs=[];pairIndex=0;filter='similar';changeMode('working');renderDock();if(showDialog()&&tab!=='clues')paint();const finish=()=>{if(v!==token||destroyed)return;rows=source.answers.map(a=>assess(a,activeRecords));pairs=findContrasts(source,activeRecords);phase='ready';changeMode(quiet?'idle':'wave');renderDock(!quiet);if(showDialog()&&tab!=='clues')paint();waveTimer=setTimeout(()=>{if(v===token)changeMode('idle');},3900);};if(instant)finish();else scanTimer=setTimeout(finish,opt.delay??2800);}
- function open(which='results'){if(!source)return;restore=(host.getRootNode()?.activeElement)||document.activeElement;pauseHint();tab=which;draft=null;filter='similar';if(!dialog.open){dialog.showModal();document.documentElement.classList.add('ks-modal-open');orb.setAttribute('aria-expanded','true');}paint();host.querySelector('.ks-x').focus({preventScroll:true});}
+ function start(src,rc,{quiet=false,instant=false}={}){source=src;records=rc||{};visibleFields=opt.settingsOnly?fieldsForOverview(records,supportedFields):fieldsForQuestion(source,supportedFields);activeRecords=resolvePlan(records,visibleFields);hushed=quiet||showDialog();clearTimeout(scanTimer);clearTimeout(waveTimer);clearTimeout(bubbleTimer);const v=++token;phase='scan';rows=[];pairs=[];pairIndex=0;filter='similar';changeMode('working');renderDock();if(showDialog()&&tab!=='clues')paint();const finish=()=>{if(v!==token||destroyed)return;rows=source.answers.map(a=>assess(a,activeRecords));pairs=findContrasts(source,activeRecords);phase='ready';changeMode(quiet?'idle':'wave');renderDock(!quiet);if(showDialog()&&tab!=='clues')paint();waveTimer=setTimeout(()=>{if(v===token)changeMode('idle');},3900);};if(instant)finish();else scanTimer=setTimeout(finish,opt.delay??2800);}
+ function open(which='results'){if(!source)return;restore=(host.getRootNode()?.activeElement)||document.activeElement;pauseHint();tab=which;draft=null;profileChange=null;filter='similar';if(!dialog.open){dialog.showModal();document.documentElement.classList.add('ks-modal-open');orb.setAttribute('aria-expanded','true');}paint();host.querySelector('.ks-x').focus({preventScroll:true});}
  function close(){if(dialog.open)dialog.close();}
  function afterClose(){document.documentElement.classList.remove('ks-modal-open');orb.setAttribute('aria-expanded','false');pauseHint();(restore?.isConnected&&restore.getClientRects().length&&restore!==document.body?restore:(opt.returnFocus?.() || orb)).focus?.({preventScroll:true});restore=null;}
  function tabs(){for(const b of host.querySelectorAll('.ks-tabs button')){const active=b.dataset.ksAct===tab;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
  function reason(row){const tags=row.hits.map(d=>FIELD[d.pre.field]?.options[activeRecords[d.pre.field]?.value]).filter(Boolean);if(row.verdict==='similar'){if(row.answer.why)return row.answer.why;return `你的线索是${tags.map(t=>'「'+t+'」').join('、')}；这条回答谈到了相应的处境。`;}if(row.verdict==='different'){let d=row.details.find(d=>d.result==='conflicted'&&d.pre.necessity==='hard');return `这条经验以「${FIELD[d.pre.field].options[d.pre.value]}」为前提；你的线索是「${FIELD[d.pre.field].options[activeRecords[d.pre.field].value]}」。`;}const missing=row.details.filter(d=>d.result==='unknown').map(d=>FIELD[d.pre.field].label);return missing.length?`还有线索未核实：${[...new Set(missing)].join('、')}。`:'没有明确的处境交集，先不作匹配。';}
  function card(row){const a=row.answer;return `<article class="ks-result" data-answer="${safe(a.id)}"><div class="ks-kicker"><span>${safe(a.stance||'回答线索')}</span>${chip(row.verdict)}</div><h3>${safe(a.title)}</h3><div class="ks-by"><span class="ks-mini-dot"></span>${safe(a.name)}</div><p class="ks-why">${safe(reason(row))}</p><details class="ks-detail"><summary>核对依据与边界 ${icon('down',14)}</summary><div>${a.quote?`<span class="ks-proof-label">${source.kind==='sample'?'示例原话':source.kind==='platform'?'接口摘要中的依据':'回答原文节选'}</span><blockquote>${a.quote.split(' / ').map(safe).join('<br>')}</blockquote>`:''}<span class="ks-proof-label">看山的解读</span><p>${safe(a.limit||'线索只描述这段文字，不能替答主或读者作决定。')}</p>${a.action?`<span class="ks-proof-label">可以先做</span><p>${safe(a.action)}</p>`:''}</div></details><div class="ks-card-foot"><button data-ks-act="jump" data-id="${safe(a.id)}">去读这条回答 ${icon('arrow',14)}</button></div></article>`;}
  function results(){if(phase!=='ready'){return `<div class="ks-loading"><img src="${opt.asset(mql.matches?'working-still.png':'working.webp')}" alt="刘看山在电脑前工作"><h2 id="ks-heading">看山正在翻回答…</h2><p>你可以先读，筛好后再来。</p></div>`;}
- const n=count('similar');let shown=filter==='similar'?orderMatches(rows):rows.filter(r=>r.verdict===filter);return `<div class="ks-intro"><h2 id="ks-heading">${n===1?'这条，值得先读':n?`这 <em>${n}</em> 条，值得先读`:'先看看回答的前提'}</h2><p>${safe(source.title)}</p>${source.note?`<p class="ks-scope">${safe(source.note)}</p>`:''}</div><div class="ks-summary"><span class="ks-mini-icon">${icon('sliders',17)}</span><div><b>${Object.keys(checkedClues(activeRecords)).length} 条已允许的线索</b><small>${opt.isDemo?'本地演示 · 不读取真实账号':'仅本机使用 · 可随时修改'}</small></div><button data-ks-act="clues">查看 ${icon('chev',13)}</button></div>${planInvitation()}${pairs.length?`<button class="ks-pair-link" data-ks-act="compare">${icon('book',15)} 对照读一组经历 <span>${safe(pairs[0].shared)}</span>${icon('chev',14)}</button>`:''}<div class="ks-filters" aria-label="筛选状态">${['similar','unknown','different'].map(s=>`<button data-ks-act="filter" data-filter="${s}" aria-pressed="${s===filter}" class="${s===filter?'selected':''}">${words[s]} <span>${count(s)}</span></button>`).join('')}</div><p class="ks-caption">${guideNotes[filter]}</p>${shown.length?shown.map(card).join(''):`<div class="ks-empty">${icon('compass',24)}<b>${!rows.length?'还没有可核对的回答':`暂无「${words[filter]}」的回答`}</b><p>${!rows.length?'本工具只核对当前问题里能读到的回答，不补写、不抓取其他页面。':filter==='similar'?'你可以检查或修改线索，也可以继续按原顺序阅读。':'这一组是空的。其他回答仍可从上面的分类查看。'}</p><button data-ks-act="clues">查看我的线索 ${icon('arrow',14)}</button></div>`}`;}
+ if(!visibleFields.length) return `<div class="ks-intro"><h2 id="ks-heading">这道题不依赖你的个人处境</h2><p>${safe(source.title)}</p></div><div class="ks-empty ks-nofield">${icon('compass',24)}<b>这 ${source.answers.length} 条回答没写明可核对的前提</b><p>它们讨论的是看法和做法，没有出现「我租房」「我在职备考」这类个人条件。看山不会为了凑出推荐，替你假设一个处境。</p><button data-ks-act="close">继续阅读 ${icon('arrow',14)}</button></div>`;
+ const n=count('similar');let shown=filter==='similar'?orderMatches(rows):rows.filter(r=>r.verdict===filter);return `<div class="ks-intro"><h2 id="ks-heading">${n===1?'这条，值得先读':n?`这 <em>${n}</em> 条，值得先读`:'先看看回答的前提'}</h2><p>${safe(source.title)}</p>${source.note?`<p class="ks-scope">${safe(source.note)}</p>`:''}</div><div class="ks-summary"><span class="ks-mini-icon">${icon('sliders',17)}</span><div><b>本题使用 ${Object.keys(checkedClues(activeRecords)).length} 条线索</b><small>${opt.account?accountLabel():'仅使用你确认的本机线索'}</small></div><button data-ks-act="clues">查看 ${icon('chev',13)}</button></div>${planInvitation()}${pairs.length?`<button class="ks-pair-link" data-ks-act="compare">${icon('book',15)} 对照读一组经历 <span>${safe(pairs[0].shared)}</span>${icon('chev',14)}</button>`:''}<div class="ks-filters" aria-label="筛选状态">${['similar','unknown','different'].map(s=>`<button data-ks-act="filter" data-filter="${s}" aria-pressed="${s===filter}" class="${s===filter?'selected':''}">${words[s]} <span>${count(s)}</span></button>`).join('')}</div><p class="ks-caption">${guideNotes[filter]}</p>${shown.length?shown.map(card).join(''):`<div class="ks-empty">${icon('compass',24)}<b>${!rows.length?'还没有可核对的回答':`暂无「${words[filter]}」的回答`}</b><p>${!rows.length?'本工具只核对当前问题里能读到的回答，不补写、不抓取其他页面。':filter==='similar'?'你可以检查或修改线索，也可以继续按原顺序阅读。':'这一组是空的。其他回答仍可从上面的分类查看。'}</p><button data-ks-act="clues">查看我的线索 ${icon('arrow',14)}</button></div>`}`;}
  function planInvitation() {
+   if (!visibleFields.length) return '';
    return `<button type="button" class="ks-plan-invite" data-ks-act="plan"><img src="${opt.asset('wave-still.png')}" alt=""><span>${planInvite}</span>${icon('chev',16)}</button>`;
  }
  function comparisons() {
@@ -46,37 +53,54 @@ export function mountGuide(host,opt){
      <div class="ks-pair-grid">${cards}</div></section>${pairs.length>1?`<div class="ks-pair-pager"><span>${pairIndex+1} / ${pairs.length} 组</span><button data-ks-act="next-pair">换一组 ${icon('arrow',14)}</button></div>`:''}`;
  }
  function clueRows() {
-   const order = source.fieldOrder || [];
-   const rank = f => order.includes(f.key) ? order.indexOf(f.key) : order.length;
-   const displayed = resolvePlan(draft,visibleFields);
-   return visibleFields.slice().sort((a,b)=>rank(a)-rank(b)).map(f => {
+   const fields = opt.settingsOnly ? fieldsForOverview(draft,supportedFields) : visibleFields;
+   const displayed = resolvePlan(draft,fields);
+   if (!fields.length) return `<p class="ks-clue-empty">${opt.settingsOnly?'还没有可核对的线索。':'当前回答没有写明可与个人资料核对的条件，不做个人推荐。'}</p>`;
+   return fields.map(f => {
      const r = displayed[f.key] || {};
      const known = Object.hasOwn(f.options,r.value);
      return `<section class="ks-clue"><div class="ks-clue-head"><label for="ks-${f.key}">${safe(f.label)}</label><label class="ks-switch"><input type="checkbox" data-allow="${f.key}" aria-label="允许使用${safe(f.label)}" ${r.allowed?'checked':''} ${known?'':'disabled'}><span></span></label></div>
        <select id="ks-${f.key}" data-field="${f.key}"><option value="" ${known?'':'selected'}>还没核实 / 不使用</option>${Object.entries(f.options).map(([v,l])=>`<option value="${v}" ${v===r.value?'selected':''}>${safe(l)}</option>`).join('')}</select>
-       <small>${safe(r.origin||'尚未提供')}${r.proof?` · “${safe(r.proof)}”`:''}</small></section>`;
+       <small>${safe(r.origin||'资料未提供 · 不参与匹配')}${!r.allowed && r.source && r.proof?' · 待确认':''}${r.proof?` · “${safe(r.proof)}”`:''}</small></section>`;
    }).join('');
  }
  function planPreview() {
    const plan = readPlan(draft);
    if (!plan.text.trim()) return '<small>写好后，可在这里核对要用的线索。</small>';
-   const signals = planSignals(plan.text,visibleFields);
-   if (!signals.length) return '<small>还没读出明确条件，也可以用上面的选项补充。</small>';
+   const signals = planSignals(plan.text,opt.settingsOnly?supportedFields:visibleFields);
+   if (!signals.length) return '<small>未识别到可用于这里的条件，不会据此推荐。</small>';
    return `<small>勾选要用的条件，应用时优先按计划筛选。</small><div class="ks-plan-checks">${signals.map(s=>`<label><input type="checkbox" data-plan-token="${safe(s.token)}" ${plan.skipped.includes(s.token)?'':'checked'}><span>${safe(FIELD[s.field].options[s.value])}</span></label>`).join('')}</div>`;
  }
  function planExample() {
-   const field = opt.settingsOnly ? '' : source.fieldOrder?.[0];
-   return ({travel_party:'我打算独自旅行，喜欢自由行。',housing:'我租房住，和室友一起住。',household:'我一个人住，在外租房。',writing_stage:'我刚开始写作。',career_stage:'我是应届生，想转行。'})[field] || (opt.isDemo?'我准备考国网，需要有人督促。':'我想转行，只能下班后复习。');
+   const field = opt.settingsOnly ? '' : visibleFields[0]?.key;
+   return ({travel_party:'我打算独自旅行，喜欢自由行。',housing:'我租房住，和室友一起住。',household:'我一个人住，在外租房。',writing_stage:'我刚开始写作。',career_stage:'我是应届生，想转行。'})[field] || ({study_time:'我只能下班后复习。',study_independence:'我需要有人督促。',travel_style:'我喜欢自由行。'}[field] || '用自己的话写下你现在的情况。');
+ }
+ function accountLabel() {
+   const status=opt.account?.get().status;
+   return status==='connected'?'已连接知乎账号':status==='pasted'?'本人粘贴的知乎资料 · 未验证账号':'未读取知乎账号资料';
+ }
+ function profileBox() {
+   if (!opt.account) return '';
+   const account=opt.account.get();
+   const pasted=profileChange==='paste' || (account.status==='pasted' && profileChange!=='remove');
+   const connected=account.status==='connected';
+   const name=connected ? `已授权 · ${safe(account.name||'知乎用户')}` : pasted?'已手动导入 · 未验证账号':'未读取知乎账号资料';
+   const statusText={static:'这是静态演示，读不到你的知乎登录。把「编辑资料」里的一句话介绍和个人简介粘贴进来，就能按你的处境筛选。',signedOut:'授权后可从你的一句话介绍和个人简介提取线索。',checking:'正在检查登录状态。',offline:'暂时无法连接账号服务。',disconnecting:'正在退出知乎账号。',logoutFailed:'本页已停用资料。未能确认服务器退出，请重试。'};
+   return `<section class="ks-profile-box" aria-label="线索来源"><div class="ks-profile-caption">线索来源 · 知乎个人资料</div><b>${name}</b><p>${connected?'只识别你在简介中明确写过的处境；核对原句、打开开关并应用后才使用。':pasted?'来源是你粘贴的文字，不代表已登录知乎。':statusText[account.status]||''}</p>
+     ${connected?'<button data-ks-act="disconnect">退出并清除本次线索</button>':account.status==='signedOut'&&!pasted?'<button class="ks-connect" data-ks-act="connect">授权知乎账号</button>':''}
+     ${account.status==='offline'?'<button data-ks-act="retry-account">重新连接</button>':''}${account.status==='logoutFailed'?'<button data-ks-act="disconnect">重试退出</button>':''}
+     ${!connected && !['checking','disconnecting','logoutFailed'].includes(account.status)?`<details class="ks-profile-form"><summary>${pasted?'更换手动导入的资料':'粘贴我自己的知乎简介'}</summary><p>只在本页识别，不上传。请勿粘贴密钥、联系方式或他人资料。</p><label>一句话介绍<input data-ks="headline" maxlength="${PROFILE_LIMIT}" autocomplete="off"></label><label>个人简介<textarea data-ks="description" rows="2" maxlength="${PROFILE_LIMIT}"></textarea></label><button data-ks-act="extract">提取待确认线索</button></details>`:''}
+     ${pasted?'<button data-ks-act="forget-paste">移除手动导入资料</button>':''}<small data-ks="profile-note" role="status"></small></section>`;
  }
  function clues() {
    if (!draft) draft = structuredClone(records);
    const plan = readPlan(draft);
-   return `<div class="ks-intro"><h2 id="ks-heading">由你决定，看山知道什么</h2><p>${opt.isDemo?'本次演示从示例读者的线索开始，你可以按自己的情况修改。':'由你选择允许使用的陈述。'}</p></div>
-     <div class="ks-clues" data-ks="clueRows">${clueRows()}</div>
+   return `<div class="ks-intro"><h2 id="ks-heading">${opt.settingsOnly?'我的资料线索':'这道题用得上的线索'}</h2><p>${opt.settingsOnly?'这里汇总你提供的线索。进入问题后，只核对与本题回答有关的部分。':'只列回答中实际出现的条件。资料没有写的就留空，你也可以手动补充。'}</p></div>
+     ${profileBox()}<div class="ks-clues" data-ks="clueRows">${clueRows()}</div>
      <section class="ks-clue ks-plan" data-ks="planSection"><div class="ks-clue-head"><label for="ks-custom-plan">自定义计划</label><span>选填</span></div>
        <textarea id="ks-custom-plan" data-ks="planInput" aria-describedby="ks-plan-help" rows="3" maxlength="${PLAN_LIMIT}" placeholder="${safe(planExample())}">${safe(plan.text)}</textarea>
        <div id="ks-plan-help" data-ks="planPreview" aria-live="polite">${planPreview()}</div></section>
-     <button class="ks-quiet" data-ks-act="clear">停用所有线索</button>`;
+     <button class="ks-quiet" data-ks-act="clear">${opt.settingsOnly?'停用所有线索':'停用本题线索'}</button>`;
  }
  function paint(reset=true) {
    tabs();
@@ -114,13 +138,10 @@ export function mountGuide(host,opt){
    draft.customPlan = {...plan,skipped:[...skipped]};
  }
  function applyClues() {
-   const clean = {};
-   for (const f of visibleFields) {
-     const r = draft[f.key];
-     if (r && Object.hasOwn(f.options,r.value)) clean[f.key] = {...r,allowed:r.allowed===true};
-   }
-   const plan = readPlan(draft), text = plan.text.trim();
-   if (text) clean.customPlan = {text,skipped:planSignals(text,visibleFields).map(s=>s.token).filter(t=>plan.skipped.includes(t))};
+   const clean=applyClueEdits(draft,supportedFields);
+   if(profileChange==='paste') opt.account?.pasted();
+   if(profileChange==='remove') opt.account?.forgetPaste();
+   profileChange=null;
    records = clean;
    opt.onRecords(clean);
    tab = 'results'; draft = null;
@@ -134,12 +155,26 @@ export function mountGuide(host,opt){
    if (!b) return;
    const action = b.dataset.ksAct;
    if (action === 'open') return open();
+   if (action === 'account-clues') return open('clues');
+   if (action === 'connect') return opt.account.connect();
+   if (action === 'disconnect') return void opt.account.disconnect();
+   if (action === 'retry-account') return void opt.account.load();
+   if (action === 'extract' || action === 'forget-paste') {
+     const profile={headline:el('headline')?.value.trim(),description:el('description')?.value.trim()};
+     if(action==='extract'&&!profile.headline&&!profile.description){el('profile-note').textContent='请先粘贴你自己的知乎介绍。';return;}
+     const candidates=action==='extract'?profileCandidates(profile,'paste'):[];
+     draft=withProfile(draft,candidates); profileChange=action==='extract'?'paste':'remove';
+     paint(false);
+     const here=candidates.filter(c=>visibleFields.some(f=>f.key===c.field)).length;
+     el('profile-note').textContent=action==='forget-paste'?'已移除，应用后生效。':!candidates.length?'未识别到明确的个人处境，不会据此推荐。':`识别到 ${candidates.length} 条候选，本题用到 ${here} 条${candidates.length>here?`，其余存在「我的阅读空间」`:''}。请核对原句，再打开要用的开关。`;
+     return;
+   }
    if (action === 'plan') return focusPlan();
    if (action === 'hush') return pauseHint();
    if (action === 'close') return close();
    if (['clues','results','compare'].includes(action)) {
      tab = action;
-     if (tab !== 'clues') draft = null;
+     if (tab !== 'clues') {draft = null;profileChange=null;}
      paint();host.querySelector(`.ks-tabs [data-ks-act="${action}"]`).focus({preventScroll:true});return;
    }
    if (action === 'next-pair') {
@@ -149,9 +184,9 @@ export function mountGuide(host,opt){
      filter = b.dataset.filter;paint();host.querySelector(`[data-filter="${filter}"]`).focus({preventScroll:true});return;
    }
    if (action === 'clear') {
-     for (const f of visibleFields) if (draft[f.key]) draft[f.key].allowed = false;
+     for (const f of (opt.settingsOnly?supportedFields:visibleFields)) if (draft[f.key]) draft[f.key].allowed = false;
      const plan = readPlan(draft);
-     draft.customPlan = {...plan,skipped:planSignals(plan.text,visibleFields).map(s=>s.token)};
+     draft.customPlan = {...plan,skipped:[...new Set([...plan.skipped,...planSignals(plan.text,opt.settingsOnly?supportedFields:visibleFields).map(s=>s.token)])]};
      refreshEditor();live('已停用全部线索，应用后生效。');return;
    }
    if (action === 'apply') return applyClues();
@@ -172,10 +207,10 @@ export function mountGuide(host,opt){
    }
    const field = t.dataset.field || t.dataset.allow;
    if (!FIELD[field]) return;
-   const signal = planSignals(readPlan(draft).text,visibleFields).find(s=>s.field===field);
+   const signal = planSignals(readPlan(draft).text,opt.settingsOnly?supportedFields:visibleFields).find(s=>s.field===field);
    if (t.dataset.field) {
      if (signal) usePlanToken(signal.token,false);
-     draft[field] = {value:t.value,allowed:!!t.value,origin:'你在本机修改',proof:''};
+     draft[field] = {value:t.value,allowed:!!t.value,source:'manual',origin:'你手动填写',proof:''};
    } else {
      if (signal && !t.checked) usePlanToken(signal.token,false);
      if (draft[field]) draft[field].allowed = t.checked;
@@ -197,5 +232,10 @@ export function mountGuide(host,opt){
    disposers.push(()=>observer.disconnect());
  }
  listen(dialog,'close',afterClose);listen(dialog,'click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});listen(mql,'change',()=>changeMode(mode));
- return {start,open,close,goClues:()=>open('clues'),destroy(){destroyed=true;clearTimeout(scanTimer);clearTimeout(waveTimer);clearTimeout(bubbleTimer);close();document.documentElement.classList.remove('ks-modal-open');disposers.forEach(f=>f());host.innerHTML='';}};
+ function replaceAccountRecords(next) {
+   if(!source) return;
+   const editing=dialog.open&&tab==='clues';draft=null;profileChange=null;
+   start(source,next,{quiet:true,instant:true});if(editing)paint();
+ }
+ return {start,open,close,replaceAccountRecords,goClues:()=>open('clues'),destroy(){destroyed=true;clearTimeout(scanTimer);clearTimeout(waveTimer);clearTimeout(bubbleTimer);close();document.documentElement.classList.remove('ks-modal-open');disposers.forEach(f=>f());host.innerHTML='';}};
 }

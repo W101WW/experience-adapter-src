@@ -1,8 +1,9 @@
+import {freshDemoClues} from './reader-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import snapshot from '../catalog.json' with {type:'json'};
 import {CATALOG,CATALOG_TOTAL} from '../catalog.mjs';
-import {assess,freshDemoClues} from '../engine.mjs';
+import {assess} from '../engine.mjs';
 import {readRoute,questionsForTopic,TOPICS} from '../navigation.mjs';
 
 test('广场实际条目达到下限；每个来源和题内编号唯一，摘要为对应接口字段',()=>{

@@ -1,5 +1,6 @@
+import {freshDemoClues} from './reader-fixture.mjs';
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {assess,checkedClues,freshDemoClues,R,orderMatches} from '../engine.mjs';import {QUESTIONS} from '../data.mjs';import {explicitSignals,answerConditions} from '../extension/signals.mjs';
+import {assess,checkedClues,R,orderMatches} from '../engine.mjs';import {QUESTIONS} from '../data.mjs';import {explicitSignals,answerConditions} from '../extension/signals.mjs';
 const q=QUESTIONS[0],rs=freshDemoClues();const verdicts=(data,profile)=>data.answers.map(a=>assess(a,profile));
 test('同题筛选，两个处境相近的回答可以作出相反决定',()=>{let rows=verdicts(q,rs);assert.deepEqual(orderMatches(rows).map(r=>r.answer.id),['evenings','projects']);assert.deepEqual(rows.map(r=>r.verdict),['similar','similar','different','unknown','different']);});
 test('未知、无关和未经允许的值不进入判定，也不是冲突',()=>{let c={rules:[R('target_role_requires_degree','yes')]};for(const r of [{},{target_role_requires_degree:{allowed:true,value:'unknown'}},{target_role_requires_degree:{allowed:false,value:'no'}},{likes:{allowed:true,value:'yes'}},{target_role_requires_degree:{allowed:true,value:'__proto__'}}])assert.equal(assess(c,r).verdict,'unknown');assert.deepEqual(checkedClues({...rs,likes:{allowed:true,value:'88'}}),checkedClues(rs));});

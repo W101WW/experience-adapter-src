@@ -12,7 +12,7 @@ const read = name => fs.readFileSync(path.join(base, name), 'utf8').replace(/\r\
 const copy = (name, to) => fs.copyFileSync(path.join(base, name), to);
 const write = (name, text) => fs.writeFileSync(path.join(out, name), text);
 const withPhoneBreakpoint = css => `@media (max-width: 700px), (hover: none) and (pointer: coarse) and (max-height: 500px) and (max-width: 1000px) {\n${css}\n}`;
-const core = ['upstream/types.js', 'upstream/judge.js', 'plan.mjs', 'engine.mjs', 'contrasts.mjs', 'icons.mjs', 'guide.mjs'];
+const core = ['upstream/types.js', 'upstream/judge.js', 'plan.mjs', 'engine.mjs', 'contrasts.mjs', 'icons.mjs', 'profile.mjs', 'guide.mjs'];
 const mascot = ['idle-still.png', 'working-still.png', 'wave-still.png', 'working.webp', 'wave.webp'];
 const pictureFiles = [...mascot, 'terrain.png', 'hills.png', 'dusk.png', 'sunset.png', 'lake.png', 'night.png'];
 const pictures = Object.fromEntries(pictureFiles.map(name => {
@@ -29,7 +29,7 @@ function bundle(modules) {
   return `(()=>{'use strict';\n${js}\n})();`;
 }
 const snapshotData = JSON.parse(read('catalog.json'));
-const inlineApp = bundle([...core, 'data.mjs', 'catalog.mjs', 'navigation.mjs', 'page.mjs'])
+const inlineApp = bundle([...core, 'data.mjs', 'catalog.mjs', 'navigation.mjs', 'account.mjs', 'page.mjs'])
   .replace('/* __SNAPSHOT__ */', () => `const snapshot=${JSON.stringify(snapshotData)};`)
   .replace('/* __ASSETS__ */', () => `const ASSETS=${JSON.stringify(pictures)};`)
   .replace(/<\/script/gi, '<\\/script');

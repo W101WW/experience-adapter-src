@@ -1,7 +1,9 @@
+import {freshDemoClues} from './reader-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIELDS, assess, checkedClues, freshDemoClues} from '../engine.mjs';
+import {FIELDS, assess, checkedClues} from '../engine.mjs';
 import {readPlan, planSignals, resolvePlan} from '../plan.mjs';
+import {fieldsForQuestion} from '../profile.mjs';
 import {findContrasts} from '../contrasts.mjs';
 import {CATALOG} from '../catalog.mjs';
 
@@ -27,7 +29,8 @@ test('保留原文，只解析当前表单支持且明确的条件', () => {
   const p = '我打算独自旅行，喜欢自由行。';
   assert.equal(readPlan(withPlan(p)).text, p);
   assert.deepEqual(planSignals(p,FIELDS).map(s=>s.token), ['travel_party:solo','travel_style:independent']);
-  assert.equal(resolvePlan(withPlan(p),FIELDS.filter(f=>!f.demoOnly)).travel_party, undefined);
+  assert.equal(fieldsForQuestion(study).some(f=>f.key==='travel_party'), false);
+  assert.equal(fieldsForQuestion(travel).some(f=>f.key==='travel_party'), true);
   assert.deepEqual(planSignals('我能独立安排复习，也需要外部督促。',FIELDS), []);
   for (const text of ['朋友说需要有人督促。','我不需要有人督促。','如果准备国网，我需要有人督促。','我能独立安排复习吗？','“我能独立安排复习。”']) {
     assert.deepEqual(planSignals(text,FIELDS), [], text);

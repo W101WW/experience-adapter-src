@@ -8,9 +8,31 @@
 
 本版收录 20 个知乎问题、453 条回答摘要。推荐在本机按规则计算。桌面和手机共用同一份内容和判定逻辑。
 
+**线索来自你的知乎个人资料，不是示例读者。**「我的线索」只列当前这道题的回答里真正出现过的条件：备考题只问备考时间，旅行题只问和谁出行。资料没写的条件留空，按「待核实」处理，不会被当成「不符合」。认出的每条线索都要你核对原句、打开开关、点应用之后才参与推荐。
+
 [完成版源码与构建说明](versions/kanshan/) · [演示路线](versions/kanshan/演示路线.md) · [知乎网页插件](versions/kanshan/extension/)
 
 本地打开 `docs/index.html` 可以选择两个版本。使用 Node.js 22.12 或更高版本运行 `npm run build:kanshan` 会重新生成演示站点，`npm run test:kanshan` 会检查完成版。
+
+### 授权知乎账号（可选）
+
+GitHub Pages 是纯静态站，读不到任何人的知乎登录。`versions/kanshan/server.mjs` 提供本地授权服务：令牌只在服务端，浏览器只拿到 `HttpOnly` 会话 Cookie。
+
+```
+npm run serve:kanshan      # Mock 授权，不需要凭证
+```
+
+打开 `http://127.0.0.1:8787/` → 进任意问题 →「我的线索」→「授权知乎账号」。Mock 账号会显示「演示账号（Mock）」。
+
+对接真实账号需要赛事页面分配的 App ID 和 App Key：
+
+```
+ZHIHU_OAUTH_APP_ID=... ZHIHU_OAUTH_APP_KEY=... \
+ZHIHU_OAUTH_REDIRECT_URI=https://你的域名/api/callback \
+node versions/kanshan/server.mjs --dir docs
+```
+
+**Mock 通过不代表线上联调通过**：本项目尚未取得 App ID / App Key，真实 OAuth 回调未在公网验证。
 
 ## 前期原型 · 这条回答适合你吗
 

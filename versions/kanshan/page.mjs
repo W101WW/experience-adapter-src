@@ -1,5 +1,6 @@
 import {CATALOG, ALL_QUESTIONS, CATALOG_TOTAL, SNAPSHOT_DATE, clipExcerpt} from './catalog.mjs';
-import {checkedClues, freshDemoClues, safe} from './engine.mjs';
+import {checkedClues, safe} from './engine.mjs';
+import {createReaderAccount} from './account.mjs';
 import {TOPICS, urlForTopic, questionsForTopic, readRoute, pathFor} from './navigation.mjs';
 import {icon} from './icons.mjs';
 import {findContrasts} from './contrasts.mjs';
@@ -12,7 +13,7 @@ const questionById = id => ALL_QUESTIONS.find(item => item.id === id);
 const topicById = id => TOPICS.find(item => item.id === id);
 const dialog = $('#site-dialog');
 const followed = new Set(), bookmarks = new Set(), expanded = new Set();
-let current = null, q = CATALOG[0], clues = freshDemoClues(), guide = null;
+let current = null, q = CATALOG[0], clues = {}, guide = null, account = null;
 let reverse = false, listingFilter = 'all', squareTab = 'feed', flashTimer, toastTimer;
 
 const positions = new Map();
@@ -127,11 +128,24 @@ function savedView() {
   const saved = ALL_QUESTIONS.flatMap(item => item.answers.filter(a=>bookmarks.has(answerKey(item.id,a.id))).map(a=>answerRow(a,item)));
   return `<div class="narrow-page"><header class="landing-heading"><h1>我的收藏</h1><p>本次阅读中收藏的回答</p></header>${section(`${saved.length} 条回答`,saved.length?saved.join(''):`<div class="empty-list">${icon('bookmark',25)}<h3>还没有收藏的回答</h3><p>读到想留着的内容，点回答底部的「收藏」。</p><a class="inline-link" ${routeAttr('square')}>去问题广场 ${icon('arrow',15)}</a></div>`)}</div>`;
 }
+function accountSummary() {
+  const state = account?.get() || {status:'static'};
+  return ({
+    connected:{name:state.name || '知乎用户', note:'已授权 · 线索取自你的知乎个人资料'},
+    pasted:{name:'本人粘贴的资料', note:'未验证账号 · 只在本页使用'},
+    checking:{name:'正在检查登录状态', note:'稍等一下'},
+    signedOut:{name:'还没有连接知乎账号', note:'授权后可从你的简介提取线索'},
+    disconnecting:{name:'正在退出知乎账号', note:'稍等一下'},
+    offline:{name:'账号服务暂时不可用', note:'可以手动粘贴自己的简介'},
+    logoutFailed:{name:'本页已停用资料', note:'未能确认服务器退出，可重试'}
+  })[state.status] || {name:'还没有连接知乎账号', note:'这个演示没有连接知乎登录服务，可手动粘贴简介'};
+}
 function meView() {
   const count = Object.keys(checkedClues(clues)).length;
+  const who = accountSummary();
   return `<div class="narrow-page"><header class="landing-heading"><h1>我的阅读空间</h1><p>本次演示的收藏、关注和已允许的线索</p></header>
-    <div class="me-card"><div class="me-avatar">我</div><div><b>示例读者</b><small>${count} 条已允许的线索</small></div></div>
-    ${section('阅读记录',`<a class="picker" ${routeAttr('saved')}><b>我的收藏</b><small>${bookmarks.size} 条回答 ${icon('chev',14)}</small></a><button class="picker" data-act="clues"><b>管理我的线索</b><small>${count} 条 ${icon('chev',14)}</small></button>`)}
+    <div class="me-card"><div class="me-avatar">我</div><div><b>${safe(who.name)}</b><small>${safe(who.note)}</small></div></div>
+    ${section('阅读记录',`<a class="picker" ${routeAttr('saved')}><b>我的收藏</b><small>${bookmarks.size} 条回答 ${icon('chev',14)}</small></a><button class="picker" data-act="clues"><b>我的线索</b><small>${count?`${count} 条已允许`:'按问题从个人资料提取'} ${icon('chev',14)}</small></button>`)}
     ${section('关注的问题',followed.size?ALL_QUESTIONS.filter(item=>followed.has(item.id)).map(questionRow).join(''):'<p class="plain-empty">点问题页的「关注问题」，就能在这里再找到它。</p>')}</div>`;
 }
 const destination = {home:homeView,square:squareView,topic:topicView,saved:savedView,me:meView};
@@ -139,7 +153,7 @@ function repaintDestination() { $('#dest-page').innerHTML = destination[current.
 function createGuide(settingsOnly = false) {
   const questionId = q.id;
   return mountGuide($('#guide-host'), {
-    asset, isDemo:true, delay:2600, settingsOnly,
+    asset, isDemo:true, delay:2600, settingsOnly, account,
     returnFocus:() => settingsOnly ? all('#dest-page [data-act="clues"]').find(el=>el.getClientRects().length) : null,
     onRecords(next) {
       clues = next;
@@ -250,7 +264,7 @@ function openSite(mode) {
   $('#site-title').textContent=titles[mode];
   if(mode==='index') $('#site-body').innerHTML=q.answers.map(a=>answerRow(a,q)).join('');
   if(mode==='search') $('#site-body').innerHTML=`<label class="search-field">${icon('search',16)}<input type="search" id="query" placeholder="输入关键词" aria-label="搜索关键词"></label><div id="search-results"></div>`;
-  if(mode==='about') $('#site-body').innerHTML=`<p class="dlg-hint">${SNAPSHOT_DATE} 通过知乎开放平台收录了 ${CATALOG.length} 个问题、${CATALOG_TOTAL} 条回答摘要。每条摘要都可以打开知乎原文。列表里的数字是本次收录数。</p><p class="dlg-hint">看山用当前问题的摘要和你允许的线索做匹配。初始线索来自示例读者，可在「我的线索」中调整。</p>`;
+  if(mode==='about') $('#site-body').innerHTML=`<p class="dlg-hint">${SNAPSHOT_DATE} 通过知乎开放平台收录了 ${CATALOG.length} 个问题、${CATALOG_TOTAL} 条回答摘要。每条摘要都可以打开知乎原文。列表里的数字是本次收录数。</p><p class="dlg-hint">看山用当前问题的摘要和你允许的线索做匹配。线索只从你授权的知乎个人资料（一句话介绍、个人简介）中提取，每道题只显示回答里真正出现的条件；资料没写的一律留空，按「待核实」处理。</p><p class="dlg-hint">没有连接账号时不会用任何示例资料代替你。GitHub Pages 是纯静态页面，只能手动粘贴简介；完整版另带一个本地授权服务，由它保存 OAuth 令牌，令牌不会进入网页。</p>`;
   if(!dialog.open)dialog.showModal();document.documentElement.classList.add('site-lock');
   if(mode==='search'){showSearch('');$('#query').focus();}else dialog.querySelector('header button').focus({preventScroll:true});
 }
@@ -301,4 +315,10 @@ window.addEventListener('scroll', () => positions.set(activeIndex, window.scroll
 window.addEventListener('popstate', () => applyLocation());
 window.addEventListener('hashchange', () => applyLocation());
 window.kanshanHandleBack=goBack;
+account=createReaderAccount(transform=>{
+  clues=transform(clues);
+  if(guide)guide.replaceAccountRecords(clues);
+  if(current?.type==='me')repaintDestination();
+});
+void account.load();
 putIcons();applyLocation(true);
