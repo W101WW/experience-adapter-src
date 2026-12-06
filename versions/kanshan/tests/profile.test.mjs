@@ -85,3 +85,23 @@ test('应用时丢掉非法值，保留自定义计划和被跳过的条件', ()
   assert.equal(clean.housing.allowed, true);
   assert.equal(clean.customPlan.text, '我需要有人督促。');
 });
+
+test('示例资料走同一套解析，但来源始终标成示例', () => {
+  const sample = profileCandidates({
+    headline:'做了三年运营，想转数据分析',
+    description:'我是在职备考，平时只能下班后复习。目前租房住，和室友合住。我喜欢一个人旅行，习惯自由行。我刚开始写作。'
+  }, 'sample');
+  assert.deepEqual(keys(sample), ['goal_type','household','housing','study_time','travel_party','travel_style','writing_stage']);
+  for (const c of sample) {
+    assert.equal(c.source, 'sample');
+    assert.match(c.origin, /^示例资料 · /);
+  }
+  assert.throws(() => profileCandidates({description:'我租房住。'}, 'unknown'), /未知资料来源/);
+});
+
+test('换成本人资料时，示例资料不会残留', () => {
+  let records = withProfile({}, profileCandidates({description:'我租房住。我喜欢一个人旅行。'}, 'sample'));
+  assert.deepEqual(Object.keys(records).sort(), ['housing','travel_party']);
+  records = withProfile(records, profileCandidates({description:'我是在职备考。'}, 'paste'));
+  assert.deepEqual(Object.keys(records), ['study_time']);
+});

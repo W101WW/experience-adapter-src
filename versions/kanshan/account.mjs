@@ -14,6 +14,8 @@ export function createReaderAccount(onChange) {
   }
   async function load() {
     if(!api) return;
+    // 本机提供的资料（粘贴或示例）优先，后台检查不覆盖它。
+    if(['pasted','sample'].includes(state.status)) return;
     const run=++revision;
     try {
       const response=await fetch(api+'/profile',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -50,17 +52,19 @@ export function createReaderAccount(onChange) {
   }
   // Restore the reader's edition and question, not an arbitrary return URL.
   function connect() {
-    if(state.status!=='signedOut') return;
+    if(!['signedOut','pasted','sample'].includes(state.status)) return;
     const start=new URL(api+'/start',location.origin);
     start.searchParams.set('page',location.pathname);
     start.searchParams.set('edition',document.documentElement.dataset.edition==='phone'?'mobile':'desktop');
     start.searchParams.set('route',location.hash.slice(1));
     location.assign(start);
   }
-  function pasted() { state={status:'pasted',previous:state.previous||state.status}; }
-  function forgetPaste() { if(state.status==='pasted') state={status:state.previous}; }
+  // 'pasted' 是本人粘贴，'sample' 是内置演示资料。两者都不是登录态，
+  // 但都不应被后台的登录检查覆盖。
+  function pasted(kind='pasted') { state={status:kind,previous:state.previous||(api?'signedOut':'static')}; }
+  function forgetPaste() { if(['pasted','sample'].includes(state.status)) state={status:state.previous||(api?'signedOut':'static')}; }
   function wake() {
-    if(!api || !published || document.visibilityState==='hidden' || ['pasted','disconnecting','logoutFailed'].includes(state.status)) return;
+    if(!api || !published || document.visibilityState==='hidden' || ['pasted','sample','disconnecting','logoutFailed'].includes(state.status)) return;
     if(state.status==='connected' && state.expiresAt<=Date.now()) publish({status:'signedOut'},()=>({}));
     void load();
   }

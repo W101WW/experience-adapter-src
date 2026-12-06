@@ -133,6 +133,7 @@ function accountSummary() {
   return ({
     connected:{name:state.name || '知乎用户', note:'已授权 · 线索取自你的知乎个人资料'},
     pasted:{name:'本人粘贴的资料', note:'未验证账号 · 只在本页使用'},
+    sample:{name:'示例资料（不是你）', note:'内置演示资料 · 可换成自己的简介'},
     checking:{name:'正在检查登录状态', note:'稍等一下'},
     signedOut:{name:'还没有连接知乎账号', note:'授权后可从你的简介提取线索'},
     disconnecting:{name:'正在退出知乎账号', note:'稍等一下'},

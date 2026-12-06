@@ -69,6 +69,11 @@
 .ks-profile-box small[data-ks="profile-note"] { display:block; margin-top:9px; font-size:11px; line-height:1.6; color:#476e64; }
 .ks-clue-empty { padding:13px 14px; border:1px dashed #c9dceb; border-radius:9px; background:#f8fbfd; font-size:12px; line-height:1.65; color:#5b7085; }
 .ks-nofield { margin-top:16px; }
+.ks-profile-actions { display:flex; flex-wrap:wrap; gap:0 8px; }
+.ks-profile-actions button { margin:9px 0 0; }
+.ks-profile-box .ks-sample-tag { display:inline-block; margin-left:5px; padding:1px 6px; border-radius:20px; background:#fff3d6; color:#8a5a00; font-size:10px; font-weight:600; vertical-align:1px; }
+.ks-profile-box.is-sample { border-color:#e8d5ad; background:#fffdf6; }
+.ks-profile-box.is-sample .ks-profile-caption { color:#8a6a2f; }
 
 /* Desktop navigation and the pages linked from the question trail. */
 .zh-logo, .me, .desktop-nav a, .crumb a, .topic-chip, .picker, .other-question,
@@ -855,11 +860,13 @@ function icon(name,size=18){return `<svg aria-hidden="true" focusable="false" wi
 
 const PROFILE_LIMIT = 3000;
 const profileOrigins = {headline:'一句话介绍', description:'个人简介'};
+const sourcePrefix = {account:'知乎账号 · ', paste:'本人粘贴 · ', sample:'示例资料 · '};
 
-// The account endpoint and the paste form share a parser, NOT an identity label.
+// The account endpoint, the paste form and the built-in demo profile share a
+// parser, NOT an identity label. A sample profile must stay labelled as a sample.
 // No inference from nickname, gender, job stereotypes, activity or other accounts.
 function profileCandidates(profile, source) {
-  if (!['account','paste'].includes(source)) throw new TypeError('未知资料来源');
+  if (!Object.hasOwn(sourcePrefix, source)) throw new TypeError('未知资料来源');
   const found = new Map();
   for (const [part, label] of Object.entries(profileOrigins)) {
     if (typeof profile?.[part] !== 'string') continue;
@@ -874,7 +881,7 @@ function profileCandidates(profile, source) {
         if (!proof || proof.length > 100 || /(?:吗|呢|的话|的人|的朋友|的故事|的文字|的经验|的文章|的日子|怎么样|不成|做不到|才怪|不喜欢|不适合)/.test(proof)) continue;
         for (const signal of planSignals(proof,FIELDS)) {
           const prev = found.get(signal.field);
-          if (!prev) found.set(signal.field,{field:signal.field,value:signal.value,proof,source,part,origin:(source==='account'?'知乎账号 · ':'本人粘贴 · ')+label,allowed:false});
+          if (!prev) found.set(signal.field,{field:signal.field,value:signal.value,proof,source,part,origin:sourcePrefix[source]+label,allowed:false});
           else if(prev.value!==signal.value) prev.ambiguous=true;
         }
       }
@@ -887,7 +894,7 @@ function profileCandidates(profile, source) {
 // again, and a deleted bio must not leave facts about its former author behind.
 function withProfile(records, candidates) {
   const next={...records};
-  for(const [k,r] of Object.entries(next)) if(r?.source==='account'||r?.source==='paste') delete next[k];
+  for(const [k,r] of Object.entries(next)) if(['account','paste','sample'].includes(r?.source)) delete next[k];
   for(const c of candidates) {
     if(next[c.field]) continue; // a correction explicitly made by the reader wins
     const prev=records[c.field];
@@ -921,6 +928,11 @@ function applyClueEdits(draft,supported) {
 
 const DOCK_MARKUP=`<div class="ks-dock" data-ks="dock"><div class="ks-bubble" data-ks="bubble" hidden><button class="ks-call" data-ks-act="open"><span class="ks-brow"><i></i>看山来信</span><strong data-ks="bubbleTitle"></strong><span class="ks-call-link" data-ks="bubbleLink"></span></button><button class="ks-bubble-x" data-ks-act="hush" aria-label="收起这次提醒">${icon('x',13)}</button></div><div class="ks-pod"><button type="button" class="ks-orb" data-ks="orb" data-ks-act="open" aria-label="打开看山适配器" aria-haspopup="dialog" aria-expanded="false"><img data-ks="mascot" alt=""><span class="ks-bead" data-ks="bead" aria-hidden="true"></span></button><span class="ks-pod-label" data-ks="podLabel">刘看山</span></div></div><dialog class="ks-dialog" data-ks="dialog" aria-labelledby="ks-heading"><div class="ks-grip"></div><header class="ks-d-top"><span class="ks-brand-icon">${icon('compass',19)}</span><b>看山适配器</b><span class="ks-vline"></span><span class="ks-top-note">刘看山的阅读助手</span><button class="ks-x" data-ks-act="close" aria-label="关闭面板">${icon('x',19)}</button></header><nav class="ks-tabs" aria-label="面板视图"><button data-ks-act="results">推荐结果</button><button data-ks-act="compare">对照阅读</button><button data-ks-act="clues">我的线索</button></nav><div class="ks-scroll" data-ks="content"></div><footer class="ks-foot" data-ks="foot"></footer></dialog><div class="ks-sr" role="status" aria-live="polite" data-ks="status"></div>`;
 const planInvite = '要不把你更详细的计划告诉我？';
+// 内置的演示资料。它必须在界面上始终标明「不是你本人」，只在读者主动点开时使用。
+const SAMPLE_PROFILE = {
+  headline:'做了三年运营，想转数据分析',
+  description:'我是在职备考，平时只能下班后复习。目前租房住，和室友合住。我喜欢一个人旅行，习惯自由行。我刚开始写作。'
+};
 const words={similar:'处境相近',different:'前提不同',unknown:'待核实'};
 const guideNotes={similar:'处境相近，不代表要做同一个选择。',different:'前提不同不代表回答有错。这些回答仍留在问题页。',unknown:'没有足够线索时，看山不会把它当作匹配或冲突。'};
 function chip(v){return `<span class="ks-chip ${v}"><i></i>${words[v]}</span>`;}
@@ -937,10 +949,11 @@ function mountGuide(host,opt){
  const noFacts = !!opt.account && !Object.keys(checkedClues(activeRecords)).length && visibleFields.length>0;
  const unconfirmed = Object.values(activeRecords).filter(r=>r && r.allowed!==true && r.source).length;
  const hasProfile = ['connected','pasted'].includes(opt.account?.get().status);
+ const sampleOn = opt.account?.get().status==='sample';
  const ask = !n && visibleFields.length>0;
  host.querySelector('.ks-call').dataset.ksAct = noFacts ? 'account-clues' : ask ? 'plan' : 'open';
- const title = n ? '快来看看哪些答案适合你吧？' : noFacts ? (hasProfile && unconfirmed ? `从你的资料认出 ${unconfirmed} 条线索` : '要用你的知乎资料筛选吗？') : ask ? planInvite : '这道题不依赖你的个人处境';
- el('bubbleTitle').textContent=title;el('bubbleLink').innerHTML=`${n?`有 ${n} 条回答值得先读`:noFacts?(hasProfile&&unconfirmed?'核对原句再打开开关':'查看本题线索'):ask?'到我的线索写计划':'看说明'} ${icon('arrow',14)}`;
+ const title = n ? '快来看看哪些答案适合你吧？' : noFacts ? (sampleOn ? '示例资料里没有本题的线索' : hasProfile && unconfirmed ? `从你的资料认出 ${unconfirmed} 条线索` : '要用你的知乎资料筛选吗？') : ask ? planInvite : '这道题不依赖你的个人处境';
+ el('bubbleTitle').textContent=title;el('bubbleLink').innerHTML=`${n?`有 ${n} 条回答值得先读`:noFacts?(sampleOn?'看看本题用哪些条件':hasProfile&&unconfirmed?'核对原句再打开开关':'查看本题线索'):ask?'到我的线索写计划':'看说明'} ${icon('arrow',14)}`;
  el('bubble').hidden=!(ready&&!hushed&&!showDialog());if(announce&&ready){live(n?`筛选完成，有 ${n} 条回答值得先读。`:'已完成核对，暂无处境相近的回答。');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{if(!el('bubble').matches(':focus-within,:hover'))pauseHint();},16000);}
  }
  function start(src,rc,{quiet=false,instant=false}={}){source=src;records=rc||{};visibleFields=opt.settingsOnly?fieldsForOverview(records,supportedFields):fieldsForQuestion(source,supportedFields);activeRecords=resolvePlan(records,visibleFields);hushed=quiet||showDialog();clearTimeout(scanTimer);clearTimeout(waveTimer);clearTimeout(bubbleTimer);const v=++token;phase='scan';rows=[];pairs=[];pairIndex=0;filter='similar';changeMode('working');renderDock();if(showDialog()&&tab!=='clues')paint();const finish=()=>{if(v!==token||destroyed)return;rows=source.answers.map(a=>assess(a,activeRecords));pairs=findContrasts(source,activeRecords);phase='ready';changeMode(quiet?'idle':'wave');renderDock(!quiet);if(showDialog()&&tab!=='clues')paint();waveTimer=setTimeout(()=>{if(v===token)changeMode('idle');},3900);};if(instant)finish();else scanTimer=setTimeout(finish,opt.delay??2800);}
@@ -993,20 +1006,29 @@ function mountGuide(host,opt){
  }
  function accountLabel() {
    const status=opt.account?.get().status;
-   return status==='connected'?'已连接知乎账号':status==='pasted'?'本人粘贴的知乎资料 · 未验证账号':'未读取知乎账号资料';
+   return status==='connected'?'已连接知乎账号':status==='pasted'?'本人粘贴的知乎资料 · 未验证账号':status==='sample'?'示例资料 · 不是你本人':'未读取知乎账号资料';
  }
  function profileBox() {
    if (!opt.account) return '';
    const account=opt.account.get();
    const pasted=profileChange==='paste' || (account.status==='pasted' && profileChange!=='remove');
+   const sample=profileChange==='sample' || (account.status==='sample' && profileChange!=='remove');
    const connected=account.status==='connected';
-   const name=connected ? `已授权 · ${safe(account.name||'知乎用户')}` : pasted?'已手动导入 · 未验证账号':'未读取知乎账号资料';
-   const statusText={static:'这是静态演示，读不到你的知乎登录。把「编辑资料」里的一句话介绍和个人简介粘贴进来，就能按你的处境筛选。',signedOut:'授权后可从你的一句话介绍和个人简介提取线索。',checking:'正在检查登录状态。',offline:'暂时无法连接账号服务。',disconnecting:'正在退出知乎账号。',logoutFailed:'本页已停用资料。未能确认服务器退出，请重试。'};
-   return `<section class="ks-profile-box" aria-label="线索来源"><div class="ks-profile-caption">线索来源 · 知乎个人资料</div><b>${name}</b><p>${connected?'只识别你在简介中明确写过的处境；核对原句、打开开关并应用后才使用。':pasted?'来源是你粘贴的文字，不代表已登录知乎。':statusText[account.status]||''}</p>
-     ${connected?'<button data-ks-act="disconnect">退出并清除本次线索</button>':account.status==='signedOut'&&!pasted?'<button class="ks-connect" data-ks-act="connect">授权知乎账号</button>':''}
-     ${account.status==='offline'?'<button data-ks-act="retry-account">重新连接</button>':''}${account.status==='logoutFailed'?'<button data-ks-act="disconnect">重试退出</button>':''}
-     ${!connected && !['checking','disconnecting','logoutFailed'].includes(account.status)?`<details class="ks-profile-form"><summary>${pasted?'更换手动导入的资料':'粘贴我自己的知乎简介'}</summary><p>只在本页识别，不上传。请勿粘贴密钥、联系方式或他人资料。</p><label>一句话介绍<input data-ks="headline" maxlength="${PROFILE_LIMIT}" autocomplete="off"></label><label>个人简介<textarea data-ks="description" rows="2" maxlength="${PROFILE_LIMIT}"></textarea></label><button data-ks-act="extract">提取待确认线索</button></details>`:''}
-     ${pasted?'<button data-ks-act="forget-paste">移除手动导入资料</button>':''}<small data-ks="profile-note" role="status"></small></section>`;
+   const name=connected ? `已授权 · ${safe(account.name||'知乎用户')}` : pasted?'已手动导入 · 未验证账号':sample?'示例资料 · 不是你本人<span class="ks-sample-tag">演示用</span>':'未读取知乎账号资料';
+   const statusText={static:'这是静态演示，读不到你的知乎登录。可以先用示例资料看流程，或粘贴自己的简介。',signedOut:'授权后可从你的一句话介绍和个人简介提取线索。',checking:'正在检查登录状态。',offline:'暂时无法连接账号服务。',disconnecting:'正在退出知乎账号。',logoutFailed:'本页已停用资料。未能确认服务器退出，请重试。',sample:'内置的演示资料，不是你的账号。可以直接应用，也可以换成自己的简介。'};
+   const desc=connected?'只识别你在简介中明确写过的处境；核对原句、打开开关并应用后才使用。':pasted?'来源是你粘贴的文字，不代表已登录知乎。':sample?statusText.sample:statusText[account.status]||'';
+   const canEdit=!connected && !['checking','disconnecting','logoutFailed'].includes(account.status);
+   const canAuth=['signedOut','pasted','sample'].includes(account.status);
+   return `<section class="ks-profile-box${sample?' is-sample':''}" aria-label="线索来源"><div class="ks-profile-caption">线索来源 · 知乎个人资料</div><b>${name}</b><p>${desc}</p>
+     <div class="ks-profile-actions">
+       ${connected?'<button data-ks-act="disconnect">退出并清除本次线索</button>':''}
+       ${canAuth?'<button class="ks-connect" data-ks-act="connect">授权知乎账号</button>':''}
+       ${account.status==='offline'?'<button data-ks-act="retry-account">重新连接</button>':''}${account.status==='logoutFailed'?'<button data-ks-act="disconnect">重试退出</button>':''}
+       ${canEdit&&!pasted&&!sample?'<button data-ks-act="use-sample">用示例资料试用</button>':''}
+       ${sample?'<button data-ks-act="forget-paste">清除示例资料</button>':''}${pasted?'<button data-ks-act="forget-paste">移除手动导入资料</button>':''}
+     </div>
+     ${canEdit?`<details class="ks-profile-form"><summary>${pasted||sample?'换成我自己的简介':'粘贴我自己的知乎简介'}</summary><p>只在本页识别，不上传。请勿粘贴密钥、联系方式或他人资料。</p><label>一句话介绍<input data-ks="headline" maxlength="${PROFILE_LIMIT}" autocomplete="off"></label><label>个人简介<textarea data-ks="description" rows="2" maxlength="${PROFILE_LIMIT}"></textarea></label><button data-ks-act="extract">提取待确认线索</button></details>`:''}
+     <small data-ks="profile-note" role="status"></small></section>`;
  }
  function clues() {
    if (!draft) draft = structuredClone(records);
@@ -1056,6 +1078,7 @@ function mountGuide(host,opt){
  function applyClues() {
    const clean=applyClueEdits(draft,supportedFields);
    if(profileChange==='paste') opt.account?.pasted();
+   if(profileChange==='sample') opt.account?.pasted('sample');
    if(profileChange==='remove') opt.account?.forgetPaste();
    profileChange=null;
    records = clean;
@@ -1075,6 +1098,18 @@ function mountGuide(host,opt){
    if (action === 'connect') return opt.account.connect();
    if (action === 'disconnect') return void opt.account.disconnect();
    if (action === 'retry-account') return void opt.account.load();
+   if (action === 'use-sample') {
+     // 示例资料只是演示替身：直接打开开关，省掉「这不是你的资料」这一步确认。
+     const candidates=profileCandidates(SAMPLE_PROFILE,'sample');
+     draft=withProfile(draft,candidates);
+     // withProfile 会按「上次是否确认过」重置开关；示例资料是本机演示替身，直接打开。
+     for(const c of candidates) if(draft[c.field]) draft[c.field].allowed=true;
+     profileChange='sample';
+     paint(false);
+     const here=opt.settingsOnly?candidates.length:candidates.filter(c=>visibleFields.some(f=>f.key===c.field)).length;
+     el('profile-note').textContent=`示例资料已填入，共 ${candidates.length} 条线索${opt.settingsOnly?'':`，本题用到 ${here} 条`}，开关已打开。可以直接应用，也可以换成你自己的简介。`;
+     return;
+   }
    if (action === 'extract' || action === 'forget-paste') {
      const profile={headline:el('headline')?.value.trim(),description:el('description')?.value.trim()};
      if(action==='extract'&&!profile.headline&&!profile.description){el('profile-note').textContent='请先粘贴你自己的知乎介绍。';return;}
@@ -1310,6 +1345,8 @@ function createReaderAccount(onChange) {
   }
   async function load() {
     if(!api) return;
+    // 本机提供的资料（粘贴或示例）优先，后台检查不覆盖它。
+    if(['pasted','sample'].includes(state.status)) return;
     const run=++revision;
     try {
       const response=await fetch(api+'/profile',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -1346,17 +1383,19 @@ function createReaderAccount(onChange) {
   }
   // Restore the reader's edition and question, not an arbitrary return URL.
   function connect() {
-    if(state.status!=='signedOut') return;
+    if(!['signedOut','pasted','sample'].includes(state.status)) return;
     const start=new URL(api+'/start',location.origin);
     start.searchParams.set('page',location.pathname);
     start.searchParams.set('edition',document.documentElement.dataset.edition==='phone'?'mobile':'desktop');
     start.searchParams.set('route',location.hash.slice(1));
     location.assign(start);
   }
-  function pasted() { state={status:'pasted',previous:state.previous||state.status}; }
-  function forgetPaste() { if(state.status==='pasted') state={status:state.previous}; }
+  // 'pasted' 是本人粘贴，'sample' 是内置演示资料。两者都不是登录态，
+  // 但都不应被后台的登录检查覆盖。
+  function pasted(kind='pasted') { state={status:kind,previous:state.previous||(api?'signedOut':'static')}; }
+  function forgetPaste() { if(['pasted','sample'].includes(state.status)) state={status:state.previous||(api?'signedOut':'static')}; }
   function wake() {
-    if(!api || !published || document.visibilityState==='hidden' || ['pasted','disconnecting','logoutFailed'].includes(state.status)) return;
+    if(!api || !published || document.visibilityState==='hidden' || ['pasted','sample','disconnecting','logoutFailed'].includes(state.status)) return;
     if(state.status==='connected' && state.expiresAt<=Date.now()) publish({status:'signedOut'},()=>({}));
     void load();
   }
@@ -1492,6 +1531,7 @@ function accountSummary() {
   return ({
     connected:{name:state.name || '知乎用户', note:'已授权 · 线索取自你的知乎个人资料'},
     pasted:{name:'本人粘贴的资料', note:'未验证账号 · 只在本页使用'},
+    sample:{name:'示例资料（不是你）', note:'内置演示资料 · 可换成自己的简介'},
     checking:{name:'正在检查登录状态', note:'稍等一下'},
     signedOut:{name:'还没有连接知乎账号', note:'授权后可从你的简介提取线索'},
     disconnecting:{name:'正在退出知乎账号', note:'稍等一下'},

@@ -3,11 +3,13 @@ import {planSignals, readPlan, resolvePlan} from './plan.mjs';
 
 export const PROFILE_LIMIT = 3000;
 const profileOrigins = {headline:'一句话介绍', description:'个人简介'};
+const sourcePrefix = {account:'知乎账号 · ', paste:'本人粘贴 · ', sample:'示例资料 · '};
 
-// The account endpoint and the paste form share a parser, NOT an identity label.
+// The account endpoint, the paste form and the built-in demo profile share a
+// parser, NOT an identity label. A sample profile must stay labelled as a sample.
 // No inference from nickname, gender, job stereotypes, activity or other accounts.
 export function profileCandidates(profile, source) {
-  if (!['account','paste'].includes(source)) throw new TypeError('未知资料来源');
+  if (!Object.hasOwn(sourcePrefix, source)) throw new TypeError('未知资料来源');
   const found = new Map();
   for (const [part, label] of Object.entries(profileOrigins)) {
     if (typeof profile?.[part] !== 'string') continue;
@@ -22,7 +24,7 @@ export function profileCandidates(profile, source) {
         if (!proof || proof.length > 100 || /(?:吗|呢|的话|的人|的朋友|的故事|的文字|的经验|的文章|的日子|怎么样|不成|做不到|才怪|不喜欢|不适合)/.test(proof)) continue;
         for (const signal of planSignals(proof,FIELDS)) {
           const prev = found.get(signal.field);
-          if (!prev) found.set(signal.field,{field:signal.field,value:signal.value,proof,source,part,origin:(source==='account'?'知乎账号 · ':'本人粘贴 · ')+label,allowed:false});
+          if (!prev) found.set(signal.field,{field:signal.field,value:signal.value,proof,source,part,origin:sourcePrefix[source]+label,allowed:false});
           else if(prev.value!==signal.value) prev.ambiguous=true;
         }
       }
@@ -35,7 +37,7 @@ export function profileCandidates(profile, source) {
 // again, and a deleted bio must not leave facts about its former author behind.
 export function withProfile(records, candidates) {
   const next={...records};
-  for(const [k,r] of Object.entries(next)) if(r?.source==='account'||r?.source==='paste') delete next[k];
+  for(const [k,r] of Object.entries(next)) if(['account','paste','sample'].includes(r?.source)) delete next[k];
   for(const c of candidates) {
     if(next[c.field]) continue; // a correction explicitly made by the reader wins
     const prev=records[c.field];
