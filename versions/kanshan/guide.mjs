@@ -166,7 +166,7 @@ export function mountGuide(host,opt){
      draft=withProfile(draft,candidates); profileChange=action==='extract'?'paste':'remove';
      paint(false);
      const here=candidates.filter(c=>visibleFields.some(f=>f.key===c.field)).length;
-     el('profile-note').textContent=action==='forget-paste'?'已移除，应用后生效。':!candidates.length?'未识别到明确的个人处境，不会据此推荐。':`识别到 ${candidates.length} 条候选，本题用到 ${here} 条${candidates.length>here?`，其余存在「我的阅读空间」`:''}。请核对原句，再打开要用的开关。`;
+     el('profile-note').textContent=action==='forget-paste'?'已移除，应用后生效。':!candidates.length?'未识别到明确的个人处境，不会据此推荐。':opt.settingsOnly?`识别到 ${candidates.length} 条候选。请核对原句，再打开要用的开关。`:`识别到 ${candidates.length} 条候选，本题用到 ${here} 条${candidates.length>here?`，其余存在「我的阅读空间」`:''}。请核对原句，再打开要用的开关。`;
      return;
    }
    if (action === 'plan') return focusPlan();

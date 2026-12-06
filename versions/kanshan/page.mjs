@@ -138,7 +138,7 @@ function accountSummary() {
     disconnecting:{name:'正在退出知乎账号', note:'稍等一下'},
     offline:{name:'账号服务暂时不可用', note:'可以手动粘贴自己的简介'},
     logoutFailed:{name:'本页已停用资料', note:'未能确认服务器退出，可重试'}
-  })[state.status] || {name:'还没有连接知乎账号', note:'这个演示没有连接知乎登录服务，可手动粘贴简介'};
+  })[state.status] || {name:'还没有连接知乎账号', note:'可以粘贴自己的简介，或用本地授权服务连接'};
 }
 function meView() {
   const count = Object.keys(checkedClues(clues)).length;
