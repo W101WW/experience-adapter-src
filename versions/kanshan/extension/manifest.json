@@ -1,0 +1,7 @@
+{
+ "manifest_version":3,"name":"看山适配器","version":"1.0.0","description":"在知乎问题页上，用你主动确认的线索，核对本页已加载回答的适用前提。仅在本机运行。",
+ "permissions":["storage"],"icons":{"16":"assets/icon16.png","48":"assets/icon48.png","128":"assets/icon128.png"},
+ "action":{"default_title":"看山适配器 · 导入我选中的知乎文字","default_popup":"popup.html","default_icon":{"16":"assets/icon16.png","48":"assets/icon48.png","128":"assets/icon128.png"}},
+ "content_scripts":[{"matches":["https://www.zhihu.com/*"],"js":["content.js"],"run_at":"document_idle"}],
+ "web_accessible_resources":[{"resources":["assets/*.webp","assets/*-still.png"],"matches":["https://www.zhihu.com/*"]}]
+}

@@ -1,0 +1,10 @@
+.ks-dialog{inset:auto 0 0;width:100%;height:87vh;height:87dvh;max-height:94dvh;border-left:0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 35px #233f5a20}.ks-grip{display:block;flex:none;width:34px;height:4px;border-radius:4px;background:#cbd8e1;margin:7px auto 0}.ks-d-top{height:44px;padding:0 16px}.ks-tabs{padding:0 18px}.ks-scroll{padding:18px 16px}.ks-foot{padding:9px 16px}.ks-intro h2{font-size:23px}.ks-pod{width:62px}.ks-orb.ks-orb{width:61px;height:61px}.ks-dock{right:13px;bottom:calc(30px + env(safe-area-inset-bottom));gap:10px}.ks-call.ks-call{padding:9px 22px 9px 12px;gap:2px}.ks-call strong{font-size:12px}.ks-brow{font-size:9px}.ks-call-link{font-size:11px}.ks-bubble{max-width:min(238px,calc(100vw - 103px))}.ks-dialog[open]{animation:ks-up .2s ease-out}@keyframes ks-up{from{transform:translateY(12px);opacity:.75}to{transform:none;opacity:1}}
+
+.ks-dialog { bottom:var(--ks-covered-bottom,0px); max-height:min(100dvh,var(--ks-visible-height,100dvh)); }
+.ks-plan textarea { font-size:16px; resize:none; }
+.ks-pair-grid { grid-template-columns:1fr; }
+.ks-perspective { padding:12px 14px; }
+.ks-perspective h3 { margin:3px 0 5px; }
+.ks-perspective p { margin:8px 0 3px; }
+.ks-perspective button,.ks-pair-pager button,.ks-plan-checks label,.ks-foot .ks-apply { min-height:40px; }
+.ks-plan-invite,.ks-apply { flex-shrink:0; }

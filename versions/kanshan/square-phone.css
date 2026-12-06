@@ -1,0 +1,45 @@
+/* Collections use the app-style bottom tabs. A question has its own reading actions. */
+.shell { padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px)); }
+body[data-view=square] .shell { padding:0; }
+.square-aside { display:none; }
+.phone-clues { display:inline-flex; gap:5px; align-items:center; min-height:42px; padding:3px; font-size:12px; color:#446085; }
+button, a { -webkit-tap-highlight-color:rgba(23,105,222,.08); }
+.square-feed { border:0; border-radius:0; box-shadow:none; }
+.phone-head { border-color:#eef0f3; }
+body[data-view=square] .phone-head { display:flex; align-items:center; gap:13px; padding-inline:16px; border-bottom:0; }
+body[data-view=square] .phone-brand { display:block; text-decoration:none; font-size:25px; line-height:1.25; letter-spacing:-.13em; padding-right:3px; }
+body[data-view=square] .phone-control, body[data-view=square] #phone-title { display:none; }
+body[data-view=square] .phone-search-pill { display:flex; flex:1; align-items:center; gap:7px; border-radius:22px; background:#f4f5f7; color:#606d7e; padding:6px 13px; font-size:13px; height:34px; text-align:left; }
+.phone-search-pill svg { width:16px; }
+.square-head { padding:16px 17px 5px; }
+.square-head h1 { font-size:25px; }
+.square-head p { font-size:12px; margin-top:4px; }
+.stream-tabs { padding-inline:17px; gap:23px; }
+.stream-tabs button { min-height:44px; font-size:15px; padding:10px 2px 8px; }
+.square-feed .listing-chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:8px 16px; gap:7px; }
+.square-feed .listing-chips::-webkit-scrollbar { display:none; }
+.square-feed .listing-chips button { flex:none; min-height:32px; font-size:12px; }
+.square-rows { padding:0 16px; }
+.question-row { padding:13px 0 7px; }
+.question-link h3 { margin:6px 0; font-size:17px; line-height:1.48; }
+.row-excerpt { font-size:13px; line-height:1.65; }
+.row-bottom { gap:12px; margin-top:2px; }
+.row-count, .row-follow { min-height:34px; }
+.row-meta .topic-chip { min-height:22px; align-items:center; }
+body[data-view=q] .crumb { display:none; }
+body[data-view=q] .shell { padding-top:9px; }
+body[data-view=q] .phone-tabs { display:none; }
+body[data-view=q] .phone-reading { position:fixed; inset:auto 0 0; z-index:30; height:var(--bar-bottom); background:#fff; border-top:1px solid var(--edge); display:flex; gap:8px; padding:4px max(12px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px)); justify-content:space-evenly; }
+.phone-reading a,.phone-reading button { display:inline-flex; align-items:center; justify-content:center; gap:5px; color:#485564; text-decoration:none; font-size:13px; }
+.phone-reading .reading-follow { align-self:center; padding:6px 13px; border-radius:17px; color:#145fc9; background:#eaf2ff; }
+.phone-reading .reading-follow[aria-pressed=true] {color:#5a6879;background:#f1f3f5;}
+.q-actions .source-link { font-size:12px; min-height:40px; }
+.question h1 { font-size:22px; }
+.platform-answer .a-by h3 { font-size:14px; }
+.platform-answer .excerpt-text { font-size:15px; line-height:1.75; }
+.platform-answer .a-actions { gap:10px; }
+body[data-view=square] .page-foot { margin-inline:14px; }
+.ks-dock { bottom:calc(var(--bar-bottom) + 22px); }
+@media (min-width:701px) and (hover:hover) and (pointer:fine) {
+  html[data-edition=phone] .phone-reading { width:var(--phone-width,430px); margin-inline:auto; }
+}

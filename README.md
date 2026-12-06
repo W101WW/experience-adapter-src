@@ -1,4 +1,21 @@
-# 这条回答适合你吗
+# 看山适配器
+
+[打开统一演示入口](https://w101ww.github.io/experience-adapter-src/) · [下载后期完成版](https://github.com/W101WW/experience-adapter-src/releases/tag/v1.0.0)
+
+选择桌面版或手机版，就能从问题广场进入任意一道题。刘看山会按你允许使用的线索筛选本题回答。你可以在「我的线索」写下自己的计划，再看推荐怎样变化。有「对照阅读」入口的题目还可以把共同处境、感受不同的两条回答放在一起读。
+
+## 后期完成版
+
+本版收录 20 个知乎问题、453 条回答摘要。推荐在本机按规则计算。桌面和手机共用同一份内容和判定逻辑。
+
+[完成版源码与构建说明](versions/kanshan/) · [演示路线](versions/kanshan/演示路线.md) · [知乎网页插件](versions/kanshan/extension/)
+
+本地打开 `docs/index.html` 可以选择两个版本。使用 Node.js 22.12 或更高版本运行 `npm run build:kanshan` 会重新生成演示站点，`npm run test:kanshan` 会检查完成版。
+
+## 前期原型 · 这条回答适合你吗
+
+[打开前期桌面与手机演示](https://w101ww.github.io/experience-adapter/)
+
 
 把别人的建议拆成可核查的适用条件，对照你的处境，告诉你哪些可借鉴、哪些前提冲突、还缺什么信息、下一步验证什么。
 

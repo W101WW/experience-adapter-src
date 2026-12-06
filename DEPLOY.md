@@ -1,4 +1,8 @@
-# 部署状态与操作记录
+# 部署记录
+
+后期完成版从 `master` 分支的 `docs/` 发布到 [看山适配器统一入口](https://w101ww.github.io/experience-adapter-src/)。在仓库根目录运行 `npm run build:kanshan` 可以更新站点文件。
+
+以下是前期原型的部署记录。
 
 ## 当前结论
 

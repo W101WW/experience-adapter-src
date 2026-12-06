@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "经验适配器 —— 把别人的建议拆成可核查的适用条件，对照你的处境给出前提核对结果",
+  "description": "看山适配器 · 知乎经验适配与对照阅读",
   "scripts": {
     "build:cards": "node scripts/build_cards.js",
     "build:standalone": "node scripts/build_standalone.js",
@@ -11,7 +11,9 @@
     "test": "node --test \"tests/*.test.js\"",
     "smoke": "node scripts/smoke_standalone.js",
     "dev": "node scripts/serve.js",
-    "verify": "node scripts/build_cards.js && node --test \"tests/*.test.js\" && node scripts/build_standalone.js && node scripts/smoke_standalone.js"
+    "verify": "node scripts/build_cards.js && node --test \"tests/*.test.js\" && node scripts/build_standalone.js && node scripts/smoke_standalone.js",
+    "build:kanshan": "node versions/kanshan/build.mjs docs --pages",
+    "test:kanshan": "node --test \"versions/kanshan/tests/*.test.mjs\""
   },
   "engines": {
     "node": ">=18"

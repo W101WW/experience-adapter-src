@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN" data-edition="__EDITION__">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f7f9">
+  <title>看山适配器</title>
+  <link rel="icon" href="data:,">
+
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <a class="skip" id="skip-main" href="#content">跳到主要内容</a>
+  <header class="topbar"><div class="top-inner">
+    <a class="zh-logo" data-route="home" href="#home" aria-label="知乎首页">知乎</a>
+    <span class="nav-line"></span>
+    <nav aria-label="主导航" class="desktop-nav">
+      <a data-route="home" href="#home">首页</a>
+      <a data-act="browse" data-route="square" href="#square">问题广场</a>
+      <a data-act="saved" data-route="saved" href="#saved">我的收藏</a>
+    </nav>
+    <button class="head-search" data-act="search" aria-label="查找内容"><i data-icon="search"></i><span id="head-search-text">搜索问题和回答</span><kbd>/</kbd></button>
+    <a class="me" data-route="me" href="#me" aria-label="我的阅读空间">我</a>
+  </div></header>
+  <header class="phone-head">
+    <a class="phone-brand" href="#home" data-route="home" aria-label="知乎首页">知乎</a>
+    <button class="phone-control" data-act="back" aria-label="返回上一页"><i data-icon="back"></i></button>
+    <strong id="phone-title">问题广场</strong><button class="phone-search-pill" data-act="search"><i data-icon="search"></i>搜索问题和回答</button>
+    <button class="phone-control" data-act="search" aria-label="搜索"><i data-icon="search"></i></button>
+  </header>
+  <main id="content" tabindex="-1" class="shell">
+    <nav class="crumb" id="crumb" aria-label="面包屑导航"></nav>
+    <div id="dest-page" hidden></div>
+    <div class="columns" id="question-page" hidden>
+      <div class="reading-col">
+        <section class="question box" id="question" aria-labelledby="q-title"></section>
+        <section id="answers" aria-labelledby="answers-title">
+          <header class="answers-head"><h2 id="answers-title">本页回答 <span id="answer-count"></span></h2><button class="sort" data-act="sort" aria-label="切换回答顺序"><i data-icon="list"></i><span id="sort-label">默认顺序</span><i data-icon="down"></i></button></header>
+          <div id="answer-list"></div>
+        </section>
+      </div>
+      <aside class="rail">
+        <section class="map-card box">
+          <header><i data-icon="compass"></i><b>阅读这道题</b></header>
+          <div class="terrain"><img id="terrain-img" alt="两条山间小径"><span class="map-label left" id="map-a"></span><span class="map-label right" id="map-b"></span></div>
+          <div class="rail-body"><h3 id="map-title"></h3><p id="map-desc"></p><button class="rail-link" data-act="index">查看回答目录 <i data-icon="arrow"></i></button></div>
+        </section>
+        <section class="rail-notes"><header><i data-icon="book"></i><b>相关问题</b></header>
+          <a class="other-question" id="other-question"></a><div class="rail-rule"></div>
+          <button class="profile-link" data-act="clues"><i data-icon="sliders"></i><span>管理我的阅读线索</span><i data-icon="chev"></i></button>
+        </section>
+      </aside>
+    </div>
+    <footer class="page-foot"><span>看山适配器</span><button data-act="about">演示与来源说明</button></footer>
+  </main>
+  <nav class="phone-tabs" aria-label="手机底部导航">
+    <a href="#home" data-route="home"><i data-icon="home"></i><span>首页</span></a>
+    <a href="#square" data-route="square"><i data-icon="compass"></i><span>广场</span></a>
+    <a href="#saved" data-route="saved"><i data-icon="bookmark"></i><span>收藏</span></a>
+    <a href="#me" data-route="me"><i data-icon="user"></i><span>我的</span></a>
+  </nav>
+  <nav class="phone-reading" aria-label="问题阅读操作"><a href="#square" data-route="square"><i data-icon="compass"></i>问题广场</a><button data-act="index"><i data-icon="list"></i>回答目录</button><button class="reading-follow" data-act="follow"><i data-icon="plus"></i><span>关注问题</span></button></nav>
+  <div id="guide-host" class="ks-host"></div>
+  <dialog class="site-dialog" aria-labelledby="site-title" id="site-dialog"><header><span id="site-kicker">阅读工具</span><button aria-label="关闭" data-act="dialog-close"><i data-icon="x"></i></button></header><h2 id="site-title"></h2><div id="site-body"></div></dialog>
+  <div class="toast" aria-live="polite" id="toast" hidden></div>
+  <script>/*__APP__*/</script>
+</body></html>

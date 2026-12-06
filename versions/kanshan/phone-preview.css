@@ -1,0 +1,9 @@
+/* The dedicated phone entry keeps its phone layout when opened on a computer. */
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  :root { --phone-width: 430px; background: #e6edf1; }
+  body { width: var(--phone-width); min-height: 100vh; margin: 0 auto; background: var(--bg); box-shadow: 0 0 0 1px #d5e0e7, 0 6px 28px #27496713; }
+  .phone-tabs, .ks-dialog { left: 0; right: 0; width: var(--phone-width); margin-inline: auto; }
+  .ks-dock { right: max(12px,calc((100% - var(--phone-width)) / 2 + 12px)); }
+  .site-dialog { width: calc(var(--phone-width) - 24px); }
+  .ks-dialog::backdrop, .site-dialog::backdrop { background: linear-gradient(to right, transparent calc(50% - 215px), #162e4242 calc(50% - 215px) calc(50% + 215px), transparent calc(50% + 215px)); }
+}

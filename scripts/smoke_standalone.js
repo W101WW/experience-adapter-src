@@ -31,7 +31,7 @@ if (!fs.existsSync(FILE)) {
   process.exit(1);
 }
 
-const html = fs.readFileSync(FILE, 'utf8');
+const html = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 const m = html.match(/<script>\n([\s\S]*?)\n<\/script>/);
 if (!m) { console.error('无法提取内联脚本'); process.exit(1); }
 const code = m[1];
