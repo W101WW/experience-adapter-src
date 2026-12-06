@@ -1,6 +1,6 @@
 # 看山适配器
 
-[打开统一演示入口](https://w101ww.github.io/experience-adapter-src/) · [发布记录](https://github.com/W101WW/experience-adapter-src/releases)
+[打开统一演示入口](https://w101ww.github.io/experience-adapter-src/) · [演示视频](https://w101ww.github.io/experience-adapter-src/演示视频.mp4) · [发布记录](https://github.com/W101WW/experience-adapter-src/releases)
 
 选择桌面版或手机版，就能从问题广场进入任意一道题。刘看山会按你允许使用的线索筛选本题回答。你可以在「我的线索」写下自己的计划，再看推荐怎样变化。有「对照阅读」入口的题目还可以把共同处境、感受不同的两条回答放在一起读。
 
