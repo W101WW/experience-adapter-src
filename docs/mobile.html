@@ -74,6 +74,11 @@
 .ks-profile-box .ks-sample-tag { display:inline-block; margin-left:5px; padding:1px 6px; border-radius:20px; background:#fff3d6; color:#8a5a00; font-size:10px; font-weight:600; vertical-align:1px; }
 .ks-profile-box.is-sample { border-color:#e8d5ad; background:#fffdf6; }
 .ks-profile-box.is-sample .ks-profile-caption { color:#8a6a2f; }
+.ks-host .ks-sample-cta { display:inline-flex; align-items:center; min-height:34px; padding:0 13px; border:1px dashed #c7a86a; border-radius:8px; background:#fffdf6; color:#7a5310; font-size:12px; font-weight:650; }
+.ks-host .ks-sample-cta:hover { background:#fdf3dc; }
+
+.ks-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 12px; margin-top:10px; }
+.ks-empty-actions [data-ks-act="clues"] { min-height:34px; }
 
 /* Desktop navigation and the pages linked from the question trail. */
 .zh-logo, .me, .desktop-nav a, .crumb a, .topic-chip, .picker, .other-question,
@@ -926,7 +931,7 @@ function applyClueEdits(draft,supported) {
   return clean;
 }
 
-const DOCK_MARKUP=`<div class="ks-dock" data-ks="dock"><div class="ks-bubble" data-ks="bubble" hidden><button class="ks-call" data-ks-act="open"><span class="ks-brow"><i></i>看山来信</span><strong data-ks="bubbleTitle"></strong><span class="ks-call-link" data-ks="bubbleLink"></span></button><button class="ks-bubble-x" data-ks-act="hush" aria-label="收起这次提醒">${icon('x',13)}</button></div><div class="ks-pod"><button type="button" class="ks-orb" data-ks="orb" data-ks-act="open" aria-label="打开看山适配器" aria-haspopup="dialog" aria-expanded="false"><img data-ks="mascot" alt=""><span class="ks-bead" data-ks="bead" aria-hidden="true"></span></button><span class="ks-pod-label" data-ks="podLabel">刘看山</span></div></div><dialog class="ks-dialog" data-ks="dialog" aria-labelledby="ks-heading"><div class="ks-grip"></div><header class="ks-d-top"><span class="ks-brand-icon">${icon('compass',19)}</span><b>看山适配器</b><span class="ks-vline"></span><span class="ks-top-note">刘看山的阅读助手</span><button class="ks-x" data-ks-act="close" aria-label="关闭面板">${icon('x',19)}</button></header><nav class="ks-tabs" aria-label="面板视图"><button data-ks-act="results">推荐结果</button><button data-ks-act="compare">对照阅读</button><button data-ks-act="clues">我的线索</button></nav><div class="ks-scroll" data-ks="content"></div><footer class="ks-foot" data-ks="foot"></footer></dialog><div class="ks-sr" role="status" aria-live="polite" data-ks="status"></div>`;
+const DOCK_MARKUP=`<div class="ks-dock" data-ks="dock"><div class="ks-bubble" data-ks="bubble" hidden><button class="ks-call" data-ks-act="open"><span class="ks-brow"><i></i>看山来信</span><strong data-ks="bubbleTitle"></strong><span class="ks-call-link" data-ks="bubbleLink"></span></button><button class="ks-bubble-x" data-ks-act="hush" aria-label="收起这次提醒">${icon('x',13)}</button></div><div class="ks-pod"><button type="button" class="ks-orb" data-ks="orb" data-ks-act="open" aria-label="打开看山适配器" aria-haspopup="dialog" aria-expanded="false"><img data-ks="mascot" alt=""><span class="ks-bead" data-ks="bead" aria-hidden="true"></span></button><span class="ks-pod-label" data-ks="podLabel">刘看山</span></div></div><dialog class="ks-dialog" data-ks="dialog" aria-labelledby="ks-heading"><div class="ks-grip"></div><header class="ks-d-top"><span class="ks-brand-icon">${icon('compass',19)}</span><b>看山适配器</b><span class="ks-vline"></span><span class="ks-top-note">刘看山阅读助手</span><button class="ks-x" data-ks-act="close" aria-label="关闭面板">${icon('x',19)}</button></header><nav class="ks-tabs" aria-label="面板视图"><button data-ks-act="results">推荐结果</button><button data-ks-act="compare">对照阅读</button><button data-ks-act="clues">我的线索</button></nav><div class="ks-scroll" data-ks="content"></div><footer class="ks-foot" data-ks="foot"></footer></dialog><div class="ks-sr" role="status" aria-live="polite" data-ks="status"></div>`;
 const planInvite = '要不把你更详细的计划告诉我？';
 // 内置的演示资料。它必须在界面上始终标明「不是你本人」，只在读者主动点开时使用。
 const SAMPLE_PROFILE = {
@@ -965,7 +970,7 @@ function mountGuide(host,opt){
  function card(row){const a=row.answer;return `<article class="ks-result" data-answer="${safe(a.id)}"><div class="ks-kicker"><span>${safe(a.stance||'回答线索')}</span>${chip(row.verdict)}</div><h3>${safe(a.title)}</h3><div class="ks-by"><span class="ks-mini-dot"></span>${safe(a.name)}</div><p class="ks-why">${safe(reason(row))}</p><details class="ks-detail"><summary>核对依据与边界 ${icon('down',14)}</summary><div>${a.quote?`<span class="ks-proof-label">${source.kind==='sample'?'示例原话':source.kind==='platform'?'接口摘要中的依据':'回答原文节选'}</span><blockquote>${a.quote.split(' / ').map(safe).join('<br>')}</blockquote>`:''}<span class="ks-proof-label">看山的解读</span><p>${safe(a.limit||'线索只描述这段文字，不能替答主或读者作决定。')}</p>${a.action?`<span class="ks-proof-label">可以先做</span><p>${safe(a.action)}</p>`:''}</div></details><div class="ks-card-foot"><button data-ks-act="jump" data-id="${safe(a.id)}">去读这条回答 ${icon('arrow',14)}</button></div></article>`;}
  function results(){if(phase!=='ready'){return `<div class="ks-loading"><img src="${opt.asset(mql.matches?'working-still.png':'working.webp')}" alt="刘看山在电脑前工作"><h2 id="ks-heading">看山正在翻回答…</h2><p>你可以先读，筛好后再来。</p></div>`;}
  if(!visibleFields.length) return `<div class="ks-intro"><h2 id="ks-heading">这道题不依赖你的个人处境</h2><p>${safe(source.title)}</p></div><div class="ks-empty ks-nofield">${icon('compass',24)}<b>这 ${source.answers.length} 条回答没写明可核对的前提</b><p>它们讨论的是看法和做法，没有出现「我租房」「我在职备考」这类个人条件。看山不会为了凑出推荐，替你假设一个处境。</p><button data-ks-act="close">继续阅读 ${icon('arrow',14)}</button></div>`;
- const n=count('similar');let shown=filter==='similar'?orderMatches(rows):rows.filter(r=>r.verdict===filter);return `<div class="ks-intro"><h2 id="ks-heading">${n===1?'这条，值得先读':n?`这 <em>${n}</em> 条，值得先读`:'先看看回答的前提'}</h2><p>${safe(source.title)}</p>${source.note?`<p class="ks-scope">${safe(source.note)}</p>`:''}</div><div class="ks-summary"><span class="ks-mini-icon">${icon('sliders',17)}</span><div><b>本题使用 ${Object.keys(checkedClues(activeRecords)).length} 条线索</b><small>${opt.account?accountLabel():'仅使用你确认的本机线索'}</small></div><button data-ks-act="clues">查看 ${icon('chev',13)}</button></div>${planInvitation()}${pairs.length?`<button class="ks-pair-link" data-ks-act="compare">${icon('book',15)} 对照读一组经历 <span>${safe(pairs[0].shared)}</span>${icon('chev',14)}</button>`:''}<div class="ks-filters" aria-label="筛选状态">${['similar','unknown','different'].map(s=>`<button data-ks-act="filter" data-filter="${s}" aria-pressed="${s===filter}" class="${s===filter?'selected':''}">${words[s]} <span>${count(s)}</span></button>`).join('')}</div><p class="ks-caption">${guideNotes[filter]}</p>${shown.length?shown.map(card).join(''):`<div class="ks-empty">${icon('compass',24)}<b>${!rows.length?'还没有可核对的回答':`暂无「${words[filter]}」的回答`}</b><p>${!rows.length?'本工具只核对当前问题里能读到的回答，不补写、不抓取其他页面。':filter==='similar'?'你可以检查或修改线索，也可以继续按原顺序阅读。':'这一组是空的。其他回答仍可从上面的分类查看。'}</p><button data-ks-act="clues">查看我的线索 ${icon('arrow',14)}</button></div>`}`;}
+ const n=count('similar');let shown=filter==='similar'?orderMatches(rows):rows.filter(r=>r.verdict===filter);return `<div class="ks-intro"><h2 id="ks-heading">${n===1?'这条，值得先读':n?`这 <em>${n}</em> 条，值得先读`:'先看看回答的前提'}</h2><p>${safe(source.title)}</p>${source.note?`<p class="ks-scope">${safe(source.note)}</p>`:''}</div><div class="ks-summary"><span class="ks-mini-icon">${icon('sliders',17)}</span><div><b>本题使用 ${Object.keys(checkedClues(activeRecords)).length} 条线索</b><small>${opt.account?accountLabel():'仅使用你确认的本机线索'}</small></div><button data-ks-act="clues">查看 ${icon('chev',13)}</button></div>${planInvitation()}${pairs.length?`<button class="ks-pair-link" data-ks-act="compare">${icon('book',15)} 对照读一组经历 <span>${safe(pairs[0].shared)}</span>${icon('chev',14)}</button>`:''}<div class="ks-filters" aria-label="筛选状态">${['similar','unknown','different'].map(s=>`<button data-ks-act="filter" data-filter="${s}" aria-pressed="${s===filter}" class="${s===filter?'selected':''}">${words[s]} <span>${count(s)}</span></button>`).join('')}</div><p class="ks-caption">${guideNotes[filter]}</p>${shown.length?shown.map(card).join(''):`<div class="ks-empty">${icon('compass',24)}<b>${!rows.length?'还没有可核对的回答':`暂无「${words[filter]}」的回答`}</b><p>${!rows.length?'本工具只核对当前问题里能读到的回答，不补写、不抓取其他页面。':filter==='similar'?'你可以检查或修改线索，也可以继续按原顺序阅读。':'这一组是空的。其他回答仍可从上面的分类查看。'}</p><div class="ks-empty-actions"><button data-ks-act="clues">查看我的线索 ${icon('arrow',14)}</button>${opt.account&&!Object.keys(checkedClues(activeRecords)).length?`<button class="ks-sample-cta" data-ks-act="sample-now">用示例资料试一遍</button>`:''}</div></div>`}`;}
  function planInvitation() {
    if (!visibleFields.length) return '';
    return `<button type="button" class="ks-plan-invite" data-ks-act="plan"><img src="${opt.asset('wave-still.png')}" alt=""><span>${planInvite}</span>${icon('chev',16)}</button>`;
@@ -1098,6 +1103,19 @@ function mountGuide(host,opt){
    if (action === 'connect') return opt.account.connect();
    if (action === 'disconnect') return void opt.account.disconnect();
    if (action === 'retry-account') return void opt.account.load();
+   if (action === 'sample-now') {
+     // 空状态里的一键演示：直接填入示例资料并重算，不经过线索面板。
+     const candidates=profileCandidates(SAMPLE_PROFILE,'sample');
+     const filled=withProfile(structuredClone(records),candidates);
+     for(const c of candidates) if(filled[c.field]) filled[c.field].allowed=true;
+     const clean=applyClueEdits(filled,supportedFields);
+     opt.account?.pasted('sample');
+     records=clean; opt.onRecords(clean);
+     tab='results'; draft=null; profileChange=null;
+     start(source,clean,{quiet:false,instant:true});
+     live('已用示例资料筛了一遍。示例资料不是你本人，可随时换成自己的简介。');
+     return;
+   }
    if (action === 'use-sample') {
      // 示例资料只是演示替身：直接打开开关，省掉「这不是你的资料」这一步确认。
      const candidates=profileCandidates(SAMPLE_PROFILE,'sample');
